@@ -33,10 +33,10 @@ until curl --fail --silent --header 'Host: localhost' "$base_url" >/dev/null; do
 done
 
 curl --fail --silent --show-error --header 'Host: localhost' "$base_url" |
-  grep --quiet 'rawsly.fun'
+  grep --quiet 'karamel.games'
 
 curl --fail --silent --show-error --header 'Host: localhost' \
-  "$base_url/the-password-game" | grep --quiet 'rawsly.fun'
+  "$base_url/the-password-game" | grep --quiet 'karamel.games'
 
 curl --fail --silent --show-error --header 'Host: 127.0.0.1' \
   "$base_url/healthz" | grep --quiet '^ok$'

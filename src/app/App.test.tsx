@@ -26,7 +26,7 @@ function getPasswordRuleItems() {
 const thirtyRulePassword = 'Abccat0037!MayfishmeowpurrAupoppsst🐈a'
 
 describe('homepage', () => {
-  it('introduces rawsly.fun and its first game in the shared page shell', () => {
+  it('introduces karamel.games and its first game in the shared page shell', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <App />
@@ -35,7 +35,7 @@ describe('homepage', () => {
 
     const banner = screen.getByRole('banner')
     expect(
-      within(banner).getByRole('link', { name: 'rawsly.fun' }),
+      within(banner).getByRole('link', { name: 'karamel.games' }),
     ).toHaveAttribute('href', '/')
 
     const main = screen.getByRole('main')

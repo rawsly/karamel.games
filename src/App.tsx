@@ -18,7 +18,7 @@ function SiteHeader() {
           <span className="grid size-10 place-items-center rounded-xl bg-caramel-light shadow-[inset_0_-3px_0_rgba(45,27,41,0.14)]">
             <Karamel className="h-8 w-8" />
           </span>
-          rawsly.fun
+          karamel.games
         </Link>
 
         <nav aria-label="Primary navigation">

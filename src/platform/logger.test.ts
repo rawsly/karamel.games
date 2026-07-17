@@ -51,7 +51,7 @@ describe('logger', () => {
     })
 
     expect(output).toEqual([
-      ['info', '[rawsly.fun] app_started', { route: '/' }],
+      ['info', '[karamel.games] app_started', { route: '/' }],
     ])
   })
 })

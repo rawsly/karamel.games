@@ -1,4 +1,4 @@
-# rawsly.fun
+# karamel.games
 
 A cozy browser arcade for delightfully unserious games, supervised by Karamel.
 The first playable game is The Password Game: satisfy thirty increasingly

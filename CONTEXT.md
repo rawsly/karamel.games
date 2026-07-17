@@ -2,7 +2,7 @@
 
 ## Product intent
 
-`rawsly.fun` is a playful, accessible browser arcade for small funny games. Its
+`karamel.games` is a playful, accessible browser arcade for small funny games. Its
 visual language is a cozy internet arcade: warm cream, candy colors, chunky
 type, tactile cards, and an original caramel-colored cat named Karamel.
 
@@ -11,7 +11,7 @@ complete round of The Password Game.
 
 ## Ubiquitous language
 
-- **Arcade**: the `rawsly.fun` website and its shared header, page body, and
+- **Arcade**: the `karamel.games` website and its shared header, page body, and
   footer.
 - **Game card**: a whole-card interactive link on the homepage that introduces
   one game and opens its route.

@@ -62,7 +62,7 @@ export function createConsoleWriter(
   sink: ConsoleSink,
 ): (entry: LogEntry) => void {
   return (entry) => {
-    const label = `[rawsly.fun] ${entry.event}`
+    const label = `[karamel.games] ${entry.event}`
 
     if (entry.context) {
       sink[entry.level](label, entry.context)
