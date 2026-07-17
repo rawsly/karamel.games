@@ -64,9 +64,9 @@ See `CONTEXT.md` for project vocabulary and architectural decisions.
 ## Production deployment
 
 Production targets `https://karamel.games` on an Ubuntu Amazon Lightsail
-instance. Caddy serves the built application, manages HTTPS automatically, and
-preserves certificates in Docker volumes. Deployment is a guarded manual
-GitHub Actions workflow after CI passes.
+instance. The app container serves the built application on a loopback-only
+port; the host's existing Caddy instance reverse-proxies it and manages HTTPS.
+Deployment is a guarded manual GitHub Actions workflow after CI passes.
 
 Follow the complete [Lightsail and GoDaddy deployment runbook](docs/deployment.md)
 before running the production workflow for the first time.
