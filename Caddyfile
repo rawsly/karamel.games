@@ -1,12 +1,4 @@
-{$WWW_SITE_ADDRESS:www.karamel.games} {
-	redir {$PRIMARY_URL:https://karamel.games}{uri} permanent
-}
-
-http://127.0.0.1 {
-	respond /healthz "ok" 200
-}
-
-{$SITE_ADDRESS:karamel.games} {
+{$SITE_ADDRESS:http://:80} {
 	root * /srv
 	encode zstd gzip
 	header {

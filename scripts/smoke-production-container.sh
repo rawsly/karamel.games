@@ -17,7 +17,6 @@ docker build --tag "$image_name" .
 docker run --detach \
   --name "$container_name" \
   --env SITE_ADDRESS=http://localhost \
-  --env WWW_SITE_ADDRESS=http://www.localhost \
   --publish 127.0.0.1:18080:80 \
   "$image_name" >/dev/null
 
@@ -58,7 +57,3 @@ asset_path=$(
 curl --silent --show-error --head --header 'Host: localhost' \
   "$base_url$asset_path" |
   grep --ignore-case --quiet '^Cache-Control: public, max-age=31536000, immutable'
-
-curl --silent --show-error --head --header 'Host: www.localhost' \
-  "$base_url/the-password-game" |
-  grep --ignore-case --quiet '^Location: https://karamel.games/the-password-game'
