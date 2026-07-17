@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('a visitor opens The Password Game from the homepage', async ({
+test('a visitor opens and completes The Password Game from the homepage', async ({
   page,
 }) => {
   await page.goto('/')
@@ -18,5 +18,24 @@ test('a visitor opens The Password Game from the homepage', async ({
   await expect(
     page.getByRole('heading', { level: 1, name: 'The Password Game' }),
   ).toBeVisible()
-  await expect(page.getByText(/Karamel is preparing the rules/i)).toBeVisible()
+
+  const password = page.getByRole('textbox', {
+    name: /your playful password/i,
+  })
+  await expect(
+    page.getByRole('listitem').filter({ hasText: 'Rule 1' }),
+  ).toBeVisible()
+
+  await password.fill('Abccat0037!MayfishmeowpurrAupoppsst🐈a')
+
+  await expect(page.getByRole('listitem')).toHaveCount(30)
+  await expect(
+    page.getByRole('heading', { name: /Karamel Has No Mercy/i }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: /password accepted/i }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('img', { name: /Karamel.*password champion/i }),
+  ).toBeVisible()
 })

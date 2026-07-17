@@ -1,8 +1,8 @@
 # rawsly.fun
 
 A cozy browser arcade for delightfully unserious games, supervised by Karamel.
-The first vertical slice contains the homepage and a teaser for The Password
-Game.
+The first playable game is The Password Game: satisfy thirty increasingly
+silly rules across three Karamel-hosted difficulty tiers to earn approval.
 
 ## Toolchain
 
@@ -32,18 +32,19 @@ is explicitly configured.
 
 ## Commands
 
-| Command              | Purpose                                  |
-| -------------------- | ---------------------------------------- |
-| `pnpm dev`           | Start the local Vite server              |
-| `pnpm build`         | Type-check and create a production build |
-| `pnpm typecheck`     | Run strict TypeScript checks             |
-| `pnpm lint`          | Run ESLint with zero warnings allowed    |
-| `pnpm format`        | Format the workspace                     |
-| `pnpm format:check`  | Verify formatting                        |
-| `pnpm test`          | Run Vitest once                          |
-| `pnpm test:watch`    | Run Vitest in watch mode                 |
-| `pnpm test:coverage` | Generate unit/integration coverage       |
-| `pnpm test:e2e`      | Run the Chromium browser journey         |
+| Command               | Purpose                                   |
+| --------------------- | ----------------------------------------- |
+| `pnpm dev`            | Start the local Vite server               |
+| `pnpm build`          | Type-check and create a production build  |
+| `pnpm typecheck`      | Run strict TypeScript checks              |
+| `pnpm lint`           | Run ESLint with zero warnings allowed     |
+| `pnpm format`         | Format the workspace                      |
+| `pnpm format:check`   | Verify formatting                         |
+| `pnpm test`           | Run Vitest once                           |
+| `pnpm test:watch`     | Run Vitest in watch mode                  |
+| `pnpm test:coverage`  | Generate unit/integration coverage        |
+| `pnpm test:e2e`       | Run the Chromium browser journey          |
+| `pnpm test:container` | Build and smoke-test the production image |
 
 Install the local Playwright browser once with:
 
@@ -60,9 +61,18 @@ details.
 
 See `CONTEXT.md` for project vocabulary and architectural decisions.
 
+## Production deployment
+
+Production targets `https://karamel.games` on an Ubuntu Amazon Lightsail
+instance. Caddy serves the built application, manages HTTPS automatically, and
+preserves certificates in Docker volumes. Deployment is a guarded manual
+GitHub Actions workflow after CI passes.
+
+Follow the complete [Lightsail and GoDaddy deployment runbook](docs/deployment.md)
+before running the production workflow for the first time.
+
 ## Deferred infrastructure
 
 The current slice has no persistence. If a feature needs a database, the
 project will use PostgreSQL with Docker Compose for local development and test
-support. Deployment, dark mode, and database containers are intentionally
-deferred.
+support. Dark mode and database containers are intentionally deferred.

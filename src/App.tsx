@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from 'react-router-dom'
 
+import { PasswordGamePage } from './games/password-game/PasswordGamePage'
 import { logger } from './platform/browserLogger'
 import { Karamel } from './ui/Karamel'
 
@@ -130,37 +131,6 @@ function HomePage() {
   )
 }
 
-function PasswordGameTeaser() {
-  return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-5 py-14 sm:px-8 sm:py-20">
-      <section className="relative w-full overflow-hidden rounded-[2.5rem] border-2 border-ink bg-white p-7 shadow-[7px_8px_0_#2d1b29] sm:p-12 lg:p-16">
-        <div className="relative z-10 max-w-2xl">
-          <span className="inline-flex rounded-full border-2 border-ink bg-lemon px-4 py-2 text-xs font-black tracking-[0.18em] uppercase">
-            Coming soon-ish
-          </span>
-          <h1 className="mt-7 font-display text-5xl leading-[0.95] font-black tracking-[-0.04em] text-ink sm:text-7xl">
-            The Password Game
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed font-medium text-ink/70 sm:text-xl">
-            Karamel is preparing the rules. Expect unreasonable demands,
-            suspiciously specific punctuation, and at least one dramatic sigh.
-          </p>
-          <Link
-            to="/"
-            className={`${focusRing} mt-9 inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-ink bg-mint px-6 font-black text-ink shadow-[4px_4px_0_#2d1b29] transition hover:-translate-y-0.5 hover:shadow-[5px_6px_0_#2d1b29] active:translate-y-0 active:shadow-[2px_2px_0_#2d1b29] motion-reduce:transform-none`}
-          >
-            <span aria-hidden="true">←</span>
-            Back to the arcade
-          </Link>
-        </div>
-
-        <div className="pointer-events-none absolute right-[-4rem] bottom-[-5rem] hidden size-[25rem] rounded-full bg-violet-soft lg:block" />
-        <Karamel className="pointer-events-none absolute right-6 bottom-[-2rem] hidden h-72 w-72 rotate-6 lg:block" />
-      </section>
-    </main>
-  )
-}
-
 function SiteFooter() {
   return (
     <footer className="border-t border-ink/10 bg-white/60">
@@ -178,7 +148,7 @@ function App() {
       <SiteHeader />
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/the-password-game" element={<PasswordGameTeaser />} />
+        <Route path="/the-password-game" element={<PasswordGamePage />} />
       </Routes>
       <SiteFooter />
     </div>

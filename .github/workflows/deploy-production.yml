@@ -1,0 +1,103 @@
+name: Deploy production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://karamel.games
+    env:
+      DEPLOY_HOST: ${{ secrets.LIGHTSAIL_HOST }}
+      DEPLOY_USER: ${{ secrets.LIGHTSAIL_USER }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.LIGHTSAIL_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.LIGHTSAIL_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/lightsail
+          chmod 600 ~/.ssh/lightsail
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Package release
+        run: |
+          tar \
+            --exclude=.git \
+            --exclude=coverage \
+            --exclude=dist \
+            --exclude=node_modules \
+            --exclude=playwright-report \
+            --exclude=test-results \
+            -czf "$RUNNER_TEMP/karamel-games-${GITHUB_SHA}.tgz" .
+
+      - name: Upload release
+        run: |
+          scp \
+            -i ~/.ssh/lightsail \
+            -o IdentitiesOnly=yes \
+            "$RUNNER_TEMP/karamel-games-${GITHUB_SHA}.tgz" \
+            "${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/karamel-games-${GITHUB_SHA}.tgz"
+
+      - name: Activate release
+        run: |
+          ssh \
+            -i ~/.ssh/lightsail \
+            -o IdentitiesOnly=yes \
+            "${DEPLOY_USER}@${DEPLOY_HOST}" \
+            "DEPLOY_SHA=${GITHUB_SHA} bash -s" <<'REMOTE'
+          set -euo pipefail
+
+          archive="/tmp/karamel-games-${DEPLOY_SHA}.tgz"
+          release="/opt/karamel.games/releases/${DEPLOY_SHA}"
+          release_marker="${release}/.release-complete"
+
+          if sudo test -d "$release"; then
+            if ! sudo test -f "$release_marker"; then
+              echo "Incomplete release already exists at ${release}; remove it manually before retrying." >&2
+              exit 1
+            fi
+          else
+            sudo install -d -m 755 "$release"
+            sudo tar -xzf "$archive" -C "$release"
+            sudo touch "$release_marker"
+          fi
+          sudo rm "$archive"
+
+          cd "$release"
+          sudo env APP_VERSION="$DEPLOY_SHA" docker compose \
+            --file compose.production.yml \
+            up --detach --build --remove-orphans --wait
+          sudo ln -sfn "$release" /opt/karamel.games/current
+          REMOTE
+
+      - name: Verify public health
+        run: |
+          curl \
+            --fail \
+            --retry 12 \
+            --retry-all-errors \
+            --retry-delay 5 \
+            --show-error \
+            --silent \
+            https://karamel.games/healthz | grep --line-regexp 'ok'

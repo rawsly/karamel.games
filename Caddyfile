@@ -1,0 +1,35 @@
+{$WWW_SITE_ADDRESS:www.karamel.games} {
+	redir {$PRIMARY_URL:https://karamel.games}{uri} permanent
+}
+
+http://127.0.0.1 {
+	respond /healthz "ok" 200
+}
+
+{$SITE_ADDRESS:karamel.games} {
+	root * /srv
+	encode zstd gzip
+	header {
+		-Server
+		Content-Security-Policy "default-src 'self'; base-uri 'self'; connect-src 'self'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data:; object-src 'none'; script-src 'self'; style-src 'self'; upgrade-insecure-requests"
+		Permissions-Policy "camera=(), geolocation=(), microphone=()"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+	}
+	@immutable path /assets/*
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	handle {
+		route {
+			try_files {path} /index.html
+			header /index.html Cache-Control "public, max-age=0, must-revalidate"
+			file_server
+		}
+	}
+}

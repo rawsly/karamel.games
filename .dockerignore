@@ -1,0 +1,16 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+CONTEXT.md
+README.md
+coverage
+dist
+docs
+e2e
+node_modules
+playwright-report
+scripts
+test-results
+*.log

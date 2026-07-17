@@ -6,9 +6,8 @@
 visual language is a cozy internet arcade: warm cream, candy colors, chunky
 type, tactile cards, and an original caramel-colored cat named Karamel.
 
-The initial vertical slice proves the shared site shell and game discovery
-journey without pretending The Password Game is playable before its rules have
-been designed.
+The first playable vertical slice carries the visitor from game discovery to a
+complete round of The Password Game.
 
 ## Ubiquitous language
 
@@ -20,8 +19,16 @@ been designed.
   copy but never obscures instructions.
 - **The Password Game**: the first planned game, located at
   `/the-password-game`.
-- **Teaser**: the honest pre-playable state of a game route. It explains what is
-  coming and provides a route back to the arcade.
+- **Password rule**: a numbered condition evaluated against the current playful
+  password. Rules remain visible and active after being revealed.
+- **Revealed rule**: a password rule the player has reached. The next rule is
+  revealed only while every visible rule passes; visible rules never become
+  hidden again during that round.
+- **Difficulty tier**: one of three ten-rule stretches: Cozy Warm-up, Mischief
+  Mode, and Karamel Has No Mercy. Each tier has its own Karamel portrait and is
+  announced when unlocked.
+- **Completion**: the reversible state in which all thirty password rules pass.
+  Karamel celebrates immediately, without a submit action.
 - **Log event**: a stable event name plus optional structured context. User
   input and secrets must never be included in log context.
 
@@ -40,16 +47,37 @@ been designed.
   UI with recovery actions.
 - Tests verify behavior through the rendered application, logger interface, or
   browser journey. Internal modules are not mocked.
+- Password progression is a deep in-process module with two operations: start a
+  round and enter an edited password. Rule evaluation and reveal progression
+  remain behind that interface.
+- The password input is an intentionally visible playground field. The arcade
+  warns visitors not to enter real credentials and never logs its value.
 - PostgreSQL is the database choice if persistence becomes necessary. Docker
-  Compose will be introduced with that feature, not before it.
+  Compose services for local database development and tests will be introduced
+  with that feature, not before it.
+- Production is served from a Docker Compose application on an Ubuntu Amazon
+  Lightsail instance. Caddy serves the SPA, redirects `www.karamel.games` to
+  `karamel.games`, manages HTTPS, and retains certificate state in named
+  volumes.
+- Production deployment is manually dispatched from GitHub Actions after CI
+  passes. Releases are immutable directories keyed by commit SHA so an earlier
+  image can be reactivated without rebuilding.
 
 ## Initial acceptance behaviors
 
 1. A visitor sees the shared header, homepage introduction, game card, and
    footer.
 2. The accessible game card opens `/the-password-game`.
-3. The game route presents its teaser and a route home.
-4. Local logs are structured, level-filtered, and silent in production by
+3. The game route starts with a visible safe-play input and only Rule 1.
+4. Passing every visible rule reveals the next numbered rule, newest first,
+   until all thirty are visible.
+5. Visible rules re-evaluate on every edit and communicate Passed or Not yet
+   without relying on color alone.
+6. Rules 11 and 21 unlock a harder difficulty tier, swap Karamel's portrait,
+   and announce the change to assistive technology.
+7. Passing all thirty rules immediately shows Karamel's reversible Password
+   accepted celebration.
+8. Local logs are structured, level-filtered, and silent in production by
    default.
-5. Unexpected UI errors are logged and replaced by a friendly recovery screen.
-6. A Playwright journey verifies homepage-to-game navigation in Chromium.
+9. Unexpected UI errors are logged and replaced by a friendly recovery screen.
+10. A Playwright journey verifies discovery and game completion in Chromium.
