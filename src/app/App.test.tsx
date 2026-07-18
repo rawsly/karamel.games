@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
 import App from '../App'
@@ -24,6 +24,17 @@ function getPasswordRuleItems() {
 }
 
 const thirtyRulePassword = 'Abccat0037!MayfishmeowpurrAupoppsst🐈a'
+
+function LocationProbe() {
+  const location = useLocation()
+
+  return (
+    <output aria-label="Current route">
+      {location.pathname}
+      {location.search}
+    </output>
+  )
+}
 
 describe('homepage', () => {
   it('introduces karamel.games and its first game in the shared page shell', () => {
@@ -52,6 +63,214 @@ describe('homepage', () => {
     expect(screen.getByRole('contentinfo')).toHaveTextContent(
       /made under the supervision of Karamel/i,
     )
+  })
+
+  it('keeps games and learning available in the shared navigation', () => {
+    render(
+      <MemoryRouter initialEntries={['/the-password-game']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const navigation = screen.getByRole('navigation', {
+      name: /primary navigation/i,
+    })
+    expect(
+      within(navigation).getByRole('link', { name: 'Learning' }),
+    ).toHaveAttribute('href', '/cloud-cheatsheet')
+    expect(
+      within(navigation).getByRole('link', { name: 'Play' }),
+    ).toHaveAttribute('href', '/the-password-game')
+  })
+
+  it('opens Karamel’s Cloud Atlas from the learning lab', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(
+      screen.getByRole('link', { name: /explore Karamel’s Cloud Atlas/i }),
+    )
+
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: /Karamel’s Cloud Atlas/i,
+      }),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('Karamel’s Cloud Atlas', () => {
+  it('starts with the virtual-machine comparison from both providers', () => {
+    render(
+      <MemoryRouter initialEntries={['/cloud-cheatsheet']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const main = screen.getByRole('main')
+    expect(
+      within(main).getByRole('heading', {
+        level: 2,
+        name: /virtual machines/i,
+      }),
+    ).toBeInTheDocument()
+    expect(within(main).getByText('Amazon EC2')).toBeInTheDocument()
+    expect(within(main).getByText('Compute Engine')).toBeInTheDocument()
+    expect(within(main).getByText(/close match/i)).toBeInTheDocument()
+    expect(
+      within(main).getByText(/1 of 10 systems decoded/i),
+    ).toBeInTheDocument()
+  })
+
+  it('keeps the selected category and provider in a shareable URL', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <MemoryRouter
+        initialEntries={['/cloud-cheatsheet?category=compute&provider=aws']}
+      >
+        <App />
+        <LocationProbe />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('radio', { name: 'Google Cloud' }))
+    await user.click(
+      within(
+        screen.getByRole('navigation', { name: /cloud categories/i }),
+      ).getByRole('link', { name: 'NoSQL databases' }),
+    )
+
+    expect(screen.getByLabelText('Current route')).toHaveTextContent(
+      '/cloud-cheatsheet?category=nosql&provider=gcp',
+    )
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'NoSQL databases' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Firestore')).toBeInTheDocument()
+  })
+
+  it('remembers explored systems in the browser and resets the trail', async () => {
+    const user = userEvent.setup()
+    const firstVisit = render(
+      <MemoryRouter initialEntries={['/cloud-cheatsheet']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(
+      within(
+        screen.getByRole('navigation', { name: /cloud categories/i }),
+      ).getByRole('link', { name: 'NoSQL databases' }),
+    )
+    expect(screen.getByText(/2 of 10 systems decoded/i)).toBeInTheDocument()
+
+    firstVisit.unmount()
+    render(
+      <MemoryRouter
+        initialEntries={['/cloud-cheatsheet?category=nosql&provider=aws']}
+      >
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText(/2 of 10 systems decoded/i)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /reset progress/i }))
+
+    expect(screen.getByText(/1 of 10 systems decoded/i)).toBeInTheDocument()
+  })
+
+  it('translates the atlas without losing the selected comparison', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <MemoryRouter
+        initialEntries={['/cloud-cheatsheet?category=nosql&provider=gcp']}
+      >
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: /language/i }),
+      'tr',
+    )
+
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'NoSQL veritabanları',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Google Cloud' })).toBeChecked()
+    expect(document.title).toBe('Karamel’in Bulut Atlası · karamel.games')
+  })
+
+  it('lets Karamel react to discovery milestones', () => {
+    localStorage.setItem(
+      'karamel.games.cloud-atlas.progress.v1',
+      JSON.stringify(['compute', 'serverless', 'containers', 'object-storage']),
+    )
+
+    render(
+      <MemoryRouter
+        initialEntries={[
+          '/cloud-cheatsheet?category=relational-databases&provider=aws',
+        ]}
+      >
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText(/half the cloud map decoded/i)).toBeInTheDocument()
+  })
+
+  it('keeps discovery progress usable when browser storage is unavailable', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Storage is disabled', 'SecurityError')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Storage is disabled', 'SecurityError')
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/cloud-cheatsheet']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(
+      within(
+        screen.getByRole('navigation', { name: /cloud categories/i }),
+      ).getByRole('link', { name: 'Object storage' }),
+    )
+
+    expect(screen.getByText(/2 of 10 systems decoded/i)).toBeInTheDocument()
+  })
+
+  it('falls back safely from unknown category and provider links', () => {
+    render(
+      <MemoryRouter
+        initialEntries={[
+          '/cloud-cheatsheet?category=made-up-cloud&provider=other',
+        ]}
+      >
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Virtual machines' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'AWS' })).toBeChecked()
   })
 })
 

@@ -4,6 +4,11 @@ A cozy browser arcade for delightfully unserious games, supervised by Karamel.
 The first playable game is The Password Game: satisfy thirty increasingly
 silly rules across three Karamel-hosted difficulty tiers to earn approval.
 
+The site also includes Karamel's Cloud Atlas, a bilingual interactive learning
+lab that compares ten foundational AWS and Google Cloud service families with a
+toggleable architecture, practical differences, billing drivers, and official
+documentation links. Learning labs are presented separately from games.
+
 ## Toolchain
 
 - React 19 and Vite 8 with strict TypeScript
