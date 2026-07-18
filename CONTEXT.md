@@ -47,6 +47,12 @@ complete round of The Password Game.
   UI with recovery actions.
 - Tests verify behavior through the rendered application, logger interface, or
   browser journey. Internal modules are not mocked.
+- English and Turkish copy live in one typed translation catalog. The saved
+  `karamel.games.language` browser preference wins over browser-language
+  detection; unsupported languages fall back to English, and storage failures
+  leave the current in-memory choice usable.
+- The language selector updates the rendered arcade, Password Game, recovery
+  screen, document language, title, and description without changing routes.
 - Password progression is a deep in-process module with two operations: start a
   round and enter an edited password. Rule evaluation and reveal progression
   remain behind that interface.
@@ -81,3 +87,5 @@ complete round of The Password Game.
    default.
 9. Unexpected UI errors are logged and replaced by a friendly recovery screen.
 10. A Playwright journey verifies discovery and game completion in Chromium.
+11. A visitor receives English or Turkish from a saved choice or browser
+    detection, can switch language, and keeps that choice after reloading.

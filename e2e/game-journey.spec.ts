@@ -39,3 +39,32 @@ test('a visitor opens and completes The Password Game from the homepage', async 
     page.getByRole('img', { name: /Karamel.*password champion/i }),
   ).toBeVisible()
 })
+
+test.describe('localization', () => {
+  test.use({ locale: 'tr-TR' })
+
+  test('detects the browser language and persists a manual choice', async ({
+    page,
+  }) => {
+    await page.goto('/')
+
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: /küçük oyunlar, büyük saçmalıklar/i,
+      }),
+    ).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'tr')
+
+    await page.getByRole('combobox', { name: /dil/i }).selectOption('en')
+    await page.reload()
+
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: /small games, big nonsense/i,
+      }),
+    ).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  })
+})

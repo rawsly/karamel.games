@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import App from '../App'
 
@@ -52,6 +52,259 @@ describe('homepage', () => {
     expect(screen.getByRole('contentinfo')).toHaveTextContent(
       /made under the supervision of Karamel/i,
     )
+  })
+})
+
+describe('language preferences', () => {
+  it('uses Turkish when it is the browser preferred supported language', () => {
+    vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue([
+      'tr-TR',
+      'en-US',
+    ])
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: /Küçük oyunlar, büyük saçmalıklar/i,
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('falls back to English for unsupported browser languages', () => {
+    vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue([
+      'de-DE',
+      'fr-FR',
+    ])
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: /Small games, big nonsense/i,
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('lets the visitor switch the arcade to Turkish', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: /language/i }),
+      'tr',
+    )
+
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: /Küçük oyunlar, büyük saçmalıklar/i,
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('uses a saved choice before the browser preference', () => {
+    localStorage.setItem('karamel.games.language', 'en')
+    vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['tr-TR'])
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: /Small games, big nonsense/i,
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('saves a visitor language choice in the browser', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: /language/i }),
+      'tr',
+    )
+
+    expect(localStorage.getItem('karamel.games.language')).toBe('tr')
+  })
+
+  it('keeps the document language in sync with the visitor choice', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: /language/i }),
+      'tr',
+    )
+
+    expect(document.documentElement).toHaveAttribute('lang', 'tr')
+  })
+
+  it('keeps the browser title in sync with the visitor choice', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: /language/i }),
+      'tr',
+    )
+
+    expect(document.title).toBe(
+      'karamel.games · küçük oyunlar, büyük saçmalıklar',
+    )
+  })
+
+  it('falls back to browser detection when storage cannot be read', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Storage is disabled', 'SecurityError')
+    })
+    vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['tr-TR'])
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: /Küçük oyunlar, büyük saçmalıklar/i,
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('still switches languages when storage cannot be written', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Storage quota exceeded', 'QuotaExceededError')
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: /language/i }),
+      'tr',
+    )
+
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: /Küçük oyunlar, büyük saçmalıklar/i,
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('translates the shared arcade and homepage into Turkish', () => {
+    localStorage.setItem('karamel.games.language', 'tr')
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(
+      within(screen.getByRole('banner')).getByRole('link', { name: 'Oyna' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /Şifre Oyunu'nu oyna/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveTextContent(
+      /Karamel'in minik internet oyun salonu/i,
+    )
+    expect(screen.getByRole('main')).toHaveTextContent(/Saçmalığını seç/i)
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(
+      /Karamel'in gözetiminde yapıldı/i,
+    )
+  })
+
+  it('translates the Password Game interface and first rule into Turkish', () => {
+    localStorage.setItem('karamel.games.language', 'tr')
+
+    renderPasswordGame()
+
+    const main = screen.getByRole('main')
+    expect(
+      within(main).getByRole('heading', { level: 1, name: 'Şifre Oyunu' }),
+    ).toBeInTheDocument()
+    expect(
+      within(main).getByRole('textbox', { name: /eğlencelik şifren/i }),
+    ).toBeInTheDocument()
+    expect(main).toHaveTextContent(/gerçek bir şifre.*girme/i)
+    expect(main).toHaveTextContent(/Sıcacık Isınma/i)
+
+    const rules = within(main).getByRole('list', { name: /şifre kuralları/i })
+    expect(rules).toHaveTextContent(/Kural 1/i)
+    expect(rules).toHaveTextContent(/en az 5 karakter/i)
+    expect(rules).toHaveTextContent(/Henüz değil/i)
+  })
+
+  it('keeps a completed Password Game round fully translated', () => {
+    localStorage.setItem('karamel.games.language', 'tr')
+    renderPasswordGame()
+
+    fireEvent.change(
+      screen.getByRole('textbox', { name: /eğlencelik şifren/i }),
+      { target: { value: thirtyRulePassword } },
+    )
+
+    expect(
+      screen.getByRole('heading', { name: /Karamel'in Merhameti Yok/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: /Şifre kabul edildi/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Kural 30').closest('li')).toHaveTextContent(
+      /cat.*fish.*meow.*purr.*tam olarak bu sırayla/i,
+    )
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /Yaramazlık Modu açıldı.*Karamel'in Merhameti Yok açıldı.*Kural 30 gösterildi/i,
+    )
+    expect(
+      within(screen.getByRole('list', { name: /şifre kuralları/i }))
+        .getAllByRole('listitem')
+        .every((ruleItem) => ruleItem.textContent?.includes('Geçti')),
+    ).toBe(true)
   })
 })
 
