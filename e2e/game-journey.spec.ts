@@ -42,6 +42,120 @@ test('a visitor opens and completes The Password Game from the homepage', async 
   ).toBeVisible()
 })
 
+test('a visitor compares AWS and Google Cloud from the learning lab', async ({
+  page,
+}) => {
+  await page.goto('/')
+
+  await page
+    .getByRole('link', { name: /explore Karamel’s Cloud Atlas/i })
+    .click()
+  await expect(page).toHaveURL('/cloud-cheatsheet')
+  await expect(
+    page.getByRole('heading', { level: 1, name: /Karamel’s Cloud Atlas/i }),
+  ).toBeVisible()
+
+  await page.getByRole('radio', { name: 'Google Cloud' }).click()
+  await page
+    .getByRole('navigation', { name: /cloud categories/i })
+    .getByRole('link', { name: 'NoSQL databases' })
+    .click()
+
+  await expect(page).toHaveURL('/cloud-cheatsheet?category=nosql&provider=gcp')
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'NoSQL databases' }),
+  ).toBeVisible()
+  await expect(page.getByText('Different models')).toBeVisible()
+  await expect(page.getByText(/2 of 10 systems decoded/i)).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByText(/2 of 10 systems decoded/i)).toBeVisible()
+
+  const remainingCategories = [
+    'Serverless',
+    'Containers',
+    'Object storage',
+    'Relational databases',
+    'Networking and delivery',
+    'Messaging and events',
+    'Identity and security',
+    'Observability',
+  ]
+
+  for (const category of remainingCategories) {
+    await page
+      .getByRole('navigation', { name: /cloud categories/i })
+      .getByRole('link', { name: category })
+      .click()
+  }
+
+  await expect(page.getByText(/10 of 10 systems decoded/i)).toBeVisible()
+  await expect(page.getByText(/cross-cloud cartographer status/i)).toBeVisible()
+
+  await page.getByRole('button', { name: /reset progress/i }).click()
+  await expect(page.getByText(/1 of 10 systems decoded/i)).toBeVisible()
+})
+
+test('the cloud atlas recovers from malformed stored progress', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem(
+      'karamel.games.cloud-atlas.progress.v1',
+      '{not valid JSON',
+    )
+  })
+  await page.goto('/cloud-cheatsheet')
+
+  await expect(page.getByText(/1 of 10 systems decoded/i)).toBeVisible()
+  await page
+    .getByRole('navigation', { name: /cloud categories/i })
+    .getByRole('link', { name: 'Serverless' })
+    .click()
+  await expect(page.getByText(/2 of 10 systems decoded/i)).toBeVisible()
+})
+
+test.describe('cloud atlas on a narrow screen', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('keeps the architecture keyboard-operable without page overflow', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        'karamel.games.cloud-atlas.progress.v1',
+        JSON.stringify([
+          'compute',
+          'serverless',
+          'containers',
+          'object-storage',
+        ]),
+      )
+    })
+    await page.goto(
+      '/cloud-cheatsheet?category=relational-databases&provider=aws',
+    )
+
+    await expect(page.getByText(/half the cloud map decoded/i)).toBeVisible()
+
+    const architecture = page.getByRole('region', {
+      name: /application architecture/i,
+    })
+    const storageNode = architecture.getByRole('link', {
+      name: /open object storage/i,
+    })
+    await storageNode.focus()
+    await page.keyboard.press('Enter')
+
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Object storage' }),
+    ).toBeVisible()
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(390)
+  })
+})
+
 test.describe('localization', () => {
   test.use({ locale: 'tr-TR' })
 
@@ -115,5 +229,23 @@ test.describe('localization', () => {
       selectorBox!.x + selectorBox!.width - (chevronBox!.x + chevronBox!.width)
 
     expect(rightInset).toBeGreaterThanOrEqual(12)
+  })
+
+  test('renders the cloud atlas in Turkish', async ({ page }) => {
+    await page.goto('/cloud-cheatsheet?category=nosql&provider=gcp')
+
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: /Karamel’in Bulut Atlası/i,
+      }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', {
+        level: 2,
+        name: 'NoSQL veritabanları',
+      }),
+    ).toBeVisible()
+    await expect(page.getByText('Farklı modeller')).toBeVisible()
   })
 })

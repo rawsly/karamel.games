@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
 
 import { PasswordGamePage } from './games/password-game/PasswordGamePage'
 import {
@@ -8,7 +8,9 @@ import {
   type Language,
 } from './i18n/language'
 import { translations } from './i18n/translations'
+import { CloudAtlasPage } from './learning/cloud-atlas/CloudAtlasPage'
 import { logger } from './platform/browserLogger'
+import { getBrowserStorage } from './platform/browserStorage'
 import { Karamel } from './ui/Karamel'
 
 const focusRing =
@@ -25,7 +27,7 @@ function SiteHeader({
 
   return (
     <header className="border-b border-ink/10 bg-white/75 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:px-8">
         <Link
           to="/"
           className={`${focusRing} flex items-center gap-2 rounded-xl font-display text-xl font-black tracking-tight text-ink sm:text-2xl`}
@@ -36,10 +38,7 @@ function SiteHeader({
           karamel.games
         </Link>
 
-        <nav
-          aria-label={copy.navigationLabel}
-          className="flex items-center gap-3"
-        >
+        <div className="flex items-center justify-end">
           <label className="sr-only" htmlFor="language-selector">
             {copy.languageLabel}
           </label>
@@ -70,9 +69,21 @@ function SiteHeader({
               />
             </svg>
           </span>
+        </div>
+
+        <nav
+          aria-label={copy.navigationLabel}
+          className="col-span-2 grid grid-cols-2 gap-3 sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:flex"
+        >
+          <Link
+            to="/cloud-cheatsheet"
+            className={`${focusRing} inline-flex min-h-11 items-center justify-center rounded-full border-2 border-ink bg-mint px-5 font-bold text-ink shadow-[3px_3px_0_#2d1b29] transition hover:-translate-y-0.5 hover:shadow-[4px_5px_0_#2d1b29] active:translate-y-0 active:shadow-[1px_1px_0_#2d1b29] motion-reduce:transform-none`}
+          >
+            {copy.learn}
+          </Link>
           <Link
             to="/the-password-game"
-            className={`${focusRing} hidden min-h-11 items-center rounded-full border-2 border-ink bg-white px-5 font-bold text-ink shadow-[3px_3px_0_#2d1b29] transition hover:-translate-y-0.5 hover:shadow-[4px_5px_0_#2d1b29] active:translate-y-0 active:shadow-[1px_1px_0_#2d1b29] motion-reduce:transform-none sm:inline-flex`}
+            className={`${focusRing} inline-flex min-h-11 items-center justify-center rounded-full border-2 border-ink bg-white px-5 font-bold text-ink shadow-[3px_3px_0_#2d1b29] transition hover:-translate-y-0.5 hover:shadow-[4px_5px_0_#2d1b29] active:translate-y-0 active:shadow-[1px_1px_0_#2d1b29] motion-reduce:transform-none`}
           >
             {copy.play}
           </Link>
@@ -177,6 +188,38 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
         </div>
         <GameCard language={language} />
       </section>
+
+      <section className="mt-20 sm:mt-28" aria-labelledby="learning-heading">
+        <p className="text-sm font-black tracking-[0.18em] text-violet uppercase">
+          {copy.learningKicker}
+        </p>
+        <h2
+          id="learning-heading"
+          className="mt-2 font-display text-3xl font-black tracking-tight text-ink sm:text-4xl"
+        >
+          {copy.learningHeading}
+        </h2>
+        <Link
+          to="/cloud-cheatsheet"
+          aria-label={copy.exploreCloudAtlas}
+          className={`${focusRing} group mt-7 grid overflow-hidden rounded-[2rem] border-2 border-ink bg-mint p-6 shadow-[6px_7px_0_#2d1b29] transition duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_#2d1b29] motion-reduce:transform-none sm:grid-cols-[1fr_auto] sm:items-center sm:p-8`}
+        >
+          <span>
+            <span className="font-display text-3xl font-black text-ink sm:text-5xl">
+              {copy.cloudAtlasTitle}
+            </span>
+            <span className="mt-3 block max-w-2xl text-base font-medium text-ink/70 sm:text-lg">
+              {copy.cloudAtlasDescription}
+            </span>
+          </span>
+          <span
+            aria-hidden="true"
+            className="mt-6 text-4xl transition-transform group-hover:translate-x-1 motion-reduce:transform-none sm:mt-0"
+          >
+            ☁ →
+          </span>
+        </Link>
+      </section>
     </main>
   )
 }
@@ -195,25 +238,30 @@ function SiteFooter({ language }: Readonly<{ language: Language }>) {
 }
 
 function App() {
+  const location = useLocation()
   const [language, setLanguage] = useState(() =>
-    getInitialLanguage(localStorage, [
+    getInitialLanguage(getBrowserStorage(), [
       ...navigator.languages,
       navigator.language,
     ]),
   )
 
   useEffect(() => {
-    const metadata = translations[language].metadata
+    const copy = translations[language]
+    const metadata =
+      location.pathname === '/cloud-cheatsheet'
+        ? copy.cloudAtlas.metadata
+        : copy.metadata
 
     document.documentElement.lang = language
     document.title = metadata.title
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', metadata.description)
-  }, [language])
+  }, [language, location.pathname])
 
   function changeLanguage(nextLanguage: Language) {
-    saveLanguage(localStorage, nextLanguage)
+    saveLanguage(getBrowserStorage(), nextLanguage)
     setLanguage(nextLanguage)
   }
 
@@ -225,6 +273,10 @@ function App() {
         <Route
           path="/the-password-game"
           element={<PasswordGamePage language={language} />}
+        />
+        <Route
+          path="/cloud-cheatsheet"
+          element={<CloudAtlasPage language={language} />}
         />
       </Routes>
       <SiteFooter language={language} />

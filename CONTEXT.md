@@ -29,6 +29,18 @@ complete round of The Password Game.
   announced when unlocked.
 - **Completion**: the reversible state in which all thirty password rules pass.
   Karamel celebrates immediately, without a submit action.
+- **Learning lab**: a playful, interactive learning experience that belongs to
+  the arcade but is not presented or counted as a game.
+- **Karamel's Cloud Atlas**: the first learning lab, located at
+  `/cloud-cheatsheet`, for comparing AWS and Google Cloud concepts and services.
+- **Cloud category**: one of ten stable application-platform jobs represented in
+  the Atlas catalog, architecture, and comparison panel.
+- **Provider view**: the AWS or Google Cloud version of the interactive reference
+  architecture. Comparison details always show both providers.
+- **Cloud relationship**: an honest mapping label: Close match, Overlapping
+  tools, Different models, or No direct match.
+- **Discovery progress**: the locally saved set of Cloud categories a visitor
+  has opened. It is informational and has no score or correctness state.
 - **Log event**: a stable event name plus optional structured context. User
   input and secrets must never be included in log context.
 
@@ -55,6 +67,18 @@ complete round of The Password Game.
   leave the current in-memory choice usable.
 - The language selector updates the rendered arcade, Password Game, recovery
   screen, document language, title, and description without changing routes.
+- Learning labs are top-level routes and appear in a separate homepage section;
+  shared navigation keeps both Learning and Play available on every route.
+- Karamel's Cloud Atlas uses one typed, provider-extensible catalog for service
+  references, relationship labels, official documentation URLs, and provider
+  icon assets. Localized teaching copy remains in the translation catalog.
+- Atlas selection is shareable through `category` and `provider` query
+  parameters. Invalid values fall back to Virtual machines and AWS.
+- Atlas discovery progress is saved under the versioned
+  `karamel.games.cloud-atlas.progress.v1` browser key. Malformed or unavailable
+  storage falls back safely while in-memory exploration remains usable.
+- Cloud comparisons describe billing drivers without embedding prices. Every
+  release records a visible review date and links current provider sources.
 - Password progression is a deep in-process module with two operations: start a
   round and enter an edited password. Rule evaluation and reveal progression
   remain behind that interface.
@@ -91,3 +115,8 @@ complete round of The Password Game.
 10. A Playwright journey verifies discovery and game completion in Chromium.
 11. A visitor receives English or Turkish from a saved choice or browser
     detection, can switch language, and keeps that choice after reloading.
+12. A visitor can discover Karamel's Cloud Atlas separately from games, switch
+    its AWS/Google Cloud architecture, and open all ten comparison categories.
+13. Atlas category/provider choices are shareable, exploration is remembered
+    locally, and the full experience remains usable in Turkish and without
+    browser storage.
