@@ -39,6 +39,8 @@ complete round of The Password Game.
   top-level slugs rather than nested below `/games`.
 - Tailwind provides the design tokens and responsive utilities. The first
   theme is light-only and must respect reduced-motion preferences.
+- The OFL-licensed Nunito variable font is bundled in Latin and Latin Extended
+  subsets so English and Turkish glyphs render consistently on every platform.
 - The logger is a deep module with four caller methods: `debug`, `info`, `warn`,
   and `error`. Level filtering and console formatting stay behind its interface.
 - The console writer is the browser adapter at the logger's output seam; tests

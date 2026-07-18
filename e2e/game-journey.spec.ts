@@ -1,3 +1,5 @@
+/// <reference lib="dom" />
+
 import { expect, test } from '@playwright/test'
 
 test('a visitor opens and completes The Password Game from the homepage', async ({
@@ -42,6 +44,32 @@ test('a visitor opens and completes The Password Game from the homepage', async 
 
 test.describe('localization', () => {
   test.use({ locale: 'tr-TR' })
+
+  test('renders Turkish display characters with the bundled font', async ({
+    page,
+  }) => {
+    await page.goto('/')
+
+    const font = await page
+      .getByRole('heading', {
+        level: 1,
+        name: /küçük oyunlar, büyük saçmalıklar/i,
+      })
+      .evaluate(async (heading) => {
+        await document.fonts.ready
+
+        return {
+          family: getComputedStyle(heading).fontFamily,
+          supportsTurkish: document.fonts.check(
+            '900 64px "Karamel Display"',
+            'ĞğİıŞşÇçÖöÜü',
+          ),
+        }
+      })
+
+    expect(font.family).toMatch(/^"Karamel Display"/)
+    expect(font.supportsTurkish).toBe(true)
+  })
 
   test('detects the browser language and persists a manual choice', async ({
     page,
