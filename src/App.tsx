@@ -43,17 +43,33 @@ function SiteHeader({
           <label className="sr-only" htmlFor="language-selector">
             {copy.languageLabel}
           </label>
-          <select
-            id="language-selector"
-            value={language}
-            onChange={(event) =>
-              onLanguageChange(event.target.value as Language)
-            }
-            className={`${focusRing} min-h-11 rounded-full border-2 border-ink bg-white px-3 font-bold text-ink shadow-[3px_3px_0_#2d1b29]`}
-          >
-            <option value="en">English</option>
-            <option value="tr">Türkçe</option>
-          </select>
+          <span className="relative inline-flex">
+            <select
+              id="language-selector"
+              value={language}
+              onChange={(event) =>
+                onLanguageChange(event.target.value as Language)
+              }
+              className={`${focusRing} min-h-11 appearance-none rounded-full border-2 border-ink bg-white py-2 pr-10 pl-3 font-bold text-ink shadow-[3px_3px_0_#2d1b29]`}
+            >
+              <option value="en">English</option>
+              <option value="tr">Türkçe</option>
+            </select>
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-ink"
+              viewBox="0 0 16 16"
+              fill="none"
+            >
+              <path
+                d="m4 6 4 4 4-4"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
           <Link
             to="/the-password-game"
             className={`${focusRing} hidden min-h-11 items-center rounded-full border-2 border-ink bg-white px-5 font-bold text-ink shadow-[3px_3px_0_#2d1b29] transition hover:-translate-y-0.5 hover:shadow-[4px_5px_0_#2d1b29] active:translate-y-0 active:shadow-[1px_1px_0_#2d1b29] motion-reduce:transform-none sm:inline-flex`}

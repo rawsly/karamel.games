@@ -95,4 +95,25 @@ test.describe('localization', () => {
     ).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   })
+
+  test('keeps the language selector chevron inset from the right edge', async ({
+    page,
+  }) => {
+    await page.goto('/')
+
+    const selector = page.getByRole('combobox', { name: /dil/i })
+    const chevron = selector.locator('..').locator('svg')
+    const [selectorBox, chevronBox] = await Promise.all([
+      selector.boundingBox(),
+      chevron.boundingBox(),
+    ])
+
+    expect(selectorBox).not.toBeNull()
+    expect(chevronBox).not.toBeNull()
+
+    const rightInset =
+      selectorBox!.x + selectorBox!.width - (chevronBox!.x + chevronBox!.width)
+
+    expect(rightInset).toBeGreaterThanOrEqual(12)
+  })
 })
