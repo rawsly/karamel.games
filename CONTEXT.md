@@ -39,6 +39,8 @@ complete round of The Password Game.
   top-level slugs rather than nested below `/games`.
 - Tailwind provides the design tokens and responsive utilities. The first
   theme is light-only and must respect reduced-motion preferences.
+- The OFL-licensed Nunito variable font is bundled in Latin and Latin Extended
+  subsets so English and Turkish glyphs render consistently on every platform.
 - The logger is a deep module with four caller methods: `debug`, `info`, `warn`,
   and `error`. Level filtering and console formatting stay behind its interface.
 - The console writer is the browser adapter at the logger's output seam; tests
@@ -47,6 +49,12 @@ complete round of The Password Game.
   UI with recovery actions.
 - Tests verify behavior through the rendered application, logger interface, or
   browser journey. Internal modules are not mocked.
+- English and Turkish copy live in one typed translation catalog. The saved
+  `karamel.games.language` browser preference wins over browser-language
+  detection; unsupported languages fall back to English, and storage failures
+  leave the current in-memory choice usable.
+- The language selector updates the rendered arcade, Password Game, recovery
+  screen, document language, title, and description without changing routes.
 - Password progression is a deep in-process module with two operations: start a
   round and enter an edited password. Rule evaluation and reveal progression
   remain behind that interface.
@@ -81,3 +89,5 @@ complete round of The Password Game.
    default.
 9. Unexpected UI errors are logged and replaced by a friendly recovery screen.
 10. A Playwright journey verifies discovery and game completion in Chromium.
+11. A visitor receives English or Turkish from a saved choice or browser
+    detection, can switch language, and keeps that choice after reloading.

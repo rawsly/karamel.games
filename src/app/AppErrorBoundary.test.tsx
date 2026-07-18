@@ -40,4 +40,31 @@ describe('unexpected UI errors', () => {
       context: { message: 'the yarn ball escaped' },
     })
   })
+
+  it('uses the browser language preference on the recovery screen', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    localStorage.setItem('karamel.games.language', 'tr')
+    const logger = createLogger({
+      environment: 'development',
+      write: () => undefined,
+    })
+
+    render(
+      <AppErrorBoundary logger={logger}>
+        <BrokenPage />
+      </AppErrorBoundary>,
+    )
+
+    expect(
+      screen.getByRole('heading', {
+        name: /Karamel gevşek bir kablo buldu/i,
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /tekrar dene/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /ana sayfaya dön/i }),
+    ).toHaveAttribute('href', '/')
+  })
 })

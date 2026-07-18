@@ -1,13 +1,28 @@
+import { useEffect, useState } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
 
 import { PasswordGamePage } from './games/password-game/PasswordGamePage'
+import {
+  getInitialLanguage,
+  saveLanguage,
+  type Language,
+} from './i18n/language'
+import { translations } from './i18n/translations'
 import { logger } from './platform/browserLogger'
 import { Karamel } from './ui/Karamel'
 
 const focusRing =
   'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-300 focus-visible:ring-offset-4 focus-visible:ring-offset-cream'
 
-function SiteHeader() {
+function SiteHeader({
+  language,
+  onLanguageChange,
+}: Readonly<{
+  language: Language
+  onLanguageChange: (language: Language) => void
+}>) {
+  const copy = translations[language]
+
   return (
     <header className="border-b border-ink/10 bg-white/75 backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
@@ -21,12 +36,45 @@ function SiteHeader() {
           karamel.games
         </Link>
 
-        <nav aria-label="Primary navigation">
+        <nav
+          aria-label={copy.navigationLabel}
+          className="flex items-center gap-3"
+        >
+          <label className="sr-only" htmlFor="language-selector">
+            {copy.languageLabel}
+          </label>
+          <span className="relative inline-flex">
+            <select
+              id="language-selector"
+              value={language}
+              onChange={(event) =>
+                onLanguageChange(event.target.value as Language)
+              }
+              className={`${focusRing} min-h-11 appearance-none rounded-full border-2 border-ink bg-white py-2 pr-10 pl-3 font-bold text-ink shadow-[3px_3px_0_#2d1b29]`}
+            >
+              <option value="en">English</option>
+              <option value="tr">Türkçe</option>
+            </select>
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-ink"
+              viewBox="0 0 16 16"
+              fill="none"
+            >
+              <path
+                d="m4 6 4 4 4-4"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
           <Link
             to="/the-password-game"
-            className={`${focusRing} inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-white px-5 font-bold text-ink shadow-[3px_3px_0_#2d1b29] transition hover:-translate-y-0.5 hover:shadow-[4px_5px_0_#2d1b29] active:translate-y-0 active:shadow-[1px_1px_0_#2d1b29] motion-reduce:transform-none`}
+            className={`${focusRing} hidden min-h-11 items-center rounded-full border-2 border-ink bg-white px-5 font-bold text-ink shadow-[3px_3px_0_#2d1b29] transition hover:-translate-y-0.5 hover:shadow-[4px_5px_0_#2d1b29] active:translate-y-0 active:shadow-[1px_1px_0_#2d1b29] motion-reduce:transform-none sm:inline-flex`}
           >
-            Play
+            {copy.play}
           </Link>
         </nav>
       </div>
@@ -34,27 +82,28 @@ function SiteHeader() {
   )
 }
 
-function GameCard() {
+function GameCard({ language }: Readonly<{ language: Language }>) {
+  const copy = translations[language].home
+
   return (
     <Link
       to="/the-password-game"
-      aria-label="Play The Password Game"
+      aria-label={copy.playGameLabel}
       onClick={() => logger.info('game_opened', { game: 'the-password-game' })}
       className={`${focusRing} group relative grid overflow-hidden rounded-[2rem] border-2 border-ink bg-violet-soft p-6 shadow-[6px_7px_0_#2d1b29] transition duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_#2d1b29] active:translate-y-0 active:shadow-[3px_3px_0_#2d1b29] motion-reduce:transform-none sm:grid-cols-[1fr_13rem] sm:p-8`}
     >
       <div className="relative z-10 flex flex-col items-start">
         <span className="mb-8 inline-flex rounded-full border-2 border-ink bg-white px-3 py-1 text-xs font-black tracking-[0.16em] text-ink uppercase">
-          Game 001
+          {copy.gameNumber}
         </span>
         <h3 className="max-w-md font-display text-3xl leading-[0.96] font-black tracking-tight text-ink sm:text-5xl">
-          The Password Game
+          {copy.gameTitle}
         </h3>
         <p className="mt-4 max-w-md text-base leading-relaxed font-medium text-ink/75 sm:text-lg">
-          Make a password. Follow the rules. Question every life choice that
-          brought you here.
+          {copy.gameDescription}
         </p>
         <span className="mt-7 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 font-black text-white">
-          Play now
+          {copy.playNow}
           <span
             aria-hidden="true"
             className="transition-transform group-hover:translate-x-1 motion-reduce:transform-none"
@@ -71,28 +120,29 @@ function GameCard() {
           aria-hidden="true"
           className="absolute top-0 right-3 rotate-12 rounded-xl border-2 border-ink bg-lemon px-3 py-2 font-display text-sm font-black text-ink shadow-[3px_3px_0_#2d1b29]"
         >
-          seems secure-ish
+          {copy.secureish}
         </span>
       </div>
     </Link>
   )
 }
 
-function HomePage() {
+function HomePage({ language }: Readonly<{ language: Language }>) {
+  const copy = translations[language].home
+
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-12 sm:px-8 sm:py-20">
       <section className="grid items-center gap-8 lg:grid-cols-[1fr_22rem] lg:gap-14">
         <div>
           <p className="mb-5 inline-flex rotate-[-1deg] rounded-full border-2 border-ink bg-mint px-4 py-2 text-sm font-black tracking-wide text-ink shadow-[3px_3px_0_#2d1b29]">
-            Karamel&apos;s tiny internet arcade
+            {copy.tagline}
           </p>
           <h1 className="max-w-3xl font-display text-5xl leading-[0.92] font-black tracking-[-0.045em] text-balance text-ink sm:text-7xl lg:text-8xl">
-            Small games,{' '}
-            <span className="block text-violet">big nonsense.</span>
+            {copy.headlineStart}{' '}
+            <span className="block text-violet">{copy.headlineEnd}</span>
           </h1>
           <p className="mt-7 max-w-2xl text-lg leading-relaxed font-medium text-ink/70 sm:text-xl">
-            A cozy corner of the internet for delightfully unserious games,
-            supervised by one extremely qualified cat.
+            {copy.introduction}
           </p>
         </div>
 
@@ -112,45 +162,72 @@ function HomePage() {
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
             <p className="text-sm font-black tracking-[0.18em] text-violet uppercase">
-              Fresh from the toy box
+              {copy.freshFromToyBox}
             </p>
             <h2
               id="games-heading"
               className="mt-2 font-display text-3xl font-black tracking-tight text-ink sm:text-4xl"
             >
-              Pick your nonsense
+              {copy.pickYourNonsense}
             </h2>
           </div>
           <span className="hidden font-bold text-ink/55 sm:block">
-            1 game · more mischief soon
+            {copy.gameCount}
           </span>
         </div>
-        <GameCard />
+        <GameCard language={language} />
       </section>
     </main>
   )
 }
 
-function SiteFooter() {
+function SiteFooter({ language }: Readonly<{ language: Language }>) {
+  const copy = translations[language].footer
+
   return (
     <footer className="border-t border-ink/10 bg-white/60">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-7 text-sm font-semibold text-ink/65 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p>Made under the supervision of Karamel.</p>
-        <p>Built for giggles, not productivity.</p>
+        <p>{copy.supervised}</p>
+        <p>{copy.purpose}</p>
       </div>
     </footer>
   )
 }
 
 function App() {
+  const [language, setLanguage] = useState(() =>
+    getInitialLanguage(localStorage, [
+      ...navigator.languages,
+      navigator.language,
+    ]),
+  )
+
+  useEffect(() => {
+    const metadata = translations[language].metadata
+
+    document.documentElement.lang = language
+    document.title = metadata.title
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', metadata.description)
+  }, [language])
+
+  function changeLanguage(nextLanguage: Language) {
+    saveLanguage(localStorage, nextLanguage)
+    setLanguage(nextLanguage)
+  }
+
   return (
     <div className="flex min-h-svh flex-col bg-cream text-ink">
-      <SiteHeader />
+      <SiteHeader language={language} onLanguageChange={changeLanguage} />
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/the-password-game" element={<PasswordGamePage />} />
+        <Route path="/" element={<HomePage language={language} />} />
+        <Route
+          path="/the-password-game"
+          element={<PasswordGamePage language={language} />}
+        />
       </Routes>
-      <SiteFooter />
+      <SiteFooter language={language} />
     </div>
   )
 }

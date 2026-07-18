@@ -1,6 +1,5 @@
 export type PasswordRuleStatus = Readonly<{
   number: number
-  description: string
   passed: boolean
 }>
 
@@ -13,10 +12,8 @@ export type PasswordGameState = Readonly<{
 }>
 
 export type PasswordDifficulty = Readonly<{
-  name: string
-  message: string
+  id: 'cozy' | 'mischief' | 'noMercy'
   image: string
-  imageAlt: string
 }>
 
 const isSpecialCharacter = (character: string) =>
@@ -41,52 +38,37 @@ function hasAlphabetRun(password: string) {
 }
 
 const cozyWarmUp: PasswordDifficulty = {
-  name: 'Cozy Warm-up',
-  message: 'Karamel is being suspiciously helpful. Enjoy it while it lasts.',
+  id: 'cozy',
   image: '/karamel-cozy-warm-up.webp',
-  imageAlt: 'Karamel welcomes you beside a rulebook and a ball of yarn',
 }
 
 const mischiefMode: PasswordDifficulty = {
-  name: 'Mischief Mode',
-  message:
-    'The spectacles are on. Karamel has started grading with a red pencil.',
+  id: 'mischief',
   image: '/karamel-mischief-mode.webp',
-  imageAlt: 'Karamel invents trickier rules with spectacles and a red pencil',
 }
 
 const noMercy: PasswordDifficulty = {
-  name: 'Karamel Has No Mercy',
-  message:
-    'The cape is on. The rulebook stack has become structurally concerning.',
+  id: 'noMercy',
   image: '/karamel-no-mercy.webp',
-  imageAlt:
-    'Karamel becomes the final boss behind a towering stack of rulebooks',
 }
 
 const rules = [
   {
-    description: 'Your password must be at least 5 characters long.',
     check: (password: string) => Array.from(password).length >= 5,
   },
   {
-    description: 'Your password must contain a number.',
     check: (password: string) => /\d/.test(password),
   },
   {
-    description: 'Your password must contain an uppercase letter.',
     check: (password: string) => /\p{Lu}/u.test(password),
   },
   {
-    description: 'Your password must contain a special character.',
     check: (password: string) => /[^\p{L}\p{N}\s]/u.test(password),
   },
   {
-    description: 'Your password must contain the word “cat”.',
     check: (password: string) => /cat/i.test(password),
   },
   {
-    description: 'All digits add up to 10.',
     check: (password: string) =>
       Array.from(password.matchAll(/\d/g), ([digit]) => Number(digit)).reduce(
         (sum, digit) => sum + digit,
@@ -94,23 +76,18 @@ const rules = [
       ) === 10,
   },
   {
-    description: 'Your password must contain a month name.',
     check: (password: string) =>
       /january|february|march|april|may|june|july|august|september|october|november|december/i.test(
         password,
       ),
   },
   {
-    description:
-      'Your password must contain a Roman numeral: I, V, X, L, C, D, or M.',
     check: (password: string) => /[IVXLCDM]/.test(password),
   },
   {
-    description: 'Your password must contain Karamel’s favorite snack: fish.',
     check: (password: string) => /fish/i.test(password),
   },
   {
-    description: 'Your password must be between 25 and 40 characters long.',
     check: (password: string) => {
       const length = Array.from(password).length
 
@@ -118,56 +95,41 @@ const rules = [
     },
   },
   {
-    description: 'Your password must contain a cat emoji: 🐈 or 🐱.',
     check: (password: string) => /[🐈🐱]/u.test(password),
   },
   {
-    description: 'Your password must contain exactly four digits.',
     check: (password: string) => (password.match(/\d/g) ?? []).length === 4,
   },
   {
-    description: 'Your password must contain a doubled letter, like “rr”.',
     check: (password: string) => /([a-z])\1/i.test(password),
   },
   {
-    description: 'Your password must contain the word “meow”.',
     check: (password: string) => /meow/i.test(password),
   },
   {
-    description:
-      'Your password must contain all five vowels: a, e, i, o, and u.',
     check: (password: string) =>
       ['a', 'e', 'i', 'o', 'u'].every((vowel) =>
         password.toLowerCase().includes(vowel),
       ),
   },
   {
-    description:
-      'Your password must start with an uppercase letter and end with a lowercase letter.',
     check: (password: string) => /^\p{Lu}.*\p{Ll}$/u.test(password),
   },
   {
-    description:
-      'Your password must contain a three-letter palindrome, like “pop”.',
     check: (password: string) => /([a-z])[a-z]\1/i.test(password),
   },
   {
-    description: 'Your password must contain exactly two special characters.',
     check: (password: string) =>
       Array.from(password).filter(isSpecialCharacter).length === 2,
   },
   {
-    description:
-      'Read together, your password’s digits must form a prime number.',
     check: (password: string) =>
       isPrime(Number((password.match(/\d/g) ?? []).join(''))),
   },
   {
-    description: 'Your password must be exactly 37 characters long.',
     check: (password: string) => Array.from(password).length === 37,
   },
   {
-    description: 'Your digits must appear in non-decreasing order.',
     check: (password: string) => {
       const digits = password.match(/\d/g) ?? []
 
@@ -175,36 +137,26 @@ const rules = [
     },
   },
   {
-    description: 'Your password must contain the word “purr”.',
     check: (password: string) => /purr/i.test(password),
   },
   {
-    description:
-      'Your password must contain gold’s symbol, “Au” (case-sensitive).',
     check: (password: string) => password.includes('Au'),
   },
   {
-    description:
-      'Your password must contain three consecutive alphabet letters, like “abc”.',
     check: hasAlphabetRun,
   },
   {
-    description: 'Your password must contain exactly 11 vowels.',
     check: (password: string) =>
       (password.match(/[aeiou]/gi) ?? []).length === 11,
   },
   {
-    description: 'Your password must contain exactly five of the letter “a”.',
     check: (password: string) => (password.match(/a/gi) ?? []).length === 5,
   },
   {
-    description: 'Your password must contain its own length: “37”.',
     check: (password: string) =>
       password.includes(String(Array.from(password).length)),
   },
   {
-    description:
-      'Your two special characters must be different from each other.',
     check: (password: string) => {
       const specialCharacters = Array.from(password).filter(isSpecialCharacter)
 
@@ -212,8 +164,6 @@ const rules = [
     },
   },
   {
-    description:
-      'Your first and last character must be the same letter (case does not matter).',
     check: (password: string) => {
       const characters = Array.from(password)
 
@@ -224,8 +174,6 @@ const rules = [
     },
   },
   {
-    description:
-      'Your password must contain cat, fish, meow, and purr in that exact order.',
     check: (password: string) => /cat.*fish.*meow.*purr/i.test(password),
   },
 ] as const
@@ -236,7 +184,6 @@ function createState(
 ): PasswordGameState {
   const visibleRules = rules.slice(0, revealedRuleCount).map((rule, index) => ({
     number: index + 1,
-    description: rule.description,
     passed: rule.check(password),
   }))
 
