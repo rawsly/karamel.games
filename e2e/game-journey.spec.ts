@@ -76,9 +76,9 @@ test('a visitor compares AWS and Google Cloud from the learning lab', async ({
     'Containers',
     'Object storage',
     'Relational databases',
-    'Networking & delivery',
-    'Messaging & events',
-    'Identity & security',
+    'Networking and delivery',
+    'Messaging and events',
+    'Identity and security',
     'Observability',
   ]
 
