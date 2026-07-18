@@ -2,6 +2,7 @@ import { Component, type ReactNode } from 'react'
 
 import { getInitialLanguage } from '../i18n/language'
 import { translations } from '../i18n/translations'
+import { getBrowserStorage } from '../platform/browserStorage'
 import type { Logger } from '../platform/logger'
 
 type AppErrorBoundaryProps = Readonly<{
@@ -35,7 +36,7 @@ export class AppErrorBoundary extends Component<
 
   render() {
     if (this.state.hasError) {
-      const language = getInitialLanguage(localStorage, [
+      const language = getInitialLanguage(getBrowserStorage(), [
         ...navigator.languages,
         navigator.language,
       ])

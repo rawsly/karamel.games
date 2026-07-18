@@ -202,6 +202,10 @@ export const cloudCatalog: readonly CloudCategory[] = [
           docsUrl: 'https://docs.aws.amazon.com/elasticloadbalancing/',
         },
         {
+          name: 'Amazon API Gateway',
+          docsUrl: 'https://docs.aws.amazon.com/apigateway/',
+        },
+        {
           name: 'Amazon Route 53',
           docsUrl: 'https://docs.aws.amazon.com/route53/',
         },
@@ -218,6 +222,10 @@ export const cloudCatalog: readonly CloudCategory[] = [
         {
           name: 'Cloud Load Balancing',
           docsUrl: 'https://cloud.google.com/load-balancing/docs',
+        },
+        {
+          name: 'API Gateway',
+          docsUrl: 'https://cloud.google.com/api-gateway/docs',
         },
         { name: 'Cloud DNS', docsUrl: 'https://cloud.google.com/dns/docs' },
         { name: 'Cloud CDN', docsUrl: 'https://cloud.google.com/cdn/docs' },

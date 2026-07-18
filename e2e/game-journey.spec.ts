@@ -70,6 +70,49 @@ test('a visitor compares AWS and Google Cloud from the learning lab', async ({
 
   await page.reload()
   await expect(page.getByText(/2 of 10 systems decoded/i)).toBeVisible()
+
+  const remainingCategories = [
+    'Serverless',
+    'Containers',
+    'Object storage',
+    'Relational databases',
+    'Networking & delivery',
+    'Messaging & events',
+    'Identity & security',
+    'Observability',
+  ]
+
+  for (const category of remainingCategories) {
+    await page
+      .getByRole('navigation', { name: /cloud categories/i })
+      .getByRole('link', { name: category })
+      .click()
+  }
+
+  await expect(page.getByText(/10 of 10 systems decoded/i)).toBeVisible()
+  await expect(page.getByText(/cross-cloud cartographer status/i)).toBeVisible()
+
+  await page.getByRole('button', { name: /reset progress/i }).click()
+  await expect(page.getByText(/1 of 10 systems decoded/i)).toBeVisible()
+})
+
+test('the cloud atlas recovers from malformed stored progress', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem(
+      'karamel.games.cloud-atlas.progress.v1',
+      '{not valid JSON',
+    )
+  })
+  await page.goto('/cloud-cheatsheet')
+
+  await expect(page.getByText(/1 of 10 systems decoded/i)).toBeVisible()
+  await page
+    .getByRole('navigation', { name: /cloud categories/i })
+    .getByRole('link', { name: 'Serverless' })
+    .click()
+  await expect(page.getByText(/2 of 10 systems decoded/i)).toBeVisible()
 })
 
 test.describe('cloud atlas on a narrow screen', () => {
@@ -78,7 +121,22 @@ test.describe('cloud atlas on a narrow screen', () => {
   test('keeps the architecture keyboard-operable without page overflow', async ({
     page,
   }) => {
-    await page.goto('/cloud-cheatsheet')
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        'karamel.games.cloud-atlas.progress.v1',
+        JSON.stringify([
+          'compute',
+          'serverless',
+          'containers',
+          'object-storage',
+        ]),
+      )
+    })
+    await page.goto(
+      '/cloud-cheatsheet?category=relational-databases&provider=aws',
+    )
+
+    await expect(page.getByText(/half the cloud map decoded/i)).toBeVisible()
 
     const architecture = page.getByRole('region', {
       name: /application architecture/i,

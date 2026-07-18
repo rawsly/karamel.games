@@ -10,6 +10,7 @@ import {
 import { translations } from './i18n/translations'
 import { CloudAtlasPage } from './learning/cloud-atlas/CloudAtlasPage'
 import { logger } from './platform/browserLogger'
+import { getBrowserStorage } from './platform/browserStorage'
 import { Karamel } from './ui/Karamel'
 
 const focusRing =
@@ -239,7 +240,7 @@ function SiteFooter({ language }: Readonly<{ language: Language }>) {
 function App() {
   const location = useLocation()
   const [language, setLanguage] = useState(() =>
-    getInitialLanguage(localStorage, [
+    getInitialLanguage(getBrowserStorage(), [
       ...navigator.languages,
       navigator.language,
     ]),
@@ -260,7 +261,7 @@ function App() {
   }, [language, location.pathname])
 
   function changeLanguage(nextLanguage: Language) {
-    saveLanguage(localStorage, nextLanguage)
+    saveLanguage(getBrowserStorage(), nextLanguage)
     setLanguage(nextLanguage)
   }
 

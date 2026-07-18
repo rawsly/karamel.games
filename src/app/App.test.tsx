@@ -126,6 +126,14 @@ describe('Karamel’s Cloud Atlas', () => {
     expect(
       within(main).getByText(/1 of 10 systems decoded/i),
     ).toBeInTheDocument()
+    const architecture = within(
+      within(main).getByRole('region', { name: /application architecture/i }),
+    )
+    expect(architecture.getByText('DNS & CDN')).toBeInTheDocument()
+    expect(architecture.getByText('API & load balancing')).toBeInTheDocument()
+    expect(architecture.getByText(/object storage branch/i)).toBeInTheDocument()
+    expect(architecture.getByText(/identity & access/i)).toBeInTheDocument()
+    expect(architecture.getAllByText(/observability/i)).not.toHaveLength(0)
   })
 
   it('keeps the selected category and provider in a shareable URL', async () => {
@@ -254,6 +262,33 @@ describe('Karamel’s Cloud Atlas', () => {
     )
 
     expect(screen.getByText(/2 of 10 systems decoded/i)).toBeInTheDocument()
+  })
+
+  it('keeps the atlas usable when the browser storage getter is blocked', async () => {
+    const user = userEvent.setup()
+    const storageGetter = vi
+      .spyOn(window, 'localStorage', 'get')
+      .mockImplementation(() => {
+        throw new DOMException('Storage is blocked', 'SecurityError')
+      })
+
+    try {
+      render(
+        <MemoryRouter initialEntries={['/cloud-cheatsheet']}>
+          <App />
+        </MemoryRouter>,
+      )
+
+      await user.click(
+        within(
+          screen.getByRole('navigation', { name: /cloud categories/i }),
+        ).getByRole('link', { name: 'Object storage' }),
+      )
+
+      expect(screen.getByText(/2 of 10 systems decoded/i)).toBeInTheDocument()
+    } finally {
+      storageGetter.mockRestore()
+    }
   })
 
   it('falls back safely from unknown category and provider links', () => {

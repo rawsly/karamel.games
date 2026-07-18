@@ -91,10 +91,15 @@ type Translation = Readonly<{
     openInArchitecture: (category: string, provider: string) => string
     architectureGroups: Readonly<{
       edge: string
+      dnsCdn: string
+      apiLoadBalancing: string
       runtimes: string
       data: string
+      storageBranch: string
       async: string
-      guardrails: string
+      crossCutting: string
+      security: string
+      observability: string
     }>
     sameJob: string
     keyDifference: string
@@ -270,10 +275,15 @@ export const translations: Record<Language, Translation> = {
         `Open ${category} in the ${provider} architecture`,
       architectureGroups: {
         edge: 'Traffic enters',
+        dnsCdn: 'DNS & CDN',
+        apiLoadBalancing: 'API & load balancing',
         runtimes: 'Application runs',
         data: 'Data lives',
+        storageBranch: 'Object storage branch',
         async: 'Work moves asynchronously',
-        guardrails: 'Everything is secured and observed',
+        crossCutting: 'Cross-cutting layer',
+        security: 'Identity & access',
+        observability: 'Observability',
       },
       sameJob: 'Same job',
       keyDifference: 'Key difference',
@@ -585,10 +595,15 @@ export const translations: Record<Language, Translation> = {
         `${provider} mimarisinde ${category} karşılaştırmasını aç`,
       architectureGroups: {
         edge: 'Trafik girer',
+        dnsCdn: 'DNS ve CDN',
+        apiLoadBalancing: 'API ve yük dengeleme',
         runtimes: 'Uygulama çalışır',
         data: 'Veri yaşar',
+        storageBranch: 'Nesne depolama kolu',
         async: 'İş eşzamansız ilerler',
-        guardrails: 'Her şey korunur ve gözlemlenir',
+        crossCutting: 'Katmanlar arası',
+        security: 'Kimlik ve erişim',
+        observability: 'Gözlemlenebilirlik',
       },
       sameJob: 'Aynı iş',
       keyDifference: 'Temel fark',

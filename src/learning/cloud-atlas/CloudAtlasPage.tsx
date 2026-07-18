@@ -4,6 +4,7 @@ import { createSearchParams, Link, useSearchParams } from 'react-router-dom'
 import type { Language } from '../../i18n/language'
 import { translations } from '../../i18n/translations'
 import { logger } from '../../platform/browserLogger'
+import { getBrowserStorage } from '../../platform/browserStorage'
 import { Karamel } from '../../ui/Karamel'
 import {
   cloudCatalog,
@@ -35,8 +36,9 @@ export function CloudAtlasPage({ language }: Readonly<{ language: Language }>) {
     : 'aws'
   const category = getCloudCategory(categoryId)
   const categoryCopy = copy.categories[category.id]
+  const storage = getBrowserStorage()
   const [exploredCategories, setExploredCategories] = useState(() =>
-    startCloudAtlasProgress(localStorage, categoryId),
+    startCloudAtlasProgress(storage, categoryId),
   )
 
   useEffect(() => {
@@ -62,13 +64,13 @@ export function CloudAtlasPage({ language }: Readonly<{ language: Language }>) {
   }
 
   function resetProgress() {
-    setExploredCategories(resetCloudAtlasProgress(localStorage, categoryId))
+    setExploredCategories(resetCloudAtlasProgress(storage, categoryId))
     logger.info('cloud_progress_reset', { category: categoryId })
   }
 
   function selectCategory(nextCategory: CloudCategoryId) {
     setExploredCategories((current) =>
-      exploreCloudCategory(localStorage, current, nextCategory),
+      exploreCloudCategory(storage, current, nextCategory),
     )
     logger.info('cloud_category_selected', { category: nextCategory })
   }
@@ -120,6 +122,41 @@ export function CloudAtlasPage({ language }: Readonly<{ language: Language }>) {
     )
   }
 
+  function architectureStage(title: string, serviceNames: readonly string[]) {
+    const networking = getCloudCategory('networking')
+
+    return (
+      <Link
+        to={categoryUrl('networking')}
+        onClick={() => selectCategory('networking')}
+        aria-label={copy.openInArchitecture(
+          copy.categories.networking.title,
+          copy.providerNames[providerId],
+        )}
+        className={`${focusRing} group block h-full rounded-2xl border-2 p-4 text-ink transition hover:-translate-y-1 motion-reduce:transform-none ${
+          categoryId === 'networking'
+            ? 'border-lemon bg-lemon shadow-[4px_4px_0_#a8ebcf]'
+            : 'border-white bg-white shadow-[4px_4px_0_#7450e8]'
+        }`}
+      >
+        <span className="block text-xs font-black tracking-[0.12em] text-violet uppercase">
+          {copy.architectureGroups.edge}
+        </span>
+        <span className="mt-2 block font-display text-lg leading-tight font-black">
+          <img
+            src={networking.icons[providerId]}
+            alt=""
+            className="mr-2 inline-block size-7 align-middle"
+          />
+          {title}
+        </span>
+        <span className="mt-2 block text-xs leading-snug font-bold text-ink/60">
+          {serviceNames.join(' · ')}
+        </span>
+      </Link>
+    )
+  }
+
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-12 sm:px-8 sm:py-20">
       <Link
@@ -144,9 +181,9 @@ export function CloudAtlasPage({ language }: Readonly<{ language: Language }>) {
             {copy.lastReviewed}
           </p>
         </div>
-        <div className="relative hidden rounded-[2rem] border-2 border-ink bg-mint p-5 shadow-[6px_7px_0_#2d1b29] lg:block">
-          <Karamel className="mx-auto h-40 w-40" />
-          <p className="mt-3 rounded-2xl bg-white p-3 text-center font-black">
+        <div className="relative flex items-center gap-3 rounded-[2rem] border-2 border-ink bg-mint p-4 shadow-[6px_7px_0_#2d1b29] lg:block lg:p-5">
+          <Karamel className="h-24 w-24 shrink-0 lg:mx-auto lg:h-40 lg:w-40" />
+          <p className="rounded-2xl bg-white p-3 text-center font-black lg:mt-3">
             {guideMessage}
           </p>
         </div>
@@ -235,13 +272,35 @@ export function CloudAtlasPage({ language }: Readonly<{ language: Language }>) {
           </div>
         </div>
 
-        <div className="mt-8 grid items-stretch gap-4 lg:grid-cols-[1fr_auto_2fr_auto_2fr]">
-          <div className="rounded-3xl border border-white/20 bg-white/5 p-3">
-            <p className="mb-3 text-xs font-black tracking-[0.15em] text-mint uppercase">
-              {copy.architectureGroups.edge}
-            </p>
-            {architectureNode('networking')}
-          </div>
+        <div className="mt-8 rounded-3xl border border-dashed border-white/40 bg-white/5 p-3">
+          <p className="mb-3 text-xs font-black tracking-[0.15em] text-lemon uppercase">
+            {copy.architectureGroups.security} ·{' '}
+            {copy.architectureGroups.crossCutting}
+          </p>
+          {architectureNode('security')}
+        </div>
+
+        <div className="my-3 text-center text-2xl" aria-hidden="true">
+          ↕
+        </div>
+
+        <div className="grid items-stretch gap-4 lg:grid-cols-[1fr_auto_1fr_auto_2fr_auto_2fr]">
+          {architectureStage(
+            copy.architectureGroups.dnsCdn,
+            getCloudCategory('networking')
+              .services[providerId].slice(3, 5)
+              .map((service) => service.name),
+          )}
+          <span aria-hidden="true" className="grid place-items-center text-3xl">
+            <span className="lg:hidden">↓</span>
+            <span className="hidden lg:inline">→</span>
+          </span>
+          {architectureStage(
+            copy.architectureGroups.apiLoadBalancing,
+            getCloudCategory('networking')
+              .services[providerId].slice(1, 3)
+              .map((service) => service.name),
+          )}
           <span aria-hidden="true" className="grid place-items-center text-3xl">
             <span className="lg:hidden">↓</span>
             <span className="hidden lg:inline">→</span>
@@ -267,7 +326,6 @@ export function CloudAtlasPage({ language }: Readonly<{ language: Language }>) {
             <div className="grid gap-3">
               {architectureNode('relational-databases')}
               {architectureNode('nosql')}
-              {architectureNode('object-storage')}
             </div>
           </div>
         </div>
@@ -275,19 +333,28 @@ export function CloudAtlasPage({ language }: Readonly<{ language: Language }>) {
         <div className="mt-5 grid gap-4 lg:grid-cols-2">
           <div className="rounded-3xl border border-dashed border-white/40 bg-white/5 p-3">
             <p className="mb-3 text-xs font-black tracking-[0.15em] text-lemon uppercase">
-              {copy.architectureGroups.async}
+              ↳ {copy.architectureGroups.async}
             </p>
             {architectureNode('messaging')}
           </div>
           <div className="rounded-3xl border border-dashed border-white/40 bg-white/5 p-3">
             <p className="mb-3 text-xs font-black tracking-[0.15em] text-lemon uppercase">
-              {copy.architectureGroups.guardrails}
+              ↳ {copy.architectureGroups.storageBranch}
             </p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {architectureNode('security')}
-              {architectureNode('observability')}
-            </div>
+            {architectureNode('object-storage')}
           </div>
+        </div>
+
+        <div className="my-3 text-center text-2xl" aria-hidden="true">
+          ↕
+        </div>
+
+        <div className="rounded-3xl border border-dashed border-white/40 bg-white/5 p-3">
+          <p className="mb-3 text-xs font-black tracking-[0.15em] text-lemon uppercase">
+            {copy.architectureGroups.observability} ·{' '}
+            {copy.architectureGroups.crossCutting}
+          </p>
+          {architectureNode('observability')}
         </div>
       </section>
 
