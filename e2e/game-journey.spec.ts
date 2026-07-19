@@ -2,6 +2,79 @@
 
 import { expect, test } from '@playwright/test'
 
+test('a visitor discovers and opens the daily Sudoku', async ({ page }) => {
+  await page.goto('/')
+
+  await page.getByRole('link', { name: /play karamel sudoku/i }).click()
+
+  await expect(page).toHaveURL('/sudoku')
+  await expect(
+    page.getByRole('heading', { level: 1, name: /karamel sudoku/i }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('grid', { name: /daily sudoku board/i }),
+  ).toBeVisible()
+
+  const titleBox = await page
+    .getByRole('heading', { level: 1, name: /karamel sudoku/i })
+    .boundingBox()
+  const boardBox = await page
+    .getByRole('grid', { name: /daily sudoku board/i })
+    .boundingBox()
+  expect(titleBox).not.toBeNull()
+  expect(boardBox).not.toBeNull()
+  expect(Math.abs(titleBox!.x - boardBox!.x)).toBeLessThan(1)
+
+  const firstEmptyCell = page.getByRole('gridcell', { name: /empty/i }).first()
+  const emptyCellIndex = await firstEmptyCell.evaluate((cell) =>
+    Array.from(cell.parentElement!.children).indexOf(cell),
+  )
+  const emptyCell = page.getByRole('gridcell').nth(emptyCellIndex)
+  await emptyCell.click()
+  await page.getByRole('button', { name: /notes mode/i }).click()
+  await page.getByRole('button', { name: '4' }).click()
+  await expect(emptyCell).toHaveAttribute('aria-label', /notes 4/i)
+
+  const notedBox = await emptyCell.boundingBox()
+  const neighboringBox = await page
+    .getByRole('gridcell', { name: /empty/i })
+    .nth(1)
+    .boundingBox()
+  expect(notedBox).not.toBeNull()
+  expect(neighboringBox).not.toBeNull()
+  expect(Math.abs(notedBox!.width - neighboringBox!.width)).toBeLessThan(1)
+  expect(Math.abs(notedBox!.height - neighboringBox!.height)).toBeLessThan(1)
+
+  await page.evaluate(() => (document.activeElement as HTMLElement)?.blur())
+  const scrollBeforeSpace = await page.evaluate(() => window.scrollY)
+  await page.keyboard.press('Space')
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBe(scrollBeforeSpace)
+  await expect(
+    page.getByRole('button', { name: /notes mode off/i }),
+  ).toHaveAttribute('aria-pressed', 'false')
+  await emptyCell.click()
+  await page.keyboard.press('7')
+  await expect(emptyCell).toHaveAttribute('aria-label', /, 7(?:,|$)/i)
+  await page.keyboard.press('c')
+  await expect(emptyCell).toHaveAttribute('aria-label', /empty/i)
+
+  await page.keyboard.press('6')
+  await expect(emptyCell).toHaveAttribute('aria-label', /, 6(?:,|$)/i)
+  await page.getByRole('button', { name: /clear board/i }).click()
+  const clearDialog = page.getByRole('dialog', {
+    name: /clear today's board/i,
+  })
+  await expect(clearDialog).toBeVisible()
+  await clearDialog.getByRole('button', { name: /yes, clear board/i }).click()
+  await expect(emptyCell).toHaveAttribute('aria-label', /empty/i)
+
+  await page.getByRole('button', { name: /feed karamel to unlock/i }).click()
+  await expect(page.getByRole('status')).toContainText(/munch/i)
+  await expect(page.getByTestId('karamel-feeding')).toBeVisible()
+})
+
 test('a visitor opens and completes The Password Game from the homepage', async ({
   page,
 }) => {

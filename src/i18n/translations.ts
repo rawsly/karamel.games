@@ -21,6 +21,11 @@ type Translation = Readonly<{
     freshFromToyBox: string
     pickYourNonsense: string
     gameCount: string
+    sudokuNumber: string
+    sudokuTitle: string
+    sudokuDescription: string
+    playSudokuLabel: string
+    playSudoku: string
     gameNumber: string
     gameTitle: string
     gameDescription: string
@@ -147,7 +152,13 @@ export const translations: Record<Language, Translation> = {
         'A cozy corner of the internet for delightfully unserious games, supervised by one extremely qualified cat.',
       freshFromToyBox: 'Fresh from the toy box',
       pickYourNonsense: 'Pick your nonsense',
-      gameCount: '1 game · more mischief soon',
+      gameCount: '2 games · more mischief soon',
+      sudokuNumber: 'Game 002 · Daily',
+      sudokuTitle: 'Karamel Sudoku',
+      sudokuDescription:
+        'A fresh grid every day. Every number feeds the cat. Everybody wins.',
+      playSudokuLabel: 'Play Karamel Sudoku',
+      playSudoku: "Play today's puzzle",
       gameNumber: 'Game 001',
       gameTitle: 'The Password Game',
       gameDescription:
@@ -467,7 +478,13 @@ export const translations: Record<Language, Translation> = {
         'Son derece yetkin bir kedinin gözetiminde, tatlı derecede ciddiyetsiz oyunlar için internette sıcacık bir köşe.',
       freshFromToyBox: 'Oyuncak kutusundan taptaze',
       pickYourNonsense: 'Saçmalığını seç',
-      gameCount: '1 oyun · yakında daha fazla yaramazlık',
+      gameCount: '2 oyun · yakında daha fazla yaramazlık',
+      sudokuNumber: 'Oyun 002 · Günlük',
+      sudokuTitle: 'Karamel Sudoku',
+      sudokuDescription:
+        'Her gün taze bir tablo. Her sayı kediyi besler. Herkes kazanır.',
+      playSudokuLabel: 'Karamel Sudoku oyna',
+      playSudoku: 'Bugünün bulmacasını oyna',
       gameNumber: 'Oyun 001',
       gameTitle: 'Şifre Oyunu',
       gameDescription:
