@@ -19,6 +19,9 @@ complete round of The Password Game.
   copy but never obscures instructions.
 - **The Password Game**: the first planned game, located at
   `/the-password-game`.
+- **Karamel Sudoku**: the daily Sudoku game at `/sudoku`. Correct entries feed
+  Karamel and advance mood milestones; three feed-to-unlock hints are available
+  per local daily game.
 - **Password rule**: a numbered condition evaluated against the current playful
   password. Rules remain visible and active after being revealed.
 - **Revealed rule**: a password rule the player has reached. The next rule is
@@ -84,6 +87,11 @@ complete round of The Password Game.
   remain behind that interface.
 - The password input is an intentionally visible playground field. The arcade
   warns visitors not to enter real credentials and never logs its value.
+- Sudoku puzzle selection is deterministic for the player's local date. Daily
+  entries, hint usage, completion, and browser-local finish counts remain in
+  `localStorage`; the UI must never present those counts as global player data.
+- Every curated Sudoku puzzle must pass automated clue, solution, solvability,
+  and single-solution validation before it can enter the catalog.
 - PostgreSQL is the database choice if persistence becomes necessary. Docker
   Compose services for local database development and tests will be introduced
   with that feature, not before it.

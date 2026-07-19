@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 
 import { PasswordGamePage } from './games/password-game/PasswordGamePage'
+import { SudokuPage } from './games/sudoku/SudokuPage'
 import {
   getInitialLanguage,
   saveLanguage,
@@ -82,7 +83,7 @@ function SiteHeader({
             {copy.learn}
           </Link>
           <Link
-            to="/the-password-game"
+            to="/sudoku"
             className={`${focusRing} inline-flex min-h-11 items-center justify-center rounded-full border-2 border-ink bg-white px-5 font-bold text-ink shadow-[3px_3px_0_#2d1b29] transition hover:-translate-y-0.5 hover:shadow-[4px_5px_0_#2d1b29] active:translate-y-0 active:shadow-[1px_1px_0_#2d1b29] motion-reduce:transform-none`}
           >
             {copy.play}
@@ -138,6 +139,55 @@ function GameCard({ language }: Readonly<{ language: Language }>) {
   )
 }
 
+function SudokuCard({ language }: Readonly<{ language: Language }>) {
+  const copy = translations[language].home
+
+  return (
+    <Link
+      to="/sudoku"
+      aria-label={copy.playSudokuLabel}
+      onClick={() => logger.info('game_opened', { game: 'sudoku' })}
+      className={`${focusRing} group relative grid overflow-hidden rounded-[2rem] border-2 border-ink bg-mint p-6 shadow-[6px_7px_0_#2d1b29] transition duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_#2d1b29] motion-reduce:transform-none sm:grid-cols-[1fr_13rem] sm:p-8`}
+    >
+      <div className="relative z-10 flex flex-col items-start">
+        <span className="mb-8 inline-flex rounded-full border-2 border-ink bg-lemon px-3 py-1 text-xs font-black tracking-[0.16em] uppercase">
+          {copy.sudokuNumber}
+        </span>
+        <h3 className="font-display text-3xl leading-[0.96] font-black tracking-tight text-ink sm:text-5xl">
+          {copy.sudokuTitle}
+        </h3>
+        <p className="mt-4 max-w-md text-base leading-relaxed font-medium text-ink/75 sm:text-lg">
+          {copy.sudokuDescription}
+        </p>
+        <span className="mt-7 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 font-black text-white">
+          {copy.playSudoku} <span aria-hidden="true">→</span>
+        </span>
+      </div>
+      <div className="relative mt-8 min-h-48 sm:mt-0">
+        <div
+          aria-hidden="true"
+          className="absolute right-2 bottom-1 grid size-44 grid-cols-3 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_#2d1b29]"
+        >
+          {[5, '', 3, 6, 7, '', 1, '', 9].map((value, index) => (
+            <span
+              key={index}
+              className="grid place-items-center border border-ink/25 font-display text-xl font-black text-violet"
+            >
+              {value}
+            </span>
+          ))}
+        </div>
+        <span
+          aria-hidden="true"
+          className="absolute -top-2 right-0 rotate-6 rounded-full border-2 border-ink bg-lemon px-3 py-2 text-xl shadow-[2px_2px_0_#2d1b29]"
+        >
+          🐟
+        </span>
+      </div>
+    </Link>
+  )
+}
+
 function HomePage({ language }: Readonly<{ language: Language }>) {
   const copy = translations[language].home
 
@@ -186,7 +236,10 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
             {copy.gameCount}
           </span>
         </div>
-        <GameCard language={language} />
+        <div className="grid gap-7">
+          <SudokuCard language={language} />
+          <GameCard language={language} />
+        </div>
       </section>
 
       <section className="mt-20 sm:mt-28" aria-labelledby="learning-heading">
@@ -274,6 +327,7 @@ function App() {
           path="/the-password-game"
           element={<PasswordGamePage language={language} />}
         />
+        <Route path="/sudoku" element={<SudokuPage />} />
         <Route
           path="/cloud-cheatsheet"
           element={<CloudAtlasPage language={language} />}

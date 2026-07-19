@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
 import App from '../App'
+import { emptyEntries, getDailySudoku } from '../games/sudoku/sudoku'
 
 function renderPasswordGame() {
   render(
@@ -59,6 +60,9 @@ describe('homepage', () => {
     expect(
       within(main).getByRole('link', { name: /play the password game/i }),
     ).toHaveAttribute('href', '/the-password-game')
+    expect(
+      within(main).getByRole('link', { name: /play karamel sudoku/i }),
+    ).toHaveAttribute('href', '/sudoku')
 
     expect(screen.getByRole('contentinfo')).toHaveTextContent(
       /made under the supervision of Karamel/i,
@@ -80,7 +84,7 @@ describe('homepage', () => {
     ).toHaveAttribute('href', '/cloud-cheatsheet')
     expect(
       within(navigation).getByRole('link', { name: 'Play' }),
-    ).toHaveAttribute('href', '/the-password-game')
+    ).toHaveAttribute('href', '/sudoku')
   })
 
   it('opens Karamel’s Cloud Atlas from the learning lab', async () => {
@@ -559,6 +563,284 @@ describe('language preferences', () => {
         .getAllByRole('listitem')
         .every((ruleItem) => ruleItem.textContent?.includes('Geçti')),
     ).toBe(true)
+  })
+})
+
+describe('Karamel Sudoku', () => {
+  function renderSudoku() {
+    render(
+      <MemoryRouter initialEntries={['/sudoku']}>
+        <App />
+      </MemoryRouter>,
+    )
+  }
+
+  it('opens the daily puzzle from its stable route', () => {
+    render(
+      <MemoryRouter initialEntries={['/sudoku']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const main = screen.getByRole('main')
+    expect(
+      within(main).getByRole('heading', {
+        level: 1,
+        name: /karamel sudoku/i,
+      }),
+    ).toBeInTheDocument()
+    expect(
+      within(main).getByRole('grid', { name: /daily sudoku board/i }),
+    ).toBeInTheDocument()
+    expect(
+      within(main).getByRole('progressbar', { name: /complete/i }),
+    ).toHaveAttribute('aria-valuenow', '0')
+    expect(main).toHaveTextContent(/a fresh puzzle every day/i)
+    expect(
+      within(main).getByRole('link', { name: /back to the arcade/i }),
+    ).toHaveAttribute('href', '/')
+  })
+
+  it('keeps browser progress in the sidebar and left-aligns the board', () => {
+    renderSudoku()
+    const main = screen.getByRole('main')
+    const sidebar = main.querySelector('aside')!
+    const board = within(main).getByRole('grid', {
+      name: /daily sudoku board/i,
+    })
+
+    expect(sidebar).toContainElement(
+      within(main).getByRole('progressbar', { name: /complete/i }),
+    )
+    expect(sidebar).toHaveTextContent(/finishes on this browser/i)
+    expect(sidebar).toContainElement(
+      within(main).getByRole('button', { name: /clear board/i }),
+    )
+    expect(board).not.toHaveClass('mx-auto')
+  })
+
+  it('lets a player add and remove shadow numbers without committing a value', async () => {
+    const user = userEvent.setup()
+    renderSudoku()
+    const emptyCell = screen
+      .getAllByRole('gridcell')
+      .find((cell) => cell.getAttribute('aria-label')?.includes('empty'))
+
+    expect(emptyCell).toBeDefined()
+    await user.click(emptyCell!)
+    await user.click(screen.getByRole('button', { name: /notes mode/i }))
+    await user.click(screen.getByRole('button', { name: '4' }))
+
+    expect(emptyCell).toHaveAccessibleName(/notes 4/i)
+    expect(emptyCell).not.toHaveAccessibleName(/, 4(?:,|$)/i)
+
+    await user.click(screen.getByRole('button', { name: '4' }))
+    expect(emptyCell).toHaveAccessibleName(/empty/i)
+  })
+
+  it('does not mark a correctly placed number as conflicting', async () => {
+    const user = userEvent.setup()
+    const daily = getDailySudoku()
+    const target = daily.puzzle.indexOf('0')
+    renderSudoku()
+    const cell = screen.getAllByRole('gridcell')[target]
+
+    await user.click(cell)
+    await user.click(
+      screen.getByRole('button', { name: daily.solution[target] }),
+    )
+
+    expect(cell).not.toHaveAccessibleName(/conflicting/i)
+    expect(cell).not.toHaveClass('bg-[#ffd5d5]')
+  })
+
+  it('selects a clue and highlights every other cell with the same number', async () => {
+    const user = userEvent.setup()
+    const daily = getDailySudoku()
+    const clueValue = [...daily.puzzle].find(
+      (value) => value !== '0' && daily.puzzle.split(value).length > 2,
+    )!
+    const matchingIndexes = [...daily.puzzle].flatMap((value, index) =>
+      value === clueValue ? [index] : [],
+    )
+    renderSudoku()
+    const cells = screen.getAllByRole('gridcell')
+
+    expect(cells[matchingIndexes[0]]).not.toBeDisabled()
+    await user.click(cells[matchingIndexes[0]])
+
+    expect(cells[matchingIndexes[0]]).toHaveAttribute('aria-selected', 'true')
+    for (const index of matchingIndexes.slice(1)) {
+      expect(cells[index]).toHaveAccessibleName(/matching selected number/i)
+    }
+  })
+
+  it('enters a number and clears the selected cell with C', async () => {
+    const user = userEvent.setup()
+    renderSudoku()
+    const emptyCell = screen
+      .getAllByRole('gridcell')
+      .find((cell) => cell.getAttribute('aria-label')?.includes('empty'))!
+
+    await user.click(emptyCell)
+    await user.keyboard('4')
+    expect(emptyCell).toHaveAccessibleName(/, 4(?:,|$)/i)
+
+    await user.keyboard('c')
+    expect(emptyCell).toHaveAccessibleName(/empty/i)
+
+    await user.keyboard('7')
+    await user.keyboard('C')
+    expect(emptyCell).toHaveAccessibleName(/empty/i)
+  })
+
+  it('toggles Notes mode with Space and enters shadow numbers from the keyboard', async () => {
+    const user = userEvent.setup()
+    renderSudoku()
+    const emptyCell = screen
+      .getAllByRole('gridcell')
+      .find((cell) => cell.getAttribute('aria-label')?.includes('empty'))!
+
+    await user.click(emptyCell)
+    await user.keyboard(' ')
+    expect(
+      screen.getByRole('button', { name: /notes mode on/i }),
+    ).toHaveAttribute('aria-pressed', 'true')
+
+    await user.keyboard('4')
+    expect(emptyCell).toHaveAccessibleName(/notes 4/i)
+  })
+
+  it('uses Space globally without scrolling when the board is not focused', () => {
+    renderSudoku()
+    const spaceEvent = new KeyboardEvent('keydown', {
+      key: ' ',
+      code: 'Space',
+      bubbles: true,
+      cancelable: true,
+    })
+
+    fireEvent(window, spaceEvent)
+
+    expect(spaceEvent.defaultPrevented).toBe(true)
+    expect(
+      screen.getByRole('button', { name: /notes mode on/i }),
+    ).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('does not change a read-only clue through keyboard shortcuts', async () => {
+    const user = userEvent.setup()
+    renderSudoku()
+    const clue = screen
+      .getAllByRole('gridcell')
+      .find((cell) => cell.getAttribute('aria-readonly') === 'true')!
+    const originalName = clue.getAttribute('aria-label')
+
+    await user.click(clue)
+    await user.keyboard('9c')
+
+    expect(clue).toHaveAttribute('aria-label', originalName)
+  })
+
+  it('uses an unclipped four-sided focus ring for every board cell', () => {
+    renderSudoku()
+
+    for (const cell of screen.getAllByRole('gridcell')) {
+      expect(cell).toHaveClass('focus-visible:ring-inset')
+      expect(cell).not.toHaveClass('focus-visible:ring-offset-2')
+    }
+  })
+
+  it('hides a number-pad digit after all nine correct instances are found', () => {
+    const daily = getDailySudoku()
+    const entries = emptyEntries(daily.puzzle)
+    daily.solution.split('').forEach((value, index) => {
+      if (value === '4') entries[index] = value
+    })
+    localStorage.setItem(
+      `karamel-sudoku-${daily.dateKey}`,
+      JSON.stringify({
+        entries,
+        notes: Array.from({ length: 81 }, () => []),
+        hintsLeft: 3,
+        completed: false,
+      }),
+    )
+
+    renderSudoku()
+    const numberPad = screen.getByLabelText('Number pad')
+
+    expect(within(numberPad).queryByRole('button', { name: '4' })).toBeNull()
+    expect(within(numberPad).getByRole('button', { name: '3' })).toBeVisible()
+    expect(within(numberPad).getByRole('button', { name: '5' })).toBeVisible()
+  })
+
+  it('clears player entries only after confirmation', async () => {
+    const user = userEvent.setup()
+    renderSudoku()
+    const cells = screen.getAllByRole('gridcell')
+    const editableCell = cells.find((cell) =>
+      cell.getAttribute('aria-label')?.includes('empty'),
+    )!
+    const noteCell = cells.find(
+      (cell) =>
+        cell !== editableCell &&
+        cell.getAttribute('aria-label')?.includes('empty'),
+    )!
+    const clue = cells.find(
+      (cell) => cell.getAttribute('aria-readonly') === 'true',
+    )!
+    const clueName = clue.getAttribute('aria-label')
+
+    await user.click(editableCell)
+    await user.keyboard('4')
+    await user.click(noteCell)
+    await user.keyboard(' ')
+    await user.keyboard('7')
+    await user.click(screen.getByRole('button', { name: /clear board/i }))
+
+    const dialog = screen.getByRole('dialog', {
+      name: /clear today's board/i,
+    })
+    expect(dialog).toHaveTextContent(
+      /entered numbers and notes.*clues and hints will stay/i,
+    )
+    expect(
+      within(dialog).getByRole('button', { name: /keep my board/i }),
+    ).toHaveFocus()
+
+    await user.click(
+      within(dialog).getByRole('button', { name: /keep my board/i }),
+    )
+    expect(editableCell).toHaveAccessibleName(/, 4(?:,|$)/i)
+    expect(noteCell).toHaveAccessibleName(/notes 7/i)
+
+    await user.click(screen.getByRole('button', { name: /clear board/i }))
+    await user.click(
+      within(
+        screen.getByRole('dialog', { name: /clear today's board/i }),
+      ).getByRole('button', { name: /yes, clear board/i }),
+    )
+
+    expect(editableCell).toHaveAccessibleName(/empty/i)
+    expect(noteCell).toHaveAccessibleName(/empty/i)
+    expect(clue).toHaveAttribute('aria-label', clueName)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('shows feeding feedback before a hint becomes available', async () => {
+    const user = userEvent.setup()
+    renderSudoku()
+
+    await user.click(
+      screen.getByRole('button', { name: /feed karamel to unlock/i }),
+    )
+
+    expect(screen.getByRole('status')).toHaveTextContent(/munch/i)
+    expect(screen.getByTestId('karamel-feeding')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /use hint/i }),
+    ).toBeInTheDocument()
   })
 })
 
