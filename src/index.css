@@ -80,3 +80,40 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+.world-radio-globe-fallback {
+  position: absolute;
+  top: 50%;
+  left: 68%;
+  width: min(70vw, 46rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgb(120 228 213 / 35%);
+  border-radius: 9999px;
+  background:
+    radial-gradient(
+      circle at 35% 25%,
+      rgb(255 232 168 / 80%) 0 3%,
+      transparent 4%
+    ),
+    radial-gradient(ellipse at 33% 42%, #f6b74d 0 11%, transparent 12%),
+    radial-gradient(ellipse at 57% 62%, #f6b74d 0 14%, transparent 15%),
+    radial-gradient(circle at 35% 30%, #2879a9, #14275e 58%, #071027 100%);
+  box-shadow:
+    inset -3rem -2rem 5rem rgb(3 7 24 / 80%),
+    0 0 5rem rgb(74 184 211 / 25%);
+}
+
+.world-radio-globe canvas {
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+
+@media (max-width: 767px) {
+  .world-radio-globe-fallback {
+    top: 38%;
+    left: 58%;
+    width: min(108vw, 36rem);
+  }
+}

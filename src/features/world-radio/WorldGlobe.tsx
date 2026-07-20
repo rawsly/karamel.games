@@ -1,0 +1,223 @@
+import { useEffect, useRef } from 'react'
+import * as THREE from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { feature } from 'topojson-client'
+import countries from 'world-atlas/countries-110m.json'
+
+import { GLOBE_SCENE } from './globeScene'
+
+type PolygonCoordinates = number[][][]
+type CountryCollection = {
+  type: 'FeatureCollection'
+  features: Array<{
+    geometry:
+      | { type: 'Polygon'; coordinates: PolygonCoordinates }
+      | { type: 'MultiPolygon'; coordinates: PolygonCoordinates[] }
+  }>
+}
+
+function drawPolygon(
+  context: CanvasRenderingContext2D,
+  polygon: PolygonCoordinates,
+  width: number,
+  height: number,
+) {
+  context.beginPath()
+  for (const ring of polygon) {
+    ring.forEach(([longitude, latitude], index) => {
+      const x = ((longitude + 180) / 360) * width
+      const y = ((90 - latitude) / 180) * height
+      if (index === 0) context.moveTo(x, y)
+      else context.lineTo(x, y)
+    })
+    context.closePath()
+  }
+  context.fill('evenodd')
+  context.stroke()
+}
+
+function createEarthTexture(renderer: THREE.WebGLRenderer) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 2048
+  canvas.height = 1024
+  const context = canvas.getContext('2d')
+  if (!context) return null
+
+  const ocean = context.createLinearGradient(0, 0, 0, canvas.height)
+  ocean.addColorStop(0, '#18285f')
+  ocean.addColorStop(0.5, '#0a396d')
+  ocean.addColorStop(1, '#14214f')
+  context.fillStyle = ocean
+  context.fillRect(0, 0, canvas.width, canvas.height)
+
+  context.fillStyle = '#f6b74d'
+  context.strokeStyle = '#ffe8a8'
+  context.lineWidth = 1.25
+  const collection = feature(
+    countries,
+    countries.objects.countries,
+  ) as unknown as CountryCollection
+  if (collection.type === 'FeatureCollection') {
+    for (const country of collection.features) {
+      const geometry = country.geometry
+      if (geometry.type === 'Polygon') {
+        drawPolygon(context, geometry.coordinates, canvas.width, canvas.height)
+      } else if (geometry.type === 'MultiPolygon') {
+        for (const polygon of geometry.coordinates) {
+          drawPolygon(context, polygon, canvas.width, canvas.height)
+        }
+      }
+    }
+  }
+
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = renderer.capabilities.getMaxAnisotropy()
+  return texture
+}
+
+function createStars() {
+  const positions = new Float32Array(900 * 3)
+  for (let index = 0; index < 900; index += 1) {
+    const radius = 8 + Math.random() * 10
+    const theta = Math.random() * Math.PI * 2
+    const phi = Math.acos(2 * Math.random() - 1)
+    positions[index * 3] = radius * Math.sin(phi) * Math.cos(theta)
+    positions[index * 3 + 1] = radius * Math.cos(phi)
+    positions[index * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta)
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  return new THREE.Points(
+    geometry,
+    new THREE.PointsMaterial({ color: '#fff4ce', size: 0.026 }),
+  )
+}
+
+export function WorldGlobe({ label }: Readonly<{ label: string }>) {
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container || typeof WebGLRenderingContext === 'undefined') return
+
+    const scene = new THREE.Scene()
+    const camera = new THREE.PerspectiveCamera(
+      42,
+      container.clientWidth / container.clientHeight,
+      0.1,
+      100,
+    )
+    camera.position.set(0, 0.15, GLOBE_SCENE.initialCameraDistance)
+
+    let renderer: THREE.WebGLRenderer
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+    } catch {
+      return
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.setSize(container.clientWidth, container.clientHeight)
+    renderer.outputColorSpace = THREE.SRGBColorSpace
+    renderer.domElement.setAttribute('aria-hidden', 'true')
+    container.append(renderer.domElement)
+
+    const globe = new THREE.Group()
+    globe.rotation.y = -0.45
+    scene.add(globe)
+
+    const earthTexture = createEarthTexture(renderer)
+    const earth = new THREE.Mesh(
+      new THREE.SphereGeometry(GLOBE_SCENE.globeRadius, 96, 64),
+      new THREE.MeshPhongMaterial({
+        map: earthTexture,
+        color: earthTexture ? '#ffffff' : '#1d5f8d',
+        shininess: 10,
+        specular: '#91dfff',
+      }),
+    )
+    globe.add(earth)
+
+    const grid = new THREE.Mesh(
+      new THREE.SphereGeometry(GLOBE_SCENE.globeRadius + 0.006, 36, 18),
+      new THREE.MeshBasicMaterial({
+        color: '#75d8d1',
+        opacity: 0.1,
+        transparent: true,
+        wireframe: true,
+      }),
+    )
+    globe.add(grid)
+
+    const atmosphere = new THREE.Mesh(
+      new THREE.SphereGeometry(GLOBE_SCENE.globeRadius + 0.09, 64, 48),
+      new THREE.MeshBasicMaterial({
+        color: '#75d8ff',
+        opacity: 0.1,
+        side: THREE.BackSide,
+        transparent: true,
+      }),
+    )
+    globe.add(atmosphere)
+
+    const stars = createStars()
+    scene.add(stars)
+    scene.add(new THREE.AmbientLight('#a9c8ff', 1.5))
+    const sunlight = new THREE.DirectionalLight('#fff2c4', 3.4)
+    sunlight.position.set(-3, 4, 5)
+    scene.add(sunlight)
+
+    const controls = new OrbitControls(camera, renderer.domElement)
+    controls.enableDamping = true
+    controls.enablePan = false
+    controls.minDistance = GLOBE_SCENE.minimumCameraDistance
+    controls.maxDistance = GLOBE_SCENE.maximumCameraDistance
+    controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)')
+      .matches
+    controls.autoRotateSpeed = 0.35
+
+    const resizeObserver = new ResizeObserver(() => {
+      if (!container.clientWidth || !container.clientHeight) return
+      camera.aspect = container.clientWidth / container.clientHeight
+      camera.updateProjectionMatrix()
+      renderer.setSize(container.clientWidth, container.clientHeight)
+    })
+    resizeObserver.observe(container)
+
+    let animationFrame = 0
+    const render = () => {
+      controls.update()
+      renderer.render(scene, camera)
+      animationFrame = requestAnimationFrame(render)
+    }
+    render()
+
+    return () => {
+      cancelAnimationFrame(animationFrame)
+      resizeObserver.disconnect()
+      controls.dispose()
+      earthTexture?.dispose()
+      earth.geometry.dispose()
+      earth.material.dispose()
+      grid.geometry.dispose()
+      grid.material.dispose()
+      atmosphere.geometry.dispose()
+      atmosphere.material.dispose()
+      stars.geometry.dispose()
+      stars.material.dispose()
+      renderer.dispose()
+      renderer.domElement.remove()
+    }
+  }, [])
+
+  return (
+    <div
+      ref={containerRef}
+      role="img"
+      aria-label={label}
+      className="world-radio-globe absolute inset-0 cursor-grab overflow-hidden active:cursor-grabbing"
+    >
+      <div aria-hidden="true" className="world-radio-globe-fallback" />
+    </div>
+  )
+}

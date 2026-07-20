@@ -26,6 +26,11 @@ type Translation = Readonly<{
     sudokuDescription: string
     playSudokuLabel: string
     playSudoku: string
+    radioNumber: string
+    radioTitle: string
+    radioDescription: string
+    exploreRadioLabel: string
+    exploreRadio: string
     gameNumber: string
     gameTitle: string
     gameDescription: string
@@ -41,6 +46,17 @@ type Translation = Readonly<{
   footer: Readonly<{
     supervised: string
     purpose: string
+  }>
+  worldRadio: Readonly<{
+    metadata: Readonly<{ title: string; description: string }>
+    badge: string
+    kicker: string
+    title: string
+    introduction: string
+    globeLabel: string
+    instructions: string
+    status: string
+    backToArcade: string
   }>
   error: Readonly<{
     heading: string
@@ -159,6 +175,12 @@ export const translations: Record<Language, Translation> = {
         'A fresh grid every day. Every number feeds the cat. Everybody wins.',
       playSudokuLabel: 'Play Karamel Sudoku',
       playSudoku: "Play today's puzzle",
+      radioNumber: 'Experience 003 · First signal',
+      radioTitle: 'Worldwide Radio',
+      radioDescription:
+        'Spin the globe. Find a signal. Hear what the world is listening to.',
+      exploreRadioLabel: 'Explore Worldwide Radio',
+      exploreRadio: 'Explore the world',
       gameNumber: 'Game 001',
       gameTitle: 'The Password Game',
       gameDescription:
@@ -176,6 +198,22 @@ export const translations: Record<Language, Translation> = {
     footer: {
       supervised: 'Made under the supervision of Karamel.',
       purpose: 'Built for giggles, not productivity.',
+    },
+    worldRadio: {
+      metadata: {
+        title: 'Worldwide Radio · karamel.games',
+        description:
+          'Explore an interactive 3D globe built for discovering radio stations around the world.',
+      },
+      badge: 'First signal',
+      kicker: 'Worldwide Radio',
+      title: 'The whole world is on the dial.',
+      introduction:
+        'Take the globe for a spin. Soon, every glowing point will open a live radio station from somewhere new.',
+      globeLabel: 'Interactive 3D world map',
+      instructions: 'Drag to explore · Scroll to zoom',
+      status: 'Radio stations are tuning in next',
+      backToArcade: 'Back to the arcade',
     },
     error: {
       heading: 'Karamel found a loose wire.',
@@ -485,6 +523,12 @@ export const translations: Record<Language, Translation> = {
         'Her gün taze bir tablo. Her sayı kediyi besler. Herkes kazanır.',
       playSudokuLabel: 'Karamel Sudoku oyna',
       playSudoku: 'Bugünün bulmacasını oyna',
+      radioNumber: 'Deneyim 003 · İlk sinyal',
+      radioTitle: 'Dünya Radyosu',
+      radioDescription:
+        'Küreyi çevir. Bir sinyal bul. Dünyanın ne dinlediğini duy.',
+      exploreRadioLabel: 'Dünya Radyosu’nu keşfet',
+      exploreRadio: 'Dünyayı keşfet',
       gameNumber: 'Oyun 001',
       gameTitle: 'Şifre Oyunu',
       gameDescription:
@@ -502,6 +546,22 @@ export const translations: Record<Language, Translation> = {
     footer: {
       supervised: "Karamel'in gözetiminde yapıldı.",
       purpose: 'Kıkırdamak için yapıldı, üretkenlik için değil.',
+    },
+    worldRadio: {
+      metadata: {
+        title: 'Dünya Radyosu · karamel.games',
+        description:
+          'Dünyanın dört bir yanındaki radyo istasyonlarını keşfetmek için hazırlanmış etkileşimli 3B küreyi gez.',
+      },
+      badge: 'İlk sinyal',
+      kicker: 'Dünya Radyosu',
+      title: 'Bütün dünya bu frekansta.',
+      introduction:
+        'Küreyi biraz çevir. Yakında her parlayan nokta, yeni bir yerden canlı bir radyo istasyonu açacak.',
+      globeLabel: 'Etkileşimli 3B dünya haritası',
+      instructions: 'Keşfetmek için sürükle · Yakınlaşmak için kaydır',
+      status: 'Radyo istasyonları sıradaki yayına hazırlanıyor',
+      backToArcade: 'Oyun salonuna dön',
     },
     error: {
       heading: 'Karamel gevşek bir kablo buldu.',
