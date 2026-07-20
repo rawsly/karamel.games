@@ -18,6 +18,8 @@ test('a visitor opens and explores Worldwide Radio', async ({ page }) => {
     page.getByRole('img', { name: /interactive 3d world map/i }),
   ).toBeVisible()
   await expect(page.getByText(/drag to explore.*scroll to zoom/i)).toBeVisible()
+  await expect(page.getByText(/karamel is listening/i)).toBeVisible()
+  await expect(page.getByText(/follow the paw prints/i)).toBeVisible()
   await expect(page.getByRole('banner')).toHaveCount(0)
   await expect(page.getByRole('contentinfo')).toHaveCount(0)
 })

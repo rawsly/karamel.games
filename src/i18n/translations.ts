@@ -56,6 +56,8 @@ type Translation = Readonly<{
     globeLabel: string
     instructions: string
     status: string
+    hostStatus: string
+    catGuide: string
     backToArcade: string
   }>
   error: Readonly<{
@@ -213,6 +215,8 @@ export const translations: Record<Language, Translation> = {
       globeLabel: 'Interactive 3D world map',
       instructions: 'Drag to explore · Scroll to zoom',
       status: 'Radio stations are tuning in next',
+      hostStatus: 'Karamel is listening',
+      catGuide: 'Follow the paw prints to a new sound',
       backToArcade: 'Back to the arcade',
     },
     error: {
@@ -561,6 +565,8 @@ export const translations: Record<Language, Translation> = {
       globeLabel: 'Etkileşimli 3B dünya haritası',
       instructions: 'Keşfetmek için sürükle · Yakınlaşmak için kaydır',
       status: 'Radyo istasyonları sıradaki yayına hazırlanıyor',
+      hostStatus: 'Karamel dinlemede',
+      catGuide: 'Yeni bir sese ulaşmak için pati izlerini takip et',
       backToArcade: 'Oyun salonuna dön',
     },
     error: {

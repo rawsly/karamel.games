@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 
 import type { Language } from '../../i18n/language'
 import { translations } from '../../i18n/translations'
+import { Karamel } from '../../ui/Karamel'
 import { WorldGlobe } from './WorldGlobe'
 
 export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
@@ -14,6 +15,23 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,transparent_0%,transparent_25%,rgba(5,8,23,0.3)_55%,rgba(5,8,23,0.92)_100%)]"
       />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[2] overflow-hidden text-caramel-light/70"
+      >
+        <span className="absolute top-[22%] left-[8%] rotate-[-18deg] text-xl">
+          🐾
+        </span>
+        <span className="absolute top-[15%] left-[23%] rotate-[14deg] text-sm">
+          🐾
+        </span>
+        <span className="absolute top-[34%] right-[8%] rotate-[22deg] text-lg">
+          🐾
+        </span>
+        <span className="absolute top-[9%] right-[35%] text-xs">✦</span>
+        <span className="absolute top-[42%] left-[42%] text-lg">✧</span>
+        <span className="absolute right-[15%] bottom-[12%] text-sm">✦</span>
+      </div>
 
       <div className="pointer-events-none relative z-10 flex min-h-svh flex-col p-5 sm:p-8 lg:p-10">
         <div className="pointer-events-auto flex items-center justify-between gap-4">
@@ -26,6 +44,16 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
           <span className="rounded-full border border-caramel/40 bg-[#0b1230]/75 px-4 py-2 text-xs font-black tracking-[0.18em] text-caramel-light uppercase backdrop-blur-md sm:text-sm">
             {copy.badge}
           </span>
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="absolute top-20 right-3 w-24 sm:hidden"
+        >
+          <div className="absolute top-[14%] left-[21%] z-20 h-[38%] w-[59%] rounded-t-full border-[5px] border-b-0 border-violet-soft" />
+          <span className="absolute top-[40%] left-[14%] z-30 size-5 rounded-lg border-2 border-ink bg-violet-soft" />
+          <span className="absolute top-[40%] right-[13%] z-30 size-5 rounded-lg border-2 border-ink bg-violet-soft" />
+          <Karamel className="relative z-10 h-auto w-full drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)]" />
         </div>
 
         <section className="mt-auto max-w-xl pb-3 sm:pb-7 lg:pb-10">
@@ -46,7 +74,42 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
               <span aria-hidden="true">●</span> {copy.status}
             </p>
           </div>
+          <p className="mt-3 text-sm font-bold text-[#78e4d5]">
+            <span aria-hidden="true">🐾</span> {copy.catGuide}
+          </p>
         </section>
+
+        <aside className="absolute right-4 bottom-3 hidden items-end sm:flex lg:right-9 lg:bottom-7">
+          <div className="relative w-40 lg:w-52">
+            <div
+              aria-hidden="true"
+              className="absolute top-[14%] left-[21%] z-20 h-[38%] w-[59%] rounded-t-full border-[7px] border-b-0 border-violet-soft lg:border-[9px]"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute top-[40%] left-[14%] z-30 size-7 rounded-xl border-2 border-ink bg-violet-soft shadow-[2px_2px_0_#2d1b29] lg:size-9"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute top-[40%] right-[13%] z-30 size-7 rounded-xl border-2 border-ink bg-violet-soft shadow-[2px_2px_0_#2d1b29] lg:size-9"
+            />
+            <Karamel className="relative z-10 h-auto w-full drop-shadow-[0_16px_28px_rgba(0,0,0,0.45)]" />
+          </div>
+          <div className="mb-8 -ml-5 rounded-2xl border-2 border-caramel/60 bg-[#0b1230]/90 px-4 py-3 shadow-[4px_4px_0_rgba(245,166,35,0.35)] backdrop-blur-md">
+            <p className="text-xs font-black tracking-[0.16em] text-caramel-light uppercase">
+              {copy.hostStatus}
+            </p>
+            <div aria-hidden="true" className="mt-2 flex items-end gap-1">
+              {[2, 5, 8, 5, 3, 7, 4].map((height, index) => (
+                <span
+                  key={index}
+                  className="w-1 rounded-full bg-[#78e4d5]"
+                  style={{ height: `${height * 2}px` }}
+                />
+              ))}
+            </div>
+          </div>
+        </aside>
       </div>
     </main>
   )
