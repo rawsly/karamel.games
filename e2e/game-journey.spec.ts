@@ -50,7 +50,12 @@ test('Worldwide Radio player controls do not overlap on a narrow screen', async 
   ])
   expect(detailsBox).not.toBeNull()
   expect(actionsBox).not.toBeNull()
-  expect(detailsBox!.x + detailsBox!.width).toBeLessThanOrEqual(actionsBox!.x)
+  const detailsOverlapActions =
+    detailsBox!.x < actionsBox!.x + actionsBox!.width &&
+    detailsBox!.x + detailsBox!.width > actionsBox!.x &&
+    detailsBox!.y < actionsBox!.y + actionsBox!.height &&
+    detailsBox!.y + detailsBox!.height > actionsBox!.y
+  expect(detailsOverlapActions).toBe(false)
 
   const player = page.getByRole('region', { name: /now playing/i })
   const volume = page.getByRole('slider', { name: /volume/i })
@@ -98,6 +103,29 @@ test('Worldwide Radio places its listening cat above the player actions', async 
     playerBox!.x + playerBox!.width,
   )
   expect(hostBox!.y + hostBox!.height).toBeLessThanOrEqual(actionsBox!.y)
+})
+
+test('Worldwide Radio keeps volume in the playback action row', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/world-radio')
+
+  const controls = page.getByTestId('world-radio-player-controls')
+  const actions = page.getByTestId('world-radio-player-actions')
+  const volume = page.getByRole('slider', { name: /volume/i })
+  await expect(controls).toContainText('35%')
+  await expect(page.getByText('Volume', { exact: true })).toHaveCount(0)
+
+  const [actionsBox, volumeBox] = await Promise.all([
+    actions.boundingBox(),
+    volume.boundingBox(),
+  ])
+  expect(actionsBox).not.toBeNull()
+  expect(volumeBox).not.toBeNull()
+  const actionCenter = actionsBox!.y + actionsBox!.height / 2
+  const volumeCenter = volumeBox!.y + volumeBox!.height / 2
+  expect(Math.abs(actionCenter - volumeCenter)).toBeLessThanOrEqual(2)
 })
 
 test('a visitor discovers and opens the daily Sudoku', async ({ page }) => {

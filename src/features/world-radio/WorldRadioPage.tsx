@@ -459,69 +459,33 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
                 </p>
               )}
             </div>
-            <div className="flex shrink-0 flex-col items-center gap-2">
-              <div
-                data-testid="world-radio-host"
-                data-listening={isListening}
-                className="world-radio-host flex flex-col items-center"
-              >
-                <span className="sr-only">{copy.hostStatus}</span>
-                <div className="w-14">
-                  <ListeningKaramel />
-                </div>
-                <div aria-hidden="true" className="flex h-3 items-end gap-0.5">
-                  {[2, 5, 8, 5, 3].map((height, index) => (
-                    <span
-                      key={index}
-                      className="world-radio-equalizer-bar w-0.5 rounded-full bg-[#78e4d5]"
-                      style={{
-                        height: `${height}px`,
-                        animationDelay: `${index * -90}ms`,
-                      }}
-                    />
-                  ))}
-                </div>
+            <div
+              data-testid="world-radio-host"
+              data-listening={isListening}
+              className="world-radio-host flex shrink-0 flex-col items-center"
+            >
+              <span className="sr-only">{copy.hostStatus}</span>
+              <div className="w-14">
+                <ListeningKaramel />
               </div>
-              <div
-                data-testid="world-radio-player-actions"
-                className="flex gap-2"
-              >
-                {playbackState === 'playing' ? (
-                  <button
-                    type="button"
-                    onClick={pauseStation}
-                    aria-label={copy.pause}
-                    title={copy.pause}
-                    className="grid size-11 place-items-center rounded-full border border-white/20 text-white transition hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none"
-                  >
-                    <PlayerIcon name="pause" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={resumeStation}
-                    disabled={!selectedStation || playbackState === 'loading'}
-                    aria-label={copy.resume}
-                    title={copy.resume}
-                    className="grid size-11 place-items-center rounded-full border border-white/20 text-white transition hover:not-disabled:bg-white/10 focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35"
-                  >
-                    <PlayerIcon name="play" />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={stopStation}
-                  disabled={!selectedStation}
-                  aria-label={copy.stop}
-                  title={copy.stop}
-                  className="grid size-11 place-items-center rounded-full bg-caramel text-ink transition hover:not-disabled:bg-caramel-light focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35"
-                >
-                  <PlayerIcon name="stop" />
-                </button>
+              <div aria-hidden="true" className="flex h-3 items-end gap-0.5">
+                {[2, 5, 8, 5, 3].map((height, index) => (
+                  <span
+                    key={index}
+                    className="world-radio-equalizer-bar w-0.5 rounded-full bg-[#78e4d5]"
+                    style={{
+                      height: `${height}px`,
+                      animationDelay: `${index * -90}ms`,
+                    }}
+                  />
+                ))}
               </div>
             </div>
           </div>
-          <label className="mt-3 flex items-center gap-3 text-xs font-black text-white/70">
+          <div
+            data-testid="world-radio-player-controls"
+            className="mt-3 flex items-center gap-2"
+          >
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -536,18 +500,56 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
                 strokeWidth="2"
               />
             </svg>
-            <span>{copy.volume}</span>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              value={volume}
-              aria-label={copy.volume}
-              onChange={(event) => setVolume(Number(event.target.value))}
-              className="h-2 min-w-0 flex-1 cursor-pointer accent-caramel"
-            />
+            <label className="flex min-w-0 flex-1 items-center">
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={volume}
+                aria-label={copy.volume}
+                onChange={(event) => setVolume(Number(event.target.value))}
+                className="h-2 min-w-0 flex-1 cursor-pointer accent-caramel"
+              />
+            </label>
             <output className="w-8 text-right text-white/55">{volume}%</output>
-          </label>
+            <div
+              data-testid="world-radio-player-actions"
+              className="flex shrink-0 gap-2"
+            >
+              {playbackState === 'playing' ? (
+                <button
+                  type="button"
+                  onClick={pauseStation}
+                  aria-label={copy.pause}
+                  title={copy.pause}
+                  className="grid size-11 place-items-center rounded-full border border-white/20 text-white transition hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none"
+                >
+                  <PlayerIcon name="pause" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={resumeStation}
+                  disabled={!selectedStation || playbackState === 'loading'}
+                  aria-label={copy.resume}
+                  title={copy.resume}
+                  className="grid size-11 place-items-center rounded-full border border-white/20 text-white transition hover:not-disabled:bg-white/10 focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  <PlayerIcon name="play" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={stopStation}
+                disabled={!selectedStation}
+                aria-label={copy.stop}
+                title={copy.stop}
+                className="grid size-11 place-items-center rounded-full bg-caramel text-ink transition hover:not-disabled:bg-caramel-light focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <PlayerIcon name="stop" />
+              </button>
+            </div>
+          </div>
           <p className="mt-2 text-center text-[0.65rem] font-bold text-white/45">
             {copy.shortcuts}
           </p>
