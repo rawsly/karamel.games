@@ -134,6 +134,8 @@ describe('Worldwide Radio', () => {
     expect(
       within(main).getByText(/radio stations are tuning in next/i),
     ).toBeInTheDocument()
+    expect(within(main).getByText(/karamel is listening/i)).toBeInTheDocument()
+    expect(within(main).getByText(/follow the paw prints/i)).toBeInTheDocument()
     expect(
       within(main).getByRole('link', { name: /back to the arcade/i }),
     ).toHaveAttribute('href', '/')
