@@ -3,15 +3,29 @@ import * as THREE from 'three'
 import { GLOBE_SCENE } from './globeScene'
 
 export const CAT_MARKER = Object.freeze({
-  minimumSize: 0.055,
-  maximumSize: 0.15,
+  minimumSize: 0.018,
+  maximumDotSize: 0.032,
+  minimumCatSize: 0.08,
+  maximumSize: 0.13,
+  catZoomThreshold: 3.8,
   selectedScale: 1.18,
-  size: 0.15,
-  selectedSize: 0.177,
+  size: 0.13,
+  selectedSize: 0.1534,
   caramel: '#f5a623',
   ink: '#2d1b29',
   selectedOutline: '#78e4d5',
 })
+
+export type StationMarkerKind = 'dot' | 'selected-dot' | 'cat' | 'selected-cat'
+
+export function getStationMarkerKind(
+  selected: boolean,
+  cameraDistance: number,
+): StationMarkerKind {
+  const isCat = cameraDistance < CAT_MARKER.catZoomThreshold
+  if (isCat) return selected ? 'selected-cat' : 'cat'
+  return selected ? 'selected-dot' : 'dot'
+}
 
 export function getCatMarkerSizeForCameraDistance(
   selected: boolean,
@@ -21,14 +35,40 @@ export function getCatMarkerSizeForCameraDistance(
     GLOBE_SCENE.maximumCameraDistance,
     Math.max(GLOBE_SCENE.minimumCameraDistance, cameraDistance),
   )
-  const zoomProgress =
-    (GLOBE_SCENE.maximumCameraDistance - clampedDistance) /
-    (GLOBE_SCENE.maximumCameraDistance - GLOBE_SCENE.minimumCameraDistance)
-  const size =
-    CAT_MARKER.minimumSize +
-    (CAT_MARKER.maximumSize - CAT_MARKER.minimumSize) * zoomProgress
+  const isCat = clampedDistance < CAT_MARKER.catZoomThreshold
+  const zoomProgress = isCat
+    ? (CAT_MARKER.catZoomThreshold - clampedDistance) /
+      (CAT_MARKER.catZoomThreshold - GLOBE_SCENE.minimumCameraDistance)
+    : (GLOBE_SCENE.maximumCameraDistance - clampedDistance) /
+      (GLOBE_SCENE.maximumCameraDistance - CAT_MARKER.catZoomThreshold)
+  const size = isCat
+    ? CAT_MARKER.minimumCatSize +
+      (CAT_MARKER.maximumSize - CAT_MARKER.minimumCatSize) * zoomProgress
+    : CAT_MARKER.minimumSize +
+      (CAT_MARKER.maximumDotSize - CAT_MARKER.minimumSize) * zoomProgress
 
   return selected ? size * CAT_MARKER.selectedScale : size
+}
+
+export function createDotMarkerTexture(selected: boolean) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 64
+  canvas.height = 64
+  const context = canvas.getContext('2d')
+  if (!context) return null
+  context.beginPath()
+  context.arc(32, 32, selected ? 23 : 18, 0, Math.PI * 2)
+  context.fillStyle = selected ? CAT_MARKER.selectedOutline : CAT_MARKER.caramel
+  context.fill()
+  if (selected) {
+    context.lineWidth = 6
+    context.strokeStyle = '#ffffff'
+    context.stroke()
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.name = selected ? 'station-selected-dot' : 'station-dot'
+  return texture
 }
 
 export function getCatMarkerAppearance(selected: boolean) {

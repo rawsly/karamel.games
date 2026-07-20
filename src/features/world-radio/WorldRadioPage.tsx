@@ -16,6 +16,7 @@ import { ListeningKaramel } from './ListeningKaramel'
 import { WorldGlobe } from './WorldGlobe'
 import {
   RADIO_STATIONS,
+  loadCountryRadioStations,
   loadWorldwideRadioStations,
   type RadioStation,
 } from './radioStations'
@@ -66,9 +67,20 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
   const [catalogState, setCatalogState] = useState<
     'loading' | 'live' | 'fallback'
   >('loading')
+  const [countryStations, setCountryStations] =
+    useState<readonly RadioStation[]>(RADIO_STATIONS)
+  const [countryCatalogState, setCountryCatalogState] = useState<
+    'idle' | 'loading' | 'ready' | 'error'
+  >('idle')
+  const stationsRef = useRef(stations)
   const factDeckRef = useRef<number[]>([])
   const lastFactIndexRef = useRef<number | null>(null)
   const isListening = playbackState === 'playing'
+  const selectedCountryCode = selectedStation?.countryCode
+
+  useEffect(() => {
+    stationsRef.current = stations
+  }, [stations])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -83,6 +95,50 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
       })
     return () => controller.abort()
   }, [])
+
+  useEffect(() => {
+    if (!selectedCountryCode) return
+
+    const controller = new AbortController()
+    let active = true
+    const knownStations = [...stationsRef.current, ...RADIO_STATIONS].filter(
+      (station, index, all) =>
+        station.countryCode === selectedCountryCode &&
+        all.findIndex((candidate) => candidate.id === station.id) === index,
+    )
+    void Promise.resolve().then(() => {
+      if (!active) return
+      setCountryStations(knownStations)
+      setCountryCatalogState('loading')
+    })
+    void loadCountryRadioStations(selectedCountryCode, controller.signal)
+      .then((loadedStations) => {
+        if (!active) return
+        const mergedStations = [...loadedStations, ...knownStations].filter(
+          (station, index, all) =>
+            all.findIndex((candidate) => candidate.id === station.id) === index,
+        )
+        setCountryStations(mergedStations)
+        setStations((currentStations) =>
+          [...currentStations, ...mergedStations].filter(
+            (station, index, all) =>
+              all.findIndex((candidate) => candidate.id === station.id) ===
+              index,
+          ),
+        )
+        setCountryCatalogState('ready')
+      })
+      .catch((error: unknown) => {
+        if (!active) return
+        if (error instanceof DOMException && error.name === 'AbortError') return
+        setCountryCatalogState('error')
+      })
+
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [selectedCountryCode])
 
   const playStation = useCallback((station: RadioStation) => {
     const audio = audioRef.current
@@ -258,49 +314,60 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
         <aside className="pointer-events-auto absolute top-24 right-4 z-20 w-[min(20rem,calc(100%-2rem))] sm:top-28 sm:right-8 lg:right-10">
           <div className="rounded-3xl border border-white/20 bg-[#0b1230]/88 p-3 shadow-[0_18px_60px_rgba(0,0,0,0.4)] backdrop-blur-xl sm:p-4">
             <h2 className="font-display text-sm font-black tracking-[0.13em] text-caramel-light uppercase">
-              {copy.stationsHeading}
+              {selectedStation
+                ? copy.stationsInCountry(selectedStation.country)
+                : copy.stationsHeading}
             </h2>
             <p role="status" className="mt-1 text-xs font-bold text-white/55">
-              {catalogState === 'loading'
-                ? copy.catalogLoading
-                : catalogState === 'fallback'
-                  ? copy.catalogFallback
-                  : copy.catalogCoverage(
-                      stations.length,
-                      new Set(stations.map((station) => station.country)).size,
-                    )}
+              {selectedStation
+                ? countryCatalogState === 'loading'
+                  ? copy.countryCatalogLoading(selectedStation.country)
+                  : countryCatalogState === 'error'
+                    ? copy.countryCatalogError
+                    : copy.countryCatalogCoverage(countryStations.length)
+                : catalogState === 'loading'
+                  ? copy.catalogLoading
+                  : catalogState === 'fallback'
+                    ? copy.catalogFallback
+                    : copy.chooseCountry}
             </p>
             <ul
-              aria-label={copy.stationsHeading}
+              aria-label={
+                selectedStation
+                  ? copy.stationsInCountry(selectedStation.country)
+                  : copy.stationsHeading
+              }
               className="world-radio-station-list mt-3 flex max-h-32 gap-2 overflow-x-auto pb-2 sm:max-h-52 sm:flex-col sm:overflow-x-hidden sm:overflow-y-auto sm:pr-2 sm:pb-0"
             >
-              {stations.map((station) => {
-                const selected = station.id === selectedStation?.id
-                return (
-                  <li key={station.id} className="shrink-0 sm:shrink">
-                    <button
-                      type="button"
-                      aria-label={copy.playStation(station.name)}
-                      aria-pressed={selected}
-                      onClick={() => playStation(station)}
-                      className={`w-44 rounded-2xl border px-3 py-2 text-left transition focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none sm:w-full ${selected ? 'border-[#78e4d5] bg-[#78e4d5]/15' : 'border-white/15 bg-white/5 hover:border-caramel/60 hover:bg-white/10'}`}
-                    >
-                      <span className="block text-sm font-black text-white">
-                        <span
-                          aria-hidden="true"
-                          className="mr-2 text-caramel-light"
-                        >
-                          🐱
+              {(selectedStation ? countryStations : RADIO_STATIONS).map(
+                (station) => {
+                  const selected = station.id === selectedStation?.id
+                  return (
+                    <li key={station.id} className="shrink-0 sm:shrink">
+                      <button
+                        type="button"
+                        aria-label={copy.playStation(station.name)}
+                        aria-pressed={selected}
+                        onClick={() => playStation(station)}
+                        className={`w-44 rounded-2xl border px-3 py-2 text-left transition focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none sm:w-full ${selected ? 'border-[#78e4d5] bg-[#78e4d5]/15' : 'border-white/15 bg-white/5 hover:border-caramel/60 hover:bg-white/10'}`}
+                      >
+                        <span className="block text-sm font-black text-white">
+                          <span
+                            aria-hidden="true"
+                            className="mr-2 text-caramel-light"
+                          >
+                            🐱
+                          </span>
+                          {station.name}
                         </span>
-                        {station.name}
-                      </span>
-                      <span className="mt-0.5 block text-xs font-bold text-white/55">
-                        {copy.playingFrom(station.city, station.country)}
-                      </span>
-                    </button>
-                  </li>
-                )
-              })}
+                        <span className="mt-0.5 block text-xs font-bold text-white/55">
+                          {copy.playingFrom(station.city, station.country)}
+                        </span>
+                      </button>
+                    </li>
+                  )
+                },
+              )}
             </ul>
           </div>
         </aside>

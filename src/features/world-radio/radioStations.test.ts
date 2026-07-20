@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { RADIO_STATIONS, normalizeRadioBrowserStations } from './radioStations'
+import {
+  RADIO_STATIONS,
+  getCountryRadioStationsUrl,
+  normalizeRadioBrowserStations,
+} from './radioStations'
 
 describe('world radio station catalogue', () => {
   it('provides geographically useful, secure, uniquely identified stations', () => {
@@ -15,6 +19,7 @@ describe('world radio station catalogue', () => {
       expect(station.longitude).toBeGreaterThanOrEqual(-180)
       expect(station.longitude).toBeLessThanOrEqual(180)
       expect(station.streamUrl).toMatch(/^https:\/\//)
+      expect(station.countryCode).toMatch(/^[A-Z]{2}$/)
     }
   })
 
@@ -33,6 +38,11 @@ describe('world radio station catalogue', () => {
       'jp-1',
       'br-1',
     ])
+    expect(stations.map((station) => station.countryCode)).toEqual([
+      'US',
+      'JP',
+      'BR',
+    ])
   })
 
   it('rejects broken, insecure, or geographically invalid directory records', () => {
@@ -48,6 +58,14 @@ describe('world radio station catalogue', () => {
     ])
 
     expect(stations.map((station) => station.id)).toEqual(['valid'])
+  })
+
+  it('builds a bounded exact-country directory request', () => {
+    expect(getCountryRadioStationsUrl('tr')).toContain(
+      '/json/stations/bycountrycodeexact/TR?',
+    )
+    expect(getCountryRadioStationsUrl('tr')).toContain('limit=100')
+    expect(() => getCountryRadioStationsUrl('../TR')).toThrow()
   })
 })
 

@@ -60,6 +60,11 @@ type Translation = Readonly<{
     catGuide: string
     backToArcade: string
     stationsHeading: string
+    stationsInCountry: (country: string) => string
+    chooseCountry: string
+    countryCatalogLoading: (country: string) => string
+    countryCatalogCoverage: (stations: number) => string
+    countryCatalogError: string
     catalogLoading: string
     catalogCoverage: (stations: number, countries: number) => string
     catalogFallback: string
@@ -235,6 +240,12 @@ export const translations: Record<Language, Translation> = {
       catGuide: 'Follow the paw prints to a new sound',
       backToArcade: 'Back to the arcade',
       stationsHeading: 'Pick a cat station',
+      stationsInCountry: (country) => `Stations in ${country}`,
+      chooseCountry: 'Pick a dot on the globe to explore its country',
+      countryCatalogLoading: (country) =>
+        `Finding more stations in ${country}…`,
+      countryCatalogCoverage: (stations) => `${stations} stations available`,
+      countryCatalogError: 'Could not fetch more — showing known stations.',
       catalogLoading: 'Karamel is scanning the worldwide dial…',
       catalogCoverage: (stations, countries) =>
         `${stations} stations across ${countries} countries`,
@@ -612,6 +623,13 @@ export const translations: Record<Language, Translation> = {
       catGuide: 'Yeni bir sese ulaşmak için pati izlerini takip et',
       backToArcade: 'Oyun salonuna dön',
       stationsHeading: 'Bir kedi istasyonu seç',
+      stationsInCountry: (country) => `${country} istasyonları`,
+      chooseCountry: 'Bir ülkeyi keşfetmek için küredeki noktayı seç',
+      countryCatalogLoading: (country) =>
+        `${country} için daha fazla istasyon aranıyor…`,
+      countryCatalogCoverage: (stations) => `${stations} istasyon mevcut`,
+      countryCatalogError:
+        'Daha fazlası alınamadı — bilinen istasyonlar gösteriliyor.',
       catalogLoading: 'Karamel dünya frekanslarını tarıyor…',
       catalogCoverage: (stations, countries) =>
         `${countries} ülkede ${stations} istasyon`,

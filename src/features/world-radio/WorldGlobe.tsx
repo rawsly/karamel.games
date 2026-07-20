@@ -12,7 +12,9 @@ import {
 import type { RadioStation } from './radioStations'
 import {
   createCatMarkerTexture,
+  createDotMarkerTexture,
   getCatMarkerSizeForCameraDistance,
+  getStationMarkerKind,
 } from './stationMarker'
 
 type PolygonCoordinates = number[][][]
@@ -123,9 +125,11 @@ export function WorldGlobe({
   const markerMaterialsRef = useRef(new Map<string, THREE.SpriteMaterial>())
   const markerSpritesRef = useRef(new Map<string, THREE.Sprite>())
   const markerTexturesRef = useRef<{
-    normal: THREE.CanvasTexture | null
-    selected: THREE.CanvasTexture | null
-  }>({ normal: null, selected: null })
+    cat: THREE.CanvasTexture | null
+    selectedCat: THREE.CanvasTexture | null
+    dot: THREE.CanvasTexture | null
+    selectedDot: THREE.CanvasTexture | null
+  }>({ cat: null, selectedCat: null, dot: null, selectedDot: null })
   const cameraDistanceRef = useRef<number>(GLOBE_SCENE.initialCameraDistance)
 
   useEffect(() => {
@@ -140,9 +144,17 @@ export function WorldGlobe({
     selectedStationIdRef.current = selectedStationId
     for (const [stationId, material] of markerMaterialsRef.current) {
       const selected = stationId === selectedStationId
-      material.map = selected
-        ? markerTexturesRef.current.selected
-        : markerTexturesRef.current.normal
+      const kind = getStationMarkerKind(selected, cameraDistanceRef.current)
+      material.map =
+        markerTexturesRef.current[
+          kind === 'cat'
+            ? 'cat'
+            : kind === 'selected-cat'
+              ? 'selectedCat'
+              : kind === 'selected-dot'
+                ? 'selectedDot'
+                : 'dot'
+        ]
       material.needsUpdate = true
       const size = getCatMarkerSizeForCameraDistance(
         selected,
@@ -219,15 +231,27 @@ export function WorldGlobe({
 
     const normalMarkerTexture = createCatMarkerTexture(false)
     const selectedMarkerTexture = createCatMarkerTexture(true)
+    const dotMarkerTexture = createDotMarkerTexture(false)
+    const selectedDotMarkerTexture = createDotMarkerTexture(true)
     markerTexturesRef.current = {
-      normal: normalMarkerTexture,
-      selected: selectedMarkerTexture,
+      cat: normalMarkerTexture,
+      selectedCat: selectedMarkerTexture,
+      dot: dotMarkerTexture,
+      selectedDot: selectedDotMarkerTexture,
     }
     const markerMaterials: THREE.SpriteMaterial[] = []
     const markers = stations.map((station) => {
       const selected = station.id === selectedStationIdRef.current
+      const kind = getStationMarkerKind(selected, camera.position.length())
       const material = new THREE.SpriteMaterial({
-        map: selected ? selectedMarkerTexture : normalMarkerTexture,
+        map:
+          kind === 'selected-dot'
+            ? selectedDotMarkerTexture
+            : kind === 'dot'
+              ? dotMarkerTexture
+              : selected
+                ? selectedMarkerTexture
+                : normalMarkerTexture,
         depthTest: true,
         depthWrite: false,
         transparent: true,
@@ -304,6 +328,22 @@ export function WorldGlobe({
             cameraDistance,
           )
           marker.scale.set(size, size, 1)
+          const kind = getStationMarkerKind(
+            stationId === selectedStationIdRef.current,
+            cameraDistance,
+          )
+          const nextTexture =
+            kind === 'cat'
+              ? normalMarkerTexture
+              : kind === 'selected-cat'
+                ? selectedMarkerTexture
+                : kind === 'selected-dot'
+                  ? selectedDotMarkerTexture
+                  : dotMarkerTexture
+          if (marker.material.map !== nextTexture) {
+            marker.material.map = nextTexture
+            marker.material.needsUpdate = true
+          }
         }
       }
       renderer.render(scene, camera)
@@ -328,7 +368,14 @@ export function WorldGlobe({
       markerSpritesById.clear()
       normalMarkerTexture?.dispose()
       selectedMarkerTexture?.dispose()
-      markerTexturesRef.current = { normal: null, selected: null }
+      dotMarkerTexture?.dispose()
+      selectedDotMarkerTexture?.dispose()
+      markerTexturesRef.current = {
+        cat: null,
+        selectedCat: null,
+        dot: null,
+        selectedDot: null,
+      }
       stars.geometry.dispose()
       stars.material.dispose()
       renderer.dispose()

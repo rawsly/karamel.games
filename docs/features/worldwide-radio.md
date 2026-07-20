@@ -14,8 +14,8 @@ Worldwide Radio is a full-screen globe experience at `/world-radio` for discover
 - A home-page entry point and route-specific title and description metadata
 - Karamel as the headphone-wearing radio host, with paw-print constellations and a listening-post status panel
 - Camera-facing Karamel cat pins positioned from station latitude and longitude
-- Camera-aware cat pins that stay tiny at the world view and grow smoothly as the listener zooms closer
-- A keyboard-accessible station picker mirroring the globe markers, with a compact cat-themed scrollbar
+- Tiny station dots at the world view that become small Karamel pins only after close zoom
+- A keyboard-accessible station picker that starts with a small discovery set and then shows only stations from the selected country
 - Single-station audio playback with pause, resume, stop, tuning, and recoverable error states
 - Compact icon controls with localized accessible names and stable mobile spacing
 - A dancing headphone-wearing Karamel and equalizer during active playback
@@ -73,3 +73,11 @@ The page requests up to 1,500 popular Radio Browser records that are marked heal
 Coverage is intentionally reported in the interface instead of claiming a fixed country total. Radio Browser is community-maintained: some countries have no listed station, some entries lack coordinates or HTTPS audio, and the set changes over time. In a July 2026 verification, the query returned 1,500 valid records across 122 country codes. When the directory cannot be reached, the six secure starter stations remain playable and the UI labels the fallback state.
 
 The headset is drawn in the same `240 × 220` coordinate system as Karamel and lives inside the animated host wrapper. This keeps the ear cups aligned at every responsive size and makes the cat and headset move as a single unit during playback.
+
+## Country discovery
+
+The bounded global response is an overview, not the complete inventory for each country. Selecting a station triggers an exact ISO country-code query for up to 100 additional healthy, HTTPS, geolocated stations. The result is merged into the globe, and the top-right panel switches from the six-station starter set to only the selected country's stations. Changing countries aborts the stale request so an earlier response cannot replace the current panel.
+
+At the default and distant camera positions, station sprites use restrained caramel dots. Passing the close-zoom threshold swaps their textures to small cat faces and increases their scale within fixed limits. Selected dots and cats receive a distinct treatment without bypassing the same zoom rules.
+
+In a July 2026 verification, the exact `TR` request filled the configured 100-station country limit, compared with only two Turkish stations visible in the bounded global sample. Actual totals remain dependent on Radio Browser's community-maintained data and health checks.

@@ -14,6 +14,15 @@ vi.mock('../features/world-radio/radioStations', async (importOriginal) => {
   return {
     ...original,
     loadWorldwideRadioStations: vi.fn().mockRejectedValue(new Error('offline')),
+    loadCountryRadioStations: vi
+      .fn()
+      .mockImplementation((countryCode: string) =>
+        Promise.resolve(
+          original.RADIO_STATIONS.filter(
+            (station) => station.countryCode === countryCode,
+          ),
+        ),
+      ),
   }
 })
 
@@ -213,6 +222,28 @@ describe('Worldwide Radio', () => {
     expect(stopButton.querySelector('svg')).toBeInTheDocument()
     expect(pauseButton).toHaveTextContent('')
     expect(stopButton).toHaveTextContent('')
+  })
+
+  it('shows only stations from the selected station country', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+    const user = userEvent.setup()
+
+    render(
+      <MemoryRouter initialEntries={['/world-radio']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(
+      await screen.findByRole('button', { name: /play radio paradise/i }),
+    )
+
+    const stationList = await screen.findByRole('list', {
+      name: /stations in usa/i,
+    })
+    expect(within(stationList).getByText(/kexp 90\.3 fm/i)).toBeInTheDocument()
+    expect(within(stationList).getByText(/wfmu freeform/i)).toBeInTheDocument()
+    expect(within(stationList).queryByText(/^fip$/i)).not.toBeInTheDocument()
   })
 
   it('lets Karamel dance only while a station is playing', async () => {

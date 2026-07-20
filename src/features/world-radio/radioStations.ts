@@ -3,6 +3,7 @@ export type RadioStation = Readonly<{
   name: string
   city: string
   country: string
+  countryCode: string
   latitude: number
   longitude: number
   streamUrl: string
@@ -26,6 +27,7 @@ export const RADIO_BROWSER_STATIONS_URL =
   'https://all.api.radio-browser.info/json/stations/search?hidebroken=true&is_https=true&has_geo_info=true&order=clickcount&reverse=true&limit=1500'
 
 export const MAX_GLOBE_STATIONS = 240
+export const MAX_COUNTRY_STATIONS = 100
 
 export const RADIO_STATIONS: readonly RadioStation[] = Object.freeze([
   {
@@ -33,6 +35,7 @@ export const RADIO_STATIONS: readonly RadioStation[] = Object.freeze([
     name: 'Radio Paradise',
     city: 'Paradise, California',
     country: 'USA',
+    countryCode: 'US',
     latitude: 39.76,
     longitude: -121.62,
     streamUrl: 'https://stream.radioparadise.com/mp3-192',
@@ -42,6 +45,7 @@ export const RADIO_STATIONS: readonly RadioStation[] = Object.freeze([
     name: 'KEXP 90.3 FM',
     city: 'Seattle',
     country: 'USA',
+    countryCode: 'US',
     latitude: 47.61,
     longitude: -122.33,
     streamUrl: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3',
@@ -51,6 +55,7 @@ export const RADIO_STATIONS: readonly RadioStation[] = Object.freeze([
     name: 'WFMU Freeform',
     city: 'Jersey City',
     country: 'USA',
+    countryCode: 'US',
     latitude: 40.72,
     longitude: -74.04,
     streamUrl: 'https://stream0.wfmu.org/freeform-128k',
@@ -60,6 +65,7 @@ export const RADIO_STATIONS: readonly RadioStation[] = Object.freeze([
     name: 'FIP',
     city: 'Paris',
     country: 'France',
+    countryCode: 'FR',
     latitude: 48.86,
     longitude: 2.35,
     streamUrl: 'https://icecast.radiofrance.fr/fip-midfi.mp3',
@@ -69,6 +75,7 @@ export const RADIO_STATIONS: readonly RadioStation[] = Object.freeze([
     name: 'NTS Radio 1',
     city: 'London',
     country: 'UK',
+    countryCode: 'GB',
     latitude: 51.51,
     longitude: -0.13,
     streamUrl: 'https://stream-relay-geo.ntslive.net/stream',
@@ -78,6 +85,7 @@ export const RADIO_STATIONS: readonly RadioStation[] = Object.freeze([
     name: 'SomaFM Groove Salad',
     city: 'San Francisco',
     country: 'USA',
+    countryCode: 'US',
     latitude: 37.77,
     longitude: -122.42,
     streamUrl: 'https://ice2.somafm.com/groovesalad-128-mp3',
@@ -106,6 +114,7 @@ export function normalizeRadioBrowserStations(
       !id ||
       !name ||
       !country ||
+      !/^[A-Z]{2}$/.test(countryCode) ||
       record.lastcheckok !== 1 ||
       !streamUrl.startsWith('https://') ||
       !isCoordinate(record.geo_lat, -90, 90) ||
@@ -120,10 +129,11 @@ export function normalizeRadioBrowserStations(
         name,
         city: asText(record.state) || country,
         country,
+        countryCode,
         latitude: record.geo_lat as number,
         longitude: record.geo_long as number,
         streamUrl,
-        countryKey: countryCode || country.toLocaleLowerCase(),
+        countryKey: countryCode,
       },
     ]
   })
@@ -146,15 +156,27 @@ export function normalizeRadioBrowserStations(
 
   return [...selected, ...deferred]
     .slice(0, Math.max(0, limit))
-    .map(({ id, name, city, country, latitude, longitude, streamUrl }) => ({
-      id,
-      name,
-      city,
-      country,
-      latitude,
-      longitude,
-      streamUrl,
-    }))
+    .map(
+      ({
+        id,
+        name,
+        city,
+        country,
+        countryCode,
+        latitude,
+        longitude,
+        streamUrl,
+      }) => ({
+        id,
+        name,
+        city,
+        country,
+        countryCode,
+        latitude,
+        longitude,
+        streamUrl,
+      }),
+    )
 }
 
 export async function loadWorldwideRadioStations(
@@ -168,4 +190,25 @@ export async function loadWorldwideRadioStations(
   if (stations.length === 0)
     throw new Error('Radio Browser returned no stations')
   return stations
+}
+
+export function getCountryRadioStationsUrl(countryCode: string) {
+  const normalizedCode = countryCode.trim().toUpperCase()
+  if (!/^[A-Z]{2}$/.test(normalizedCode)) {
+    throw new Error('Country code must be an ISO 3166-1 alpha-2 code')
+  }
+  return `https://all.api.radio-browser.info/json/stations/bycountrycodeexact/${normalizedCode}?hidebroken=true&is_https=true&has_geo_info=true&order=clickcount&reverse=true&limit=${MAX_COUNTRY_STATIONS}`
+}
+
+export async function loadCountryRadioStations(
+  countryCode: string,
+  signal?: AbortSignal,
+): Promise<RadioStation[]> {
+  const response = await fetch(getCountryRadioStationsUrl(countryCode), {
+    signal,
+  })
+  if (!response.ok) throw new Error(`Radio Browser returned ${response.status}`)
+  const payload: unknown = await response.json()
+  if (!Array.isArray(payload)) throw new Error('Invalid Radio Browser response')
+  return normalizeRadioBrowserStations(payload, MAX_COUNTRY_STATIONS)
 }
