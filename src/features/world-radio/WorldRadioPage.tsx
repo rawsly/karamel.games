@@ -346,17 +346,6 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
           </span>
         </div>
 
-        <div
-          aria-hidden="true"
-          className="absolute top-20 right-3 w-24 sm:hidden"
-        >
-          <ListeningKaramel
-            className={
-              isListening ? 'world-radio-listening-karamel--listening' : ''
-            }
-          />
-        </div>
-
         <section className="mt-auto max-w-xl pb-28 lg:pb-10">
           <p className="text-sm font-black tracking-[0.22em] text-[#78e4d5] uppercase">
             {copy.kicker}
@@ -445,7 +434,7 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
           aria-label={copy.nowPlaying}
           className="pointer-events-auto absolute right-4 bottom-4 left-4 z-30 mx-auto max-w-xl rounded-3xl border-2 border-caramel/50 bg-[#0b1230]/95 p-3 shadow-[5px_5px_0_rgba(245,166,35,0.3)] backdrop-blur-xl sm:p-4 lg:right-10 lg:bottom-7 lg:left-auto lg:mx-0 lg:w-80"
         >
-          <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-3">
+          <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-start gap-3">
             <span
               aria-hidden="true"
               className="grid size-11 shrink-0 place-items-center rounded-full bg-caramel text-xl text-ink"
@@ -470,42 +459,66 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
                 </p>
               )}
             </div>
-            <div
-              data-testid="world-radio-player-actions"
-              className="flex shrink-0 gap-2"
-            >
-              {playbackState === 'playing' ? (
-                <button
-                  type="button"
-                  onClick={pauseStation}
-                  aria-label={copy.pause}
-                  title={copy.pause}
-                  className="grid size-11 place-items-center rounded-full border border-white/20 text-white transition hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none"
-                >
-                  <PlayerIcon name="pause" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={resumeStation}
-                  disabled={!selectedStation || playbackState === 'loading'}
-                  aria-label={copy.resume}
-                  title={copy.resume}
-                  className="grid size-11 place-items-center rounded-full border border-white/20 text-white transition hover:not-disabled:bg-white/10 focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35"
-                >
-                  <PlayerIcon name="play" />
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={stopStation}
-                disabled={!selectedStation}
-                aria-label={copy.stop}
-                title={copy.stop}
-                className="grid size-11 place-items-center rounded-full bg-caramel text-ink transition hover:not-disabled:bg-caramel-light focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35"
+            <div className="flex shrink-0 flex-col items-center gap-2">
+              <div
+                data-testid="world-radio-host"
+                data-listening={isListening}
+                className="world-radio-host flex flex-col items-center"
               >
-                <PlayerIcon name="stop" />
-              </button>
+                <span className="sr-only">{copy.hostStatus}</span>
+                <div className="w-14">
+                  <ListeningKaramel />
+                </div>
+                <div aria-hidden="true" className="flex h-3 items-end gap-0.5">
+                  {[2, 5, 8, 5, 3].map((height, index) => (
+                    <span
+                      key={index}
+                      className="world-radio-equalizer-bar w-0.5 rounded-full bg-[#78e4d5]"
+                      style={{
+                        height: `${height}px`,
+                        animationDelay: `${index * -90}ms`,
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div
+                data-testid="world-radio-player-actions"
+                className="flex gap-2"
+              >
+                {playbackState === 'playing' ? (
+                  <button
+                    type="button"
+                    onClick={pauseStation}
+                    aria-label={copy.pause}
+                    title={copy.pause}
+                    className="grid size-11 place-items-center rounded-full border border-white/20 text-white transition hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none"
+                  >
+                    <PlayerIcon name="pause" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={resumeStation}
+                    disabled={!selectedStation || playbackState === 'loading'}
+                    aria-label={copy.resume}
+                    title={copy.resume}
+                    className="grid size-11 place-items-center rounded-full border border-white/20 text-white transition hover:not-disabled:bg-white/10 focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <PlayerIcon name="play" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={stopStation}
+                  disabled={!selectedStation}
+                  aria-label={copy.stop}
+                  title={copy.stop}
+                  className="grid size-11 place-items-center rounded-full bg-caramel text-ink transition hover:not-disabled:bg-caramel-light focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  <PlayerIcon name="stop" />
+                </button>
+              </div>
             </div>
           </div>
           <label className="mt-3 flex items-center gap-3 text-xs font-black text-white/70">
@@ -572,33 +585,6 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
             </button>
           </aside>
         )}
-
-        <aside
-          data-testid="world-radio-host"
-          data-listening={isListening}
-          className="world-radio-host absolute right-4 bottom-28 hidden items-end xl:right-[23rem] xl:flex"
-        >
-          <div className="relative w-40 lg:w-52">
-            <ListeningKaramel />
-          </div>
-          <div className="mb-8 -ml-5 rounded-2xl border-2 border-caramel/60 bg-[#0b1230]/90 px-4 py-3 shadow-[4px_4px_0_rgba(245,166,35,0.35)] backdrop-blur-md">
-            <p className="text-xs font-black tracking-[0.16em] text-caramel-light uppercase">
-              {copy.hostStatus}
-            </p>
-            <div aria-hidden="true" className="mt-2 flex items-end gap-1">
-              {[2, 5, 8, 5, 3, 7, 4].map((height, index) => (
-                <span
-                  key={index}
-                  className="world-radio-equalizer-bar w-1 rounded-full bg-[#78e4d5]"
-                  style={{
-                    height: `${height * 2}px`,
-                    animationDelay: `${index * -90}ms`,
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-        </aside>
       </div>
     </main>
   )

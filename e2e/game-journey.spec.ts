@@ -72,27 +72,32 @@ test('Worldwide Radio player controls do not overlap on a narrow screen', async 
   )
 })
 
-test('Worldwide Radio host stays clear of the taller desktop player', async ({
+test('Worldwide Radio places its listening cat above the player actions', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/world-radio')
   await page.getByRole('button', { name: /play radio paradise/i }).click()
 
-  const [playerBox, hostBox] = await Promise.all([
-    page.getByRole('region', { name: /now playing/i }).boundingBox(),
-    page.getByTestId('world-radio-host').boundingBox(),
+  const player = page.getByRole('region', { name: /now playing/i })
+  const host = page.getByTestId('world-radio-host')
+  const actions = page.getByTestId('world-radio-player-actions')
+  await expect(host).toBeVisible()
+  await expect(player).toContainText(/karamel is listening/i)
+
+  const [playerBox, hostBox, actionsBox] = await Promise.all([
+    player.boundingBox(),
+    host.boundingBox(),
+    actions.boundingBox(),
   ])
   expect(playerBox).not.toBeNull()
   expect(hostBox).not.toBeNull()
-
-  const overlapsHorizontally =
-    playerBox!.x < hostBox!.x + hostBox!.width &&
-    playerBox!.x + playerBox!.width > hostBox!.x
-  const overlapsVertically =
-    playerBox!.y < hostBox!.y + hostBox!.height &&
-    playerBox!.y + playerBox!.height > hostBox!.y
-  expect(overlapsHorizontally && overlapsVertically).toBe(false)
+  expect(actionsBox).not.toBeNull()
+  expect(hostBox!.x).toBeGreaterThanOrEqual(playerBox!.x)
+  expect(hostBox!.x + hostBox!.width).toBeLessThanOrEqual(
+    playerBox!.x + playerBox!.width,
+  )
+  expect(hostBox!.y + hostBox!.height).toBeLessThanOrEqual(actionsBox!.y)
 })
 
 test('a visitor discovers and opens the daily Sudoku', async ({ page }) => {
