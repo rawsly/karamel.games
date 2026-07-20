@@ -51,6 +51,8 @@ describe('world radio cat station marker', () => {
     expect(far).toBeLessThan(defaultView)
     expect(defaultView).toBeLessThan(close)
     expect(close).toBe(CAT_MARKER.maximumSize)
+    expect(close).toBeLessThanOrEqual(0.07)
+    expect(getCatMarkerSizeForCameraDistance(true, 3)).toBeLessThanOrEqual(0.08)
   })
 
   it('clamps zoom sizing and keeps the selected cat slightly larger', () => {

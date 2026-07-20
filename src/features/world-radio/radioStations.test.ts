@@ -64,7 +64,7 @@ describe('world radio station catalogue', () => {
     expect(getCountryRadioStationsUrl('tr')).toContain(
       '/json/stations/bycountrycodeexact/TR?',
     )
-    expect(getCountryRadioStationsUrl('tr')).toContain('limit=100')
+    expect(getCountryRadioStationsUrl('tr')).toContain('limit=300')
     expect(() => getCountryRadioStationsUrl('../TR')).toThrow()
   })
 })

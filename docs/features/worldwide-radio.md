@@ -16,7 +16,7 @@ Worldwide Radio is a full-screen globe experience at `/world-radio` for discover
 - A home-page entry point and route-specific title and description metadata
 - Karamel as the headphone-wearing radio host, with paw-print constellations and a listening-post status panel
 - Camera-facing Karamel cat pins positioned from station latitude and longitude
-- Tiny station dots at the world view that become small Karamel pins only after close zoom
+- Tiny station dots at the world view that become compact Karamel pins only after close zoom, sized to reduce overlap in dense radio regions
 - A keyboard-accessible station picker that starts with a small discovery set and then shows only stations from the selected country
 - Single-station audio playback with pause, resume, stop, tuning, and recoverable error states
 - Compact icon controls with localized accessible names and stable mobile spacing
@@ -82,8 +82,8 @@ The headset is drawn in the same `240 × 220` coordinate system as Karamel and l
 
 ## Country discovery
 
-The bounded global response is an overview, not the complete inventory for each country. Selecting a station triggers an exact ISO country-code query for up to 100 additional healthy, HTTPS, geolocated stations. The result is merged into the globe, and the top-right panel switches from the six-station starter set to only the selected country's stations. Changing countries aborts the stale request so an earlier response cannot replace the current panel.
+The bounded global response is an overview, not the complete inventory for each country. Selecting a station triggers an exact ISO country-code query for up to 300 additional healthy, HTTPS, geolocated stations. The expanded catalogue is particularly useful in station-rich countries such as Türkiye. The result is merged into the globe, and the top-right panel switches from the six-station starter set to only the selected country's stations. Changing countries aborts the stale request so an earlier response cannot replace the current panel.
 
-At the default and distant camera positions, station sprites use restrained caramel dots. Passing the close-zoom threshold swaps their textures to small cat faces and increases their scale within fixed limits. Selected dots and cats receive a distinct treatment without bypassing the same zoom rules.
+At the default and distant camera positions, station sprites use restrained caramel dots. Passing the close-zoom threshold swaps their textures to compact cat faces, capped at 0.065 world units. Selected dots and cats receive a distinct treatment with only a restrained 12% size increase, without bypassing the same zoom rules.
 
-In a July 2026 verification, the exact `TR` request filled the configured 100-station country limit, compared with only two Turkish stations visible in the bounded global sample. Actual totals remain dependent on Radio Browser's community-maintained data and health checks.
+In a July 2026 verification, the exact `TR` request returned 300 unique stations and filled the expanded country limit, compared with only two Turkish stations visible in the bounded global sample. Actual totals remain dependent on Radio Browser's community-maintained data and health checks.

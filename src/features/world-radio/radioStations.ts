@@ -27,7 +27,7 @@ export const RADIO_BROWSER_STATIONS_URL =
   'https://all.api.radio-browser.info/json/stations/search?hidebroken=true&is_https=true&has_geo_info=true&order=clickcount&reverse=true&limit=1500'
 
 export const MAX_GLOBE_STATIONS = 240
-export const MAX_COUNTRY_STATIONS = 100
+export const MAX_COUNTRY_STATIONS = 300
 
 export const RADIO_STATIONS: readonly RadioStation[] = Object.freeze([
   {
