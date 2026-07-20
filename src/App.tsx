@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 
 import { PasswordGamePage } from './games/password-game/PasswordGamePage'
@@ -13,6 +13,26 @@ import { CloudAtlasPage } from './learning/cloud-atlas/CloudAtlasPage'
 import { logger } from './platform/browserLogger'
 import { getBrowserStorage } from './platform/browserStorage'
 import { Karamel } from './ui/Karamel'
+
+const WorldRadioPage = lazy(() =>
+  import('./features/world-radio/WorldRadioPage').then((module) => ({
+    default: module.WorldRadioPage,
+  })),
+)
+
+function WorldRadioRoute({ language }: Readonly<{ language: Language }>) {
+  return (
+    <Suspense
+      fallback={
+        <main className="grid min-h-svh place-items-center bg-[#050817] text-caramel-light">
+          <p className="font-black tracking-[0.18em] uppercase">Tuning in…</p>
+        </main>
+      }
+    >
+      <WorldRadioPage language={language} />
+    </Suspense>
+  )
+}
 
 const focusRing =
   'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-300 focus-visible:ring-offset-4 focus-visible:ring-offset-cream'
@@ -188,6 +208,49 @@ function SudokuCard({ language }: Readonly<{ language: Language }>) {
   )
 }
 
+function WorldRadioCard({ language }: Readonly<{ language: Language }>) {
+  const copy = translations[language].home
+
+  return (
+    <Link
+      to="/world-radio"
+      aria-label={copy.exploreRadioLabel}
+      onClick={() =>
+        logger.info('experience_opened', { experience: 'world-radio' })
+      }
+      className={`${focusRing} group relative grid overflow-hidden rounded-[2rem] border-2 border-ink bg-[#101a43] p-6 text-white shadow-[6px_7px_0_#2d1b29] transition duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_#2d1b29] motion-reduce:transform-none sm:grid-cols-[1fr_13rem] sm:p-8`}
+    >
+      <div className="relative z-10 flex flex-col items-start">
+        <span className="mb-8 inline-flex rounded-full border border-caramel/70 bg-caramel/15 px-3 py-1 text-xs font-black tracking-[0.16em] text-caramel-light uppercase">
+          {copy.radioNumber}
+        </span>
+        <h3 className="font-display text-3xl leading-[0.96] font-black tracking-tight sm:text-5xl">
+          {copy.radioTitle}
+        </h3>
+        <p className="mt-4 max-w-md text-base leading-relaxed font-medium text-white/70 sm:text-lg">
+          {copy.radioDescription}
+        </p>
+        <span className="mt-7 inline-flex items-center gap-2 rounded-full bg-caramel px-5 py-3 font-black text-ink">
+          {copy.exploreRadio} <span aria-hidden="true">→</span>
+        </span>
+      </div>
+      <div className="relative mt-8 min-h-48 sm:mt-0">
+        <div className="absolute right-0 bottom-0 grid size-44 place-items-center rounded-full border-2 border-[#78e4d5]/60 bg-[radial-gradient(circle_at_35%_30%,#2879a9,#14275e_55%,#071027)] shadow-[0_0_45px_rgba(120,228,213,0.35)] transition duration-500 group-hover:rotate-12 motion-reduce:transform-none">
+          <span aria-hidden="true" className="text-7xl">
+            🌍
+          </span>
+        </div>
+        <span
+          aria-hidden="true"
+          className="absolute top-1 right-1 text-2xl text-caramel-light"
+        >
+          ✦
+        </span>
+      </div>
+    </Link>
+  )
+}
+
 function HomePage({ language }: Readonly<{ language: Language }>) {
   const copy = translations[language].home
 
@@ -237,6 +300,7 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
           </span>
         </div>
         <div className="grid gap-7">
+          <WorldRadioCard language={language} />
           <SudokuCard language={language} />
           <GameCard language={language} />
         </div>
@@ -304,7 +368,9 @@ function App() {
     const metadata =
       location.pathname === '/cloud-cheatsheet'
         ? copy.cloudAtlas.metadata
-        : copy.metadata
+        : location.pathname === '/world-radio'
+          ? copy.worldRadio.metadata
+          : copy.metadata
 
     document.documentElement.lang = language
     document.title = metadata.title
@@ -318,6 +384,10 @@ function App() {
     setLanguage(nextLanguage)
   }
 
+  if (location.pathname === '/world-radio') {
+    return <WorldRadioRoute language={language} />
+  }
+
   return (
     <div className="flex min-h-svh flex-col bg-cream text-ink">
       <SiteHeader language={language} onLanguageChange={changeLanguage} />
@@ -328,6 +398,10 @@ function App() {
           element={<PasswordGamePage language={language} />}
         />
         <Route path="/sudoku" element={<SudokuPage />} />
+        <Route
+          path="/world-radio"
+          element={<WorldRadioRoute language={language} />}
+        />
         <Route
           path="/cloud-cheatsheet"
           element={<CloudAtlasPage language={language} />}

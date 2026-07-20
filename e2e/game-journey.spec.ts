@@ -2,6 +2,26 @@
 
 import { expect, test } from '@playwright/test'
 
+test('a visitor opens and explores Worldwide Radio', async ({ page }) => {
+  await page.goto('/')
+
+  await page.getByRole('link', { name: /explore worldwide radio/i }).click()
+
+  await expect(page).toHaveURL('/world-radio')
+  await expect(
+    page.getByRole('heading', {
+      level: 1,
+      name: /the whole world is on the dial/i,
+    }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('img', { name: /interactive 3d world map/i }),
+  ).toBeVisible()
+  await expect(page.getByText(/drag to explore.*scroll to zoom/i)).toBeVisible()
+  await expect(page.getByRole('banner')).toHaveCount(0)
+  await expect(page.getByRole('contentinfo')).toHaveCount(0)
+})
+
 test('a visitor discovers and opens the daily Sudoku', async ({ page }) => {
   await page.goto('/')
 

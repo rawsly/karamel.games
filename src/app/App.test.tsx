@@ -63,6 +63,9 @@ describe('homepage', () => {
     expect(
       within(main).getByRole('link', { name: /play karamel sudoku/i }),
     ).toHaveAttribute('href', '/sudoku')
+    expect(
+      within(main).getByRole('link', { name: /explore worldwide radio/i }),
+    ).toHaveAttribute('href', '/world-radio')
 
     expect(screen.getByRole('contentinfo')).toHaveTextContent(
       /made under the supervision of Karamel/i,
@@ -106,6 +109,37 @@ describe('homepage', () => {
         name: /Karamel’s Cloud Atlas/i,
       }),
     ).toBeInTheDocument()
+  })
+})
+
+describe('Worldwide Radio', () => {
+  it('opens as a dedicated full-screen globe experience', async () => {
+    render(
+      <MemoryRouter initialEntries={['/world-radio']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await screen.findByRole('heading', {
+      level: 1,
+      name: /the whole world is on the dial/i,
+    })
+    const main = screen.getByRole('main')
+    expect(
+      within(main).getByRole('img', { name: /interactive 3d world map/i }),
+    ).toBeInTheDocument()
+    expect(
+      within(main).getByText(/drag to explore.*scroll to zoom/i),
+    ).toBeInTheDocument()
+    expect(
+      within(main).getByText(/radio stations are tuning in next/i),
+    ).toBeInTheDocument()
+    expect(
+      within(main).getByRole('link', { name: /back to the arcade/i }),
+    ).toHaveAttribute('href', '/')
+
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
   })
 })
 
