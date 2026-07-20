@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { RADIO_STATIONS } from './radioStations'
+import { RADIO_STATIONS, normalizeRadioBrowserStations } from './radioStations'
 
 describe('world radio station catalogue', () => {
   it('provides geographically useful, secure, uniquely identified stations', () => {
@@ -17,4 +17,51 @@ describe('world radio station catalogue', () => {
       expect(station.streamUrl).toMatch(/^https:\/\//)
     }
   })
+
+  it('normalizes healthy HTTPS stations and spreads initial markers across countries', () => {
+    const records = [
+      browserStation({ stationuuid: 'us-1', countrycode: 'US', geo_lat: 40 }),
+      browserStation({ stationuuid: 'us-2', countrycode: 'US', geo_lat: 41 }),
+      browserStation({ stationuuid: 'jp-1', countrycode: 'JP', geo_lat: 35 }),
+      browserStation({ stationuuid: 'br-1', countrycode: 'BR', geo_lat: -23 }),
+    ]
+
+    const stations = normalizeRadioBrowserStations(records, 3)
+
+    expect(stations.map((station) => station.id)).toEqual([
+      'us-1',
+      'jp-1',
+      'br-1',
+    ])
+  })
+
+  it('rejects broken, insecure, or geographically invalid directory records', () => {
+    const stations = normalizeRadioBrowserStations([
+      browserStation({ stationuuid: 'valid' }),
+      browserStation({ stationuuid: 'broken', lastcheckok: 0 }),
+      browserStation({
+        stationuuid: 'http',
+        url_resolved: 'http://radio.test',
+      }),
+      browserStation({ stationuuid: 'missing-location', geo_lat: null }),
+      browserStation({ stationuuid: 'bad-location', geo_long: 240 }),
+    ])
+
+    expect(stations.map((station) => station.id)).toEqual(['valid'])
+  })
 })
+
+function browserStation(overrides: Record<string, unknown> = {}) {
+  return {
+    stationuuid: 'station-id',
+    name: 'World FM',
+    state: 'Capital',
+    country: 'Exampleland',
+    countrycode: 'EX',
+    geo_lat: 10,
+    geo_long: 20,
+    url_resolved: 'https://radio.test/live.mp3',
+    lastcheckok: 1,
+    ...overrides,
+  }
+}

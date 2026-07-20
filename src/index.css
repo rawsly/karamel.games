@@ -93,15 +93,15 @@
   background:
     radial-gradient(
       circle at 35% 25%,
-      rgb(255 232 168 / 80%) 0 3%,
+      rgb(229 191 118 / 55%) 0 3%,
       transparent 4%
     ),
-    radial-gradient(ellipse at 33% 42%, #f6b74d 0 11%, transparent 12%),
-    radial-gradient(ellipse at 57% 62%, #f6b74d 0 14%, transparent 15%),
-    radial-gradient(circle at 35% 30%, #2879a9, #14275e 58%, #071027 100%);
+    radial-gradient(ellipse at 33% 42%, #8f6328 0 11%, transparent 12%),
+    radial-gradient(ellipse at 57% 62%, #8f6328 0 14%, transparent 15%),
+    radial-gradient(circle at 35% 30%, #10294b, #071a35 58%, #030817 100%);
   box-shadow:
     inset -3rem -2rem 5rem rgb(3 7 24 / 80%),
-    0 0 5rem rgb(74 184 211 / 25%);
+    0 0 4rem rgb(74 184 211 / 12%);
 }
 
 .world-radio-globe canvas {
@@ -173,8 +173,8 @@
   }
 }
 
-.world-radio-host[data-listening='true'] .world-radio-host-cat,
-.world-radio-host-cat--listening {
+.world-radio-host[data-listening='true'] .world-radio-listening-karamel,
+.world-radio-listening-karamel--listening {
   transform-origin: 50% 100%;
   animation: world-radio-cat-dance 1.15s ease-in-out infinite;
 }
@@ -201,7 +201,7 @@
     animation: none;
   }
 
-  .world-radio-host-cat,
+  .world-radio-listening-karamel,
   .world-radio-equalizer-bar {
     transform: none;
     animation: none;

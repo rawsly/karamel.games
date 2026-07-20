@@ -6,6 +6,17 @@ import { describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { emptyEntries, getDailySudoku } from '../games/sudoku/sudoku'
 
+vi.mock('../features/world-radio/radioStations', async (importOriginal) => {
+  const original =
+    await importOriginal<
+      typeof import('../features/world-radio/radioStations')
+    >()
+  return {
+    ...original,
+    loadWorldwideRadioStations: vi.fn().mockRejectedValue(new Error('offline')),
+  }
+})
+
 function renderPasswordGame() {
   render(
     <MemoryRouter initialEntries={['/the-password-game']}>
@@ -221,6 +232,10 @@ describe('Worldwide Radio', () => {
       await screen.findByRole('button', { name: /play radio paradise/i }),
     )
     const host = screen.getByTestId('world-radio-host')
+    const animatedHost = within(host).getByTestId('listening-karamel')
+    expect(
+      within(animatedHost).getByTestId('karamel-headphones'),
+    ).toBeInTheDocument()
     expect(host).toHaveAttribute('data-listening', 'false')
 
     fireEvent.playing(document.querySelector('audio') as HTMLAudioElement)

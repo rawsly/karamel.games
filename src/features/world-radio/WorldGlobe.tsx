@@ -4,7 +4,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { feature } from 'topojson-client'
 import countries from 'world-atlas/countries-110m.json'
 
-import { GLOBE_SCENE, projectCoordinatesToGlobe } from './globeScene'
+import {
+  GLOBE_PALETTE,
+  GLOBE_SCENE,
+  projectCoordinatesToGlobe,
+} from './globeScene'
 import type { RadioStation } from './radioStations'
 import { createCatMarkerTexture, getCatMarkerAppearance } from './stationMarker'
 
@@ -46,15 +50,15 @@ function createEarthTexture(renderer: THREE.WebGLRenderer) {
   if (!context) return null
 
   const ocean = context.createLinearGradient(0, 0, 0, canvas.height)
-  ocean.addColorStop(0, '#18285f')
-  ocean.addColorStop(0.5, '#0a396d')
-  ocean.addColorStop(1, '#14214f')
+  ocean.addColorStop(0, '#10294b')
+  ocean.addColorStop(0.52, GLOBE_PALETTE.ocean)
+  ocean.addColorStop(1, GLOBE_PALETTE.oceanDeep)
   context.fillStyle = ocean
   context.fillRect(0, 0, canvas.width, canvas.height)
 
-  context.fillStyle = '#f6b74d'
-  context.strokeStyle = '#ffe8a8'
-  context.lineWidth = 1.25
+  context.fillStyle = GLOBE_PALETTE.land
+  context.strokeStyle = GLOBE_PALETTE.countryBorder
+  context.lineWidth = 1.7
   const collection = feature(
     countries,
     countries.objects.countries,
@@ -178,8 +182,8 @@ export function WorldGlobe({
       new THREE.MeshPhongMaterial({
         map: earthTexture,
         color: earthTexture ? '#ffffff' : '#1d5f8d',
-        shininess: 10,
-        specular: '#91dfff',
+        shininess: 3,
+        specular: '#24435f',
       }),
     )
     globe.add(earth)
@@ -187,8 +191,8 @@ export function WorldGlobe({
     const grid = new THREE.Mesh(
       new THREE.SphereGeometry(GLOBE_SCENE.globeRadius + 0.006, 36, 18),
       new THREE.MeshBasicMaterial({
-        color: '#75d8d1',
-        opacity: 0.1,
+        color: GLOBE_PALETTE.grid,
+        opacity: GLOBE_PALETTE.gridOpacity,
         transparent: true,
         wireframe: true,
       }),
@@ -198,8 +202,8 @@ export function WorldGlobe({
     const atmosphere = new THREE.Mesh(
       new THREE.SphereGeometry(GLOBE_SCENE.globeRadius + 0.09, 64, 48),
       new THREE.MeshBasicMaterial({
-        color: '#75d8ff',
-        opacity: 0.1,
+        color: GLOBE_PALETTE.atmosphere,
+        opacity: GLOBE_PALETTE.atmosphereOpacity,
         side: THREE.BackSide,
         transparent: true,
       }),
@@ -239,8 +243,8 @@ export function WorldGlobe({
 
     const stars = createStars()
     scene.add(stars)
-    scene.add(new THREE.AmbientLight('#a9c8ff', 1.5))
-    const sunlight = new THREE.DirectionalLight('#fff2c4', 3.4)
+    scene.add(new THREE.AmbientLight('#7992b8', 0.8))
+    const sunlight = new THREE.DirectionalLight('#e8c98f', 1.65)
     sunlight.position.set(-3, 4, 5)
     scene.add(sunlight)
 

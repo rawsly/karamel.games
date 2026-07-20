@@ -60,6 +60,9 @@ type Translation = Readonly<{
     catGuide: string
     backToArcade: string
     stationsHeading: string
+    catalogLoading: string
+    catalogCoverage: (stations: number, countries: number) => string
+    catalogFallback: string
     playStation: (station: string) => string
     nowPlaying: string
     nothingPlaying: string
@@ -232,6 +235,11 @@ export const translations: Record<Language, Translation> = {
       catGuide: 'Follow the paw prints to a new sound',
       backToArcade: 'Back to the arcade',
       stationsHeading: 'Pick a cat station',
+      catalogLoading: 'Karamel is scanning the worldwide dial…',
+      catalogCoverage: (stations, countries) =>
+        `${stations} stations across ${countries} countries`,
+      catalogFallback:
+        'The worldwide directory is napping — showing starter stations.',
       playStation: (station) => `Play ${station}`,
       nowPlaying: 'Now playing',
       nothingPlaying: 'Nothing playing — pick a station',
@@ -604,6 +612,11 @@ export const translations: Record<Language, Translation> = {
       catGuide: 'Yeni bir sese ulaşmak için pati izlerini takip et',
       backToArcade: 'Oyun salonuna dön',
       stationsHeading: 'Bir kedi istasyonu seç',
+      catalogLoading: 'Karamel dünya frekanslarını tarıyor…',
+      catalogCoverage: (stations, countries) =>
+        `${countries} ülkede ${stations} istasyon`,
+      catalogFallback:
+        'Dünya dizini uyukluyor — başlangıç istasyonları gösteriliyor.',
       playStation: (station) => `${station} radyosunu çal`,
       nowPlaying: 'Şimdi çalıyor',
       nothingPlaying: 'Bir şey çalmıyor — bir istasyon seç',

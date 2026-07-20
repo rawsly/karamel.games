@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 
 import type { Language } from '../../i18n/language'
 import { translations } from '../../i18n/translations'
-import { Karamel } from '../../ui/Karamel'
 import {
   shouldPauseAutoRotation,
   type WorldRadioPlaybackState,
@@ -13,8 +12,13 @@ import {
   createFactDeck,
   getFactDelay,
 } from './radioFacts'
+import { ListeningKaramel } from './ListeningKaramel'
 import { WorldGlobe } from './WorldGlobe'
-import { RADIO_STATIONS, type RadioStation } from './radioStations'
+import {
+  RADIO_STATIONS,
+  loadWorldwideRadioStations,
+  type RadioStation,
+} from './radioStations'
 
 type PlayerIconName = 'pause' | 'play' | 'stop'
 
@@ -57,9 +61,28 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
   const [playbackState, setPlaybackState] =
     useState<WorldRadioPlaybackState>('idle')
   const [activeFactIndex, setActiveFactIndex] = useState<number | null>(null)
+  const [stations, setStations] =
+    useState<readonly RadioStation[]>(RADIO_STATIONS)
+  const [catalogState, setCatalogState] = useState<
+    'loading' | 'live' | 'fallback'
+  >('loading')
   const factDeckRef = useRef<number[]>([])
   const lastFactIndexRef = useRef<number | null>(null)
   const isListening = playbackState === 'playing'
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void loadWorldwideRadioStations(controller.signal)
+      .then((worldwideStations) => {
+        setStations(worldwideStations)
+        setCatalogState('live')
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === 'AbortError') return
+        setCatalogState('fallback')
+      })
+    return () => controller.abort()
+  }, [])
 
   const playStation = useCallback((station: RadioStation) => {
     const audio = audioRef.current
@@ -150,7 +173,7 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
     <main className="relative isolate min-h-svh overflow-hidden bg-[#050817] text-white">
       <WorldGlobe
         label={copy.globeLabel}
-        stations={RADIO_STATIONS}
+        stations={stations}
         selectedStationId={selectedStation?.id ?? null}
         isAutoRotationPaused={shouldPauseAutoRotation(playbackState)}
         onSelectStation={playStation}
@@ -202,11 +225,10 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
           aria-hidden="true"
           className="absolute top-20 right-3 w-24 sm:hidden"
         >
-          <div className="absolute top-[14%] left-[21%] z-20 h-[38%] w-[59%] rounded-t-full border-[5px] border-b-0 border-violet-soft" />
-          <span className="absolute top-[40%] left-[14%] z-30 size-5 rounded-lg border-2 border-ink bg-violet-soft" />
-          <span className="absolute top-[40%] right-[13%] z-30 size-5 rounded-lg border-2 border-ink bg-violet-soft" />
-          <Karamel
-            className={`world-radio-host-cat relative z-10 h-auto w-full drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)] ${isListening ? 'world-radio-host-cat--listening' : ''}`}
+          <ListeningKaramel
+            className={
+              isListening ? 'world-radio-listening-karamel--listening' : ''
+            }
           />
         </div>
 
@@ -238,11 +260,21 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
             <h2 className="font-display text-sm font-black tracking-[0.13em] text-caramel-light uppercase">
               {copy.stationsHeading}
             </h2>
+            <p role="status" className="mt-1 text-xs font-bold text-white/55">
+              {catalogState === 'loading'
+                ? copy.catalogLoading
+                : catalogState === 'fallback'
+                  ? copy.catalogFallback
+                  : copy.catalogCoverage(
+                      stations.length,
+                      new Set(stations.map((station) => station.country)).size,
+                    )}
+            </p>
             <ul
               aria-label={copy.stationsHeading}
               className="world-radio-station-list mt-3 flex max-h-32 gap-2 overflow-x-auto pb-2 sm:max-h-52 sm:flex-col sm:overflow-x-hidden sm:overflow-y-auto sm:pr-2 sm:pb-0"
             >
-              {RADIO_STATIONS.map((station) => {
+              {stations.map((station) => {
                 const selected = station.id === selectedStation?.id
                 return (
                   <li key={station.id} className="shrink-0 sm:shrink">
@@ -381,19 +413,7 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
           className="world-radio-host absolute right-4 bottom-28 hidden items-end lg:right-9 lg:flex"
         >
           <div className="relative w-40 lg:w-52">
-            <div
-              aria-hidden="true"
-              className="absolute top-[14%] left-[21%] z-20 h-[38%] w-[59%] rounded-t-full border-[7px] border-b-0 border-violet-soft lg:border-[9px]"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute top-[40%] left-[14%] z-30 size-7 rounded-xl border-2 border-ink bg-violet-soft shadow-[2px_2px_0_#2d1b29] lg:size-9"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute top-[40%] right-[13%] z-30 size-7 rounded-xl border-2 border-ink bg-violet-soft shadow-[2px_2px_0_#2d1b29] lg:size-9"
-            />
-            <Karamel className="world-radio-host-cat relative z-10 h-auto w-full drop-shadow-[0_16px_28px_rgba(0,0,0,0.45)]" />
+            <ListeningKaramel />
           </div>
           <div className="mb-8 -ml-5 rounded-2xl border-2 border-caramel/60 bg-[#0b1230]/90 px-4 py-3 shadow-[4px_4px_0_rgba(245,166,35,0.35)] backdrop-blur-md">
             <p className="text-xs font-black tracking-[0.16em] text-caramel-light uppercase">

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   GLOBE_SCENE,
+  GLOBE_PALETTE,
   getCameraDistance,
   projectCoordinatesToGlobe,
   shouldPauseAutoRotation,
@@ -33,6 +34,13 @@ describe('world radio globe scene', () => {
 
   it('uses a calm automatic rotation speed', () => {
     expect(GLOBE_SCENE.autoRotateSpeed).toBe(0.12)
+  })
+
+  it('uses a dark, high-contrast map palette with restrained glow', () => {
+    expect(GLOBE_PALETTE.land).toBe('#8f6328')
+    expect(GLOBE_PALETTE.ocean).toBe('#071a35')
+    expect(GLOBE_PALETTE.atmosphereOpacity).toBeLessThanOrEqual(0.06)
+    expect(GLOBE_PALETTE.gridOpacity).toBeLessThanOrEqual(0.06)
   })
 
   it('pauses automatic rotation only while tuning or playing', () => {

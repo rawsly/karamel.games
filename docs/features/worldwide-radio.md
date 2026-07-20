@@ -26,7 +26,7 @@ No map imagery or geography is fetched at runtime. This keeps the first view dep
 
 - `WorldRadioPage.tsx` owns the full-screen content and overlay controls.
 - `WorldGlobe.tsx` owns Three.js setup, atlas texture generation, controls, resize behavior, and resource cleanup.
-- `radioStations.ts` owns the curated station catalogue and secure stream endpoints.
+- `radioStations.ts` owns Radio Browser normalization, the bounded global catalogue request, and secure fallback stream endpoints.
 - `WorldRadioPage.tsx` owns shared station selection and the single HTML audio player.
 - `globeScene.ts` contains stable spatial constraints. `stationMarkerRadius` intentionally sits above `globeRadius`, defining the boundary where station pins can be added next without coupling them to the globe mesh.
 
@@ -53,14 +53,22 @@ The bundled fact deck uses stable science concepts rather than runtime data:
 
 [Radio Browser](https://www.radio-browser.info/) is the recommended first data source. It is a free, open-source, community-maintained directory whose API provides station identity, country, language, tags, stream URLs, health-check state, popularity signals, and geographic coordinates.
 
-The current curated catalogue keeps the first playable release deterministic. Station records and HTTPS stream endpoints were selected from the directory and bundled with the application. A future dynamic integration should:
+The live catalogue uses Radio Browser's DNS-balanced API hostname, validates every response, and keeps a small curated fallback bundled with the application. The integration:
 
-- discover an available API mirror rather than hard-code one host;
-- request only stations with `hidebroken=true` and useful coordinates;
-- cache a normalized station subset so the globe does not download the entire directory;
-- prefer HTTPS-resolved stream URLs because browsers can block HTTP audio on an HTTPS page;
-- retry another mirror when discovery or requests fail;
-- treat stream playback failures as normal because community station URLs change;
-- call the documented click-counter endpoint when a listener starts a station.
+- uses the directory's `all.api.radio-browser.info` hostname rather than hard-coding one mirror;
+- requests only stations with `hidebroken=true` and useful coordinates;
+- normalizes and bounds the station subset so the globe does not download the entire directory;
+- prefers HTTPS-resolved stream URLs because browsers can block HTTP audio on an HTTPS page;
+- falls back to bundled stations when discovery or requests fail;
+- treats stream playback failures as normal because community station URLs change;
+- leaves room for a future click-counter call when a listener starts a station.
 
 Radio Browser is a directory rather than a stream relay: audio still comes from each station's own server. Its documentation offers no uptime guarantee, so the player needs graceful unavailable-station states and should not assume every listed codec works in every browser.
+
+## Global catalogue behavior
+
+The page requests up to 1,500 popular Radio Browser records that are marked healthy, use HTTPS, and include geographic coordinates. It takes one station per country first, then fills remaining space up to a 240-marker rendering limit. This makes every qualifying country in the response visible before adding density to already represented countries, while keeping raycasting and rendering responsive.
+
+Coverage is intentionally reported in the interface instead of claiming a fixed country total. Radio Browser is community-maintained: some countries have no listed station, some entries lack coordinates or HTTPS audio, and the set changes over time. In a July 2026 verification, the query returned 1,500 valid records across 122 country codes. When the directory cannot be reached, the six secure starter stations remain playable and the UI labels the fallback state.
+
+The headset is drawn in the same `240 × 220` coordinate system as Karamel and lives inside the animated host wrapper. This keeps the ear cups aligned at every responsive size and makes the cat and headset move as a single unit during playback.

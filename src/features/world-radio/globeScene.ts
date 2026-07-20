@@ -7,6 +7,17 @@ export const GLOBE_SCENE = Object.freeze({
   maximumCameraDistance: 6.5,
 })
 
+export const GLOBE_PALETTE = Object.freeze({
+  ocean: '#071a35',
+  oceanDeep: '#030817',
+  land: '#8f6328',
+  countryBorder: '#e5bf76',
+  grid: '#4ba49f',
+  gridOpacity: 0.045,
+  atmosphere: '#4b9eba',
+  atmosphereOpacity: 0.045,
+})
+
 export type WorldRadioPlaybackState =
   'idle' | 'loading' | 'playing' | 'paused' | 'error'
 
