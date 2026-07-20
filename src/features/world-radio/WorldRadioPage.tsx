@@ -576,7 +576,7 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
         <aside
           data-testid="world-radio-host"
           data-listening={isListening}
-          className="world-radio-host absolute right-4 bottom-28 hidden items-end lg:right-9 lg:flex"
+          className="world-radio-host absolute right-4 bottom-28 hidden items-end xl:right-[23rem] xl:flex"
         >
           <div className="relative w-40 lg:w-52">
             <ListeningKaramel />

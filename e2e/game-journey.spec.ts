@@ -51,6 +51,48 @@ test('Worldwide Radio player controls do not overlap on a narrow screen', async 
   expect(detailsBox).not.toBeNull()
   expect(actionsBox).not.toBeNull()
   expect(detailsBox!.x + detailsBox!.width).toBeLessThanOrEqual(actionsBox!.x)
+
+  const player = page.getByRole('region', { name: /now playing/i })
+  const volume = page.getByRole('slider', { name: /volume/i })
+  const shortcuts = page.getByText(/space.*tab.*arrow/i)
+  const [playerBox, volumeBox, shortcutsBox] = await Promise.all([
+    player.boundingBox(),
+    volume.boundingBox(),
+    shortcuts.boundingBox(),
+  ])
+  expect(playerBox).not.toBeNull()
+  expect(volumeBox).not.toBeNull()
+  expect(shortcutsBox).not.toBeNull()
+  expect(volumeBox!.x).toBeGreaterThanOrEqual(playerBox!.x)
+  expect(volumeBox!.x + volumeBox!.width).toBeLessThanOrEqual(
+    playerBox!.x + playerBox!.width,
+  )
+  expect(shortcutsBox!.y + shortcutsBox!.height).toBeLessThanOrEqual(
+    playerBox!.y + playerBox!.height,
+  )
+})
+
+test('Worldwide Radio host stays clear of the taller desktop player', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/world-radio')
+  await page.getByRole('button', { name: /play radio paradise/i }).click()
+
+  const [playerBox, hostBox] = await Promise.all([
+    page.getByRole('region', { name: /now playing/i }).boundingBox(),
+    page.getByTestId('world-radio-host').boundingBox(),
+  ])
+  expect(playerBox).not.toBeNull()
+  expect(hostBox).not.toBeNull()
+
+  const overlapsHorizontally =
+    playerBox!.x < hostBox!.x + hostBox!.width &&
+    playerBox!.x + playerBox!.width > hostBox!.x
+  const overlapsVertically =
+    playerBox!.y < hostBox!.y + hostBox!.height &&
+    playerBox!.y + playerBox!.height > hostBox!.y
+  expect(overlapsHorizontally && overlapsVertically).toBe(false)
 })
 
 test('a visitor discovers and opens the daily Sudoku', async ({ page }) => {

@@ -36,6 +36,8 @@ Automatic rotation pauses while a station is tuning or actively playing, leaving
 
 Keyboard shortcuts are global while exploring the globe, but yield to focused inputs, selects, text areas, and editable content so those elements retain their native keyboard behavior. Space is prevented from scrolling the page when it controls playback.
 
+On wide desktop screens, the listening Karamel host sits immediately to the left of the now-playing card. This reserves independent space for the taller player controls, volume slider, and shortcut guide. At narrower sizes, the host yields that space and all player rows stay contained in the full-width bottom card.
+
 - `radioStations.ts` owns Radio Browser normalization, the bounded global catalogue request, and secure fallback stream endpoints.
 - `WorldRadioPage.tsx` owns shared station selection and the single HTML audio player.
 - `globeScene.ts` contains stable spatial constraints. `stationMarkerRadius` intentionally sits above `globeRadius`, defining the boundary where station pins can be added next without coupling them to the globe mesh.
