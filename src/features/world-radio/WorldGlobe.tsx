@@ -9,6 +9,10 @@ import {
   GLOBE_SCENE,
   projectCoordinatesToGlobe,
 } from './globeScene'
+import {
+  createInitialGlobeViewState,
+  saveGlobeViewState,
+} from './globeViewState'
 import type { RadioStation } from './radioStations'
 import {
   createCatMarkerTexture,
@@ -131,6 +135,9 @@ export function WorldGlobe({
     selectedDot: THREE.CanvasTexture | null
   }>({ cat: null, selectedCat: null, dot: null, selectedDot: null })
   const cameraDistanceRef = useRef<number>(GLOBE_SCENE.initialCameraDistance)
+  const viewStateRef = useRef(
+    createInitialGlobeViewState(GLOBE_SCENE.initialCameraDistance),
+  )
 
   useEffect(() => {
     isAutoRotationPausedRef.current = isAutoRotationPaused
@@ -169,6 +176,7 @@ export function WorldGlobe({
     if (!container || typeof WebGLRenderingContext === 'undefined') return
     const markerMaterialsById = markerMaterialsRef.current
     const markerSpritesById = markerSpritesRef.current
+    const viewState = viewStateRef.current
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(
@@ -177,7 +185,7 @@ export function WorldGlobe({
       0.1,
       100,
     )
-    camera.position.set(0, 0.15, GLOBE_SCENE.initialCameraDistance)
+    camera.position.fromArray(viewState.cameraPosition)
 
     let renderer: THREE.WebGLRenderer
     try {
@@ -283,6 +291,7 @@ export function WorldGlobe({
     scene.add(sunlight)
 
     const controls = new OrbitControls(camera, renderer.domElement)
+    controls.target.fromArray(viewState.orbitTarget)
     controls.enableDamping = true
     controls.enablePan = false
     controls.minDistance = GLOBE_SCENE.minimumCameraDistance
@@ -352,6 +361,11 @@ export function WorldGlobe({
     render()
 
     return () => {
+      saveGlobeViewState(
+        viewState,
+        camera.position.toArray(),
+        controls.target.toArray(),
+      )
       cancelAnimationFrame(animationFrame)
       resizeObserver.disconnect()
       controls.dispose()

@@ -7,6 +7,8 @@ Worldwide Radio is a full-screen globe experience at `/world-radio` for discover
 - A WebGL-powered 3D globe rendered with Three.js
 - Country landmasses generated from the bundled Natural Earth-derived `world-atlas` topology
 - Drag, touch, wheel, and pinch orbit controls with bounded zoom
+- Camera zoom and viewing angle persist when selecting a station and loading its country catalogue
+- A compact accessible volume slider starts streams at a comfortable 35% level
 - Calm automatic rotation that stops while a station is tuning or playing and when the visitor prefers reduced motion
 - Atmospheric glow, geographic grid, lighting, and a star field
 - A responsive, full-viewport interface with English and Turkish copy
@@ -27,6 +29,10 @@ No map imagery or geography is fetched at runtime. This keeps the first view dep
 
 - `WorldRadioPage.tsx` owns the full-screen content and overlay controls.
 - `WorldGlobe.tsx` owns Three.js setup, atlas texture generation, controls, resize behavior, and resource cleanup.
+- `globeViewState.ts` preserves camera position and orbit target across station-driven scene rebuilds.
+
+Automatic rotation pauses while a station is tuning or actively playing, leaving the selected part of the world steady while listening.
+
 - `radioStations.ts` owns Radio Browser normalization, the bounded global catalogue request, and secure fallback stream endpoints.
 - `WorldRadioPage.tsx` owns shared station selection and the single HTML audio player.
 - `globeScene.ts` contains stable spatial constraints. `stationMarkerRadius` intentionally sits above `globeRadius`, defining the boundary where station pins can be added next without coupling them to the globe mesh.

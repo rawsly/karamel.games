@@ -196,6 +196,26 @@ describe('Worldwide Radio', () => {
     ).toHaveTextContent(/nothing playing/i)
   })
 
+  it('starts radio at a comfortable volume and lets the listener adjust it', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <MemoryRouter initialEntries={['/world-radio']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const volume = await screen.findByRole('slider', { name: /volume/i })
+    const audio = document.querySelector('audio') as HTMLAudioElement
+    expect(audio.volume).toBeCloseTo(0.35)
+    expect(volume).toHaveValue('35')
+
+    await user.click(volume)
+    fireEvent.change(volume, { target: { value: '60' } })
+
+    expect(audio.volume).toBeCloseTo(0.6)
+  })
+
   it('keeps station browsing and player actions compact and accessible', async () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
     const user = userEvent.setup()

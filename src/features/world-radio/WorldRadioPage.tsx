@@ -23,6 +23,8 @@ import {
 
 type PlayerIconName = 'pause' | 'play' | 'stop'
 
+const DEFAULT_RADIO_VOLUME = 35
+
 function PlayerIcon({ name }: Readonly<{ name: PlayerIconName }>) {
   if (name === 'pause') {
     return (
@@ -61,6 +63,7 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
   )
   const [playbackState, setPlaybackState] =
     useState<WorldRadioPlaybackState>('idle')
+  const [volume, setVolume] = useState(DEFAULT_RADIO_VOLUME)
   const [activeFactIndex, setActiveFactIndex] = useState<number | null>(null)
   const [stations, setStations] =
     useState<readonly RadioStation[]>(RADIO_STATIONS)
@@ -81,6 +84,10 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
   useEffect(() => {
     stationsRef.current = stations
   }, [stations])
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume / 100
+  }, [volume])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -439,6 +446,33 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
               </button>
             </div>
           </div>
+          <label className="mt-3 flex items-center gap-3 text-xs font-black text-white/70">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="size-4 shrink-0 text-caramel-light"
+            >
+              <path
+                d="M4 10v4h4l5 4V6L8 10H4Zm12-1.5c1.5 1.8 1.5 5.2 0 7"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+              />
+            </svg>
+            <span>{copy.volume}</span>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={volume}
+              aria-label={copy.volume}
+              onChange={(event) => setVolume(Number(event.target.value))}
+              className="h-2 min-w-0 flex-1 cursor-pointer accent-caramel"
+            />
+            <output className="w-8 text-right text-white/55">{volume}%</output>
+          </label>
         </section>
 
         {activeFactIndex !== null && (
