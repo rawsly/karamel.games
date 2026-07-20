@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   CAT_MARKER,
   getCatMarkerAppearance,
+  getCatMarkerSizeForCameraDistance,
   getCatMarkerTextureKey,
 } from './stationMarker'
 
@@ -26,5 +27,34 @@ describe('world radio cat station marker', () => {
   it('uses a separate cached texture for each marker state', () => {
     expect(getCatMarkerTextureKey(false)).toBe('karamel-station')
     expect(getCatMarkerTextureKey(true)).toBe('karamel-station-selected')
+  })
+
+  it('keeps cats tiny from the initial and distant views', () => {
+    expect(getCatMarkerSizeForCameraDistance(false, 6.5)).toBe(
+      CAT_MARKER.minimumSize,
+    )
+    expect(getCatMarkerSizeForCameraDistance(false, 4.5)).toBeLessThan(0.12)
+  })
+
+  it('smoothly enlarges cats when the listener zooms in', () => {
+    const far = getCatMarkerSizeForCameraDistance(false, 6.5)
+    const defaultView = getCatMarkerSizeForCameraDistance(false, 4.5)
+    const close = getCatMarkerSizeForCameraDistance(false, 3)
+
+    expect(far).toBeLessThan(defaultView)
+    expect(defaultView).toBeLessThan(close)
+    expect(close).toBe(CAT_MARKER.maximumSize)
+  })
+
+  it('clamps zoom sizing and keeps the selected cat slightly larger', () => {
+    expect(getCatMarkerSizeForCameraDistance(false, 100)).toBe(
+      CAT_MARKER.minimumSize,
+    )
+    expect(getCatMarkerSizeForCameraDistance(false, -100)).toBe(
+      CAT_MARKER.maximumSize,
+    )
+    expect(getCatMarkerSizeForCameraDistance(true, 4.5)).toBeGreaterThan(
+      getCatMarkerSizeForCameraDistance(false, 4.5),
+    )
   })
 })

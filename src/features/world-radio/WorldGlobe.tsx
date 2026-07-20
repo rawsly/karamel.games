@@ -10,7 +10,10 @@ import {
   projectCoordinatesToGlobe,
 } from './globeScene'
 import type { RadioStation } from './radioStations'
-import { createCatMarkerTexture, getCatMarkerAppearance } from './stationMarker'
+import {
+  createCatMarkerTexture,
+  getCatMarkerSizeForCameraDistance,
+} from './stationMarker'
 
 type PolygonCoordinates = number[][][]
 type CountryCollection = {
@@ -123,6 +126,7 @@ export function WorldGlobe({
     normal: THREE.CanvasTexture | null
     selected: THREE.CanvasTexture | null
   }>({ normal: null, selected: null })
+  const cameraDistanceRef = useRef<number>(GLOBE_SCENE.initialCameraDistance)
 
   useEffect(() => {
     isAutoRotationPausedRef.current = isAutoRotationPaused
@@ -140,7 +144,10 @@ export function WorldGlobe({
         ? markerTexturesRef.current.selected
         : markerTexturesRef.current.normal
       material.needsUpdate = true
-      const size = getCatMarkerAppearance(selected).size
+      const size = getCatMarkerSizeForCameraDistance(
+        selected,
+        cameraDistanceRef.current,
+      )
       markerSpritesRef.current.get(stationId)?.scale.set(size, size, 1)
     }
   }, [selectedStationId])
@@ -228,7 +235,10 @@ export function WorldGlobe({
       markerMaterials.push(material)
       markerMaterialsById.set(station.id, material)
       const marker = new THREE.Sprite(material)
-      const size = getCatMarkerAppearance(selected).size
+      const size = getCatMarkerSizeForCameraDistance(
+        selected,
+        camera.position.length(),
+      )
       marker.scale.set(size, size, 1)
       const point = projectCoordinatesToGlobe(
         station.latitude,
@@ -285,6 +295,17 @@ export function WorldGlobe({
       controls.autoRotate =
         allowsAutomaticMotion && !isAutoRotationPausedRef.current
       controls.update()
+      const cameraDistance = camera.position.length()
+      if (Math.abs(cameraDistance - cameraDistanceRef.current) > 0.001) {
+        cameraDistanceRef.current = cameraDistance
+        for (const [stationId, marker] of markerSpritesById) {
+          const size = getCatMarkerSizeForCameraDistance(
+            stationId === selectedStationIdRef.current,
+            cameraDistance,
+          )
+          marker.scale.set(size, size, 1)
+        }
+      }
       renderer.render(scene, camera)
       animationFrame = requestAnimationFrame(render)
     }

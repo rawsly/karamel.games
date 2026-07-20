@@ -14,6 +14,7 @@ Worldwide Radio is a full-screen globe experience at `/world-radio` for discover
 - A home-page entry point and route-specific title and description metadata
 - Karamel as the headphone-wearing radio host, with paw-print constellations and a listening-post status panel
 - Camera-facing Karamel cat pins positioned from station latitude and longitude
+- Camera-aware cat pins that stay tiny at the world view and grow smoothly as the listener zooms closer
 - A keyboard-accessible station picker mirroring the globe markers, with a compact cat-themed scrollbar
 - Single-station audio playback with pause, resume, stop, tuning, and recoverable error states
 - Compact icon controls with localized accessible names and stable mobile spacing

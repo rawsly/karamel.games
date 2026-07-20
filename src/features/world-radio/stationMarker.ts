@@ -1,12 +1,35 @@
 import * as THREE from 'three'
 
+import { GLOBE_SCENE } from './globeScene'
+
 export const CAT_MARKER = Object.freeze({
-  size: 0.22,
-  selectedSize: 0.28,
+  minimumSize: 0.055,
+  maximumSize: 0.15,
+  selectedScale: 1.18,
+  size: 0.15,
+  selectedSize: 0.177,
   caramel: '#f5a623',
   ink: '#2d1b29',
   selectedOutline: '#78e4d5',
 })
+
+export function getCatMarkerSizeForCameraDistance(
+  selected: boolean,
+  cameraDistance: number,
+) {
+  const clampedDistance = Math.min(
+    GLOBE_SCENE.maximumCameraDistance,
+    Math.max(GLOBE_SCENE.minimumCameraDistance, cameraDistance),
+  )
+  const zoomProgress =
+    (GLOBE_SCENE.maximumCameraDistance - clampedDistance) /
+    (GLOBE_SCENE.maximumCameraDistance - GLOBE_SCENE.minimumCameraDistance)
+  const size =
+    CAT_MARKER.minimumSize +
+    (CAT_MARKER.maximumSize - CAT_MARKER.minimumSize) * zoomProgress
+
+  return selected ? size * CAT_MARKER.selectedScale : size
+}
 
 export function getCatMarkerAppearance(selected: boolean) {
   return {
