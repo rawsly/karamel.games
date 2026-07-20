@@ -77,6 +77,7 @@ type Translation = Readonly<{
     resume: string
     stop: string
     volume: string
+    shortcuts: string
     streamError: string
     factLabel: string
     dismissFact: string
@@ -261,6 +262,7 @@ export const translations: Record<Language, Translation> = {
       resume: 'Resume',
       stop: 'Stop station',
       volume: 'Volume',
+      shortcuts: 'Space: play/pause · Tab: next station · Arrow ↑/↓: volume',
       streamError: 'This signal slipped away. Try another station.',
       factLabel: "Karamel's radio fact",
       dismissFact: 'Dismiss fact',
@@ -646,6 +648,7 @@ export const translations: Record<Language, Translation> = {
       resume: 'Devam et',
       stop: 'İstasyonu durdur',
       volume: 'Ses seviyesi',
+      shortcuts: 'Space: çal/duraklat · Tab: sonraki istasyon · Ok ↑/↓: ses',
       streamError: 'Bu sinyal kaçtı. Başka bir istasyon dene.',
       factLabel: "Karamel'in radyo bilgisi",
       dismissFact: 'Bilgiyi kapat',

@@ -216,6 +216,47 @@ describe('Worldwide Radio', () => {
     expect(audio.volume).toBeCloseTo(0.6)
   })
 
+  it('controls playback, stations, and volume with keyboard shortcuts', async () => {
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockResolvedValue(undefined)
+    const pause = vi
+      .spyOn(HTMLMediaElement.prototype, 'pause')
+      .mockImplementation(() => undefined)
+
+    render(
+      <MemoryRouter initialEntries={['/world-radio']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await screen.findByRole('slider', { name: /volume/i })
+    expect(
+      screen.getByText(/space.*play.*pause.*tab.*station.*arrow/i),
+    ).toBeInTheDocument()
+
+    expect(fireEvent.keyDown(window, { key: ' ' })).toBe(false)
+    expect(play).toHaveBeenCalledOnce()
+    expect(
+      screen.getByRole('region', { name: /now playing/i }),
+    ).toHaveTextContent(/radio paradise/i)
+
+    fireEvent.playing(document.querySelector('audio') as HTMLAudioElement)
+    expect(fireEvent.keyDown(window, { key: ' ' })).toBe(false)
+    expect(pause).toHaveBeenCalledOnce()
+
+    expect(fireEvent.keyDown(window, { key: 'Tab' })).toBe(false)
+    expect(play).toHaveBeenCalledTimes(2)
+    expect(
+      screen.getByRole('region', { name: /now playing/i }),
+    ).toHaveTextContent(/kexp/i)
+
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    expect(screen.getByRole('slider', { name: /volume/i })).toHaveValue('40')
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    expect(screen.getByRole('slider', { name: /volume/i })).toHaveValue('35')
+  })
+
   it('keeps station browsing and player actions compact and accessible', async () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
     const user = userEvent.setup()

@@ -163,13 +163,13 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
     })
   }, [])
 
-  const pauseStation = () => {
+  const pauseStation = useCallback(() => {
     audioRef.current?.pause()
     setActiveFactIndex(null)
     setPlaybackState('paused')
-  }
+  }, [])
 
-  const resumeStation = () => {
+  const resumeStation = useCallback(() => {
     const audio = audioRef.current
     if (!audio || !selectedStation) return
     setActiveFactIndex(null)
@@ -178,7 +178,7 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
       setActiveFactIndex(null)
       setPlaybackState('error')
     })
-  }
+  }, [selectedStation])
 
   const stopStation = () => {
     const audio = audioRef.current
@@ -190,6 +190,68 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
     setActiveFactIndex(null)
     setPlaybackState('idle')
   }
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return
+      const target = event.target
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || target.matches('input, textarea, select'))
+      ) {
+        return
+      }
+
+      if (event.key === ' ') {
+        event.preventDefault()
+        if (playbackState === 'playing' || playbackState === 'loading') {
+          pauseStation()
+        } else if (selectedStation) {
+          resumeStation()
+        } else {
+          playStation(RADIO_STATIONS[0])
+        }
+        return
+      }
+
+      if (event.key === 'Tab') {
+        event.preventDefault()
+        const visibleStations = selectedStation
+          ? countryStations.filter(
+              (station) => station.countryCode === selectedStation.countryCode,
+            )
+          : RADIO_STATIONS
+        if (visibleStations.length === 0) return
+        const currentIndex = selectedStation
+          ? visibleStations.findIndex(
+              (station) => station.id === selectedStation.id,
+            )
+          : -1
+        const direction = event.shiftKey ? -1 : 1
+        const nextIndex =
+          (currentIndex + direction + visibleStations.length) %
+          visibleStations.length
+        playStation(visibleStations[nextIndex])
+        return
+      }
+
+      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        event.preventDefault()
+        const change = event.key === 'ArrowUp' ? 5 : -5
+        setVolume((current) => Math.min(100, Math.max(0, current + change)))
+      }
+    }
+
+    window.addEventListener('keydown', handleShortcut)
+    return () => window.removeEventListener('keydown', handleShortcut)
+  }, [
+    countryStations,
+    pauseStation,
+    playbackState,
+    playStation,
+    resumeStation,
+    selectedStation,
+  ])
 
   useEffect(() => {
     if (!isListening) return
@@ -473,6 +535,9 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
             />
             <output className="w-8 text-right text-white/55">{volume}%</output>
           </label>
+          <p className="mt-2 text-center text-[0.65rem] font-bold text-white/45">
+            {copy.shortcuts}
+          </p>
         </section>
 
         {activeFactIndex !== null && (

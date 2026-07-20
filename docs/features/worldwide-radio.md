@@ -9,6 +9,7 @@ Worldwide Radio is a full-screen globe experience at `/world-radio` for discover
 - Drag, touch, wheel, and pinch orbit controls with bounded zoom
 - Camera zoom and viewing angle persist when selecting a station and loading its country catalogue
 - A compact accessible volume slider starts streams at a comfortable 35% level
+- Keyboard controls: Space toggles playback, Tab/Shift+Tab cycles visible stations, and Arrow Up/Down adjusts volume in 5% steps
 - Calm automatic rotation that stops while a station is tuning or playing and when the visitor prefers reduced motion
 - Atmospheric glow, geographic grid, lighting, and a star field
 - A responsive, full-viewport interface with English and Turkish copy
@@ -32,6 +33,8 @@ No map imagery or geography is fetched at runtime. This keeps the first view dep
 - `globeViewState.ts` preserves camera position and orbit target across station-driven scene rebuilds.
 
 Automatic rotation pauses while a station is tuning or actively playing, leaving the selected part of the world steady while listening.
+
+Keyboard shortcuts are global while exploring the globe, but yield to focused inputs, selects, text areas, and editable content so those elements retain their native keyboard behavior. Space is prevented from scrolling the page when it controls playback.
 
 - `radioStations.ts` owns Radio Browser normalization, the bounded global catalogue request, and secure fallback stream endpoints.
 - `WorldRadioPage.tsx` owns shared station selection and the single HTML audio player.
