@@ -7,15 +7,18 @@ Worldwide Radio is a full-screen globe experience at `/world-radio` for discover
 - A WebGL-powered 3D globe rendered with Three.js
 - Country landmasses generated from the bundled Natural Earth-derived `world-atlas` topology
 - Drag, touch, wheel, and pinch orbit controls with bounded zoom
-- Gentle automatic rotation that stops when the visitor prefers reduced motion
+- Calm automatic rotation that stops while a station is tuning or playing and when the visitor prefers reduced motion
 - Atmospheric glow, geographic grid, lighting, and a star field
 - A responsive, full-viewport interface with English and Turkish copy
 - A no-WebGL visual fallback and an accessible text alternative for the globe
 - A home-page entry point and route-specific title and description metadata
 - Karamel as the headphone-wearing radio host, with paw-print constellations and a listening-post status panel
-- Interactive station signals positioned from latitude and longitude
-- A keyboard-accessible station picker mirroring the globe markers
+- Camera-facing Karamel cat pins positioned from station latitude and longitude
+- A keyboard-accessible station picker mirroring the globe markers, with a compact cat-themed scrollbar
 - Single-station audio playback with pause, resume, stop, tuning, and recoverable error states
+- Compact icon controls with localized accessible names and stable mobile spacing
+- A dancing headphone-wearing Karamel and equalizer during active playback
+- Animated, localized radio facts that appear periodically without interrupting playback
 
 No map imagery or geography is fetched at runtime. This keeps the first view dependable and avoids leaking a visitor's location or browsing details to an external tile provider.
 
@@ -32,6 +35,19 @@ No map imagery or geography is fetched at runtime. This keeps the first view dep
 The canvas is decorative to assistive technology, while its containing element exposes a concise image description. All visible navigation is keyboard accessible. Automatic globe rotation is disabled when `prefers-reduced-motion: reduce` is active; direct interaction remains available.
 
 Selecting a 3D signal or a station-picker button follows the same playback path. Only one audio element exists, so starting another station replaces the current signal. Route cleanup pauses playback. The player never autoplays on page load and reports unavailable third-party streams without trapping the listener.
+
+While audio is loading or playing, automatic globe rotation pauses so the selected cat pin stays easy to find. Pausing, stopping, or encountering a stream error releases the globe again. The player uses icon-only actions visually, while localized labels and tooltips preserve their meaning for keyboard and assistive-technology users.
+
+During active playback, Karamel gently dances and the listening-post equalizer moves. A shuffled, non-repeating deck surfaces one fact after a random 30–45-second delay, displays it for eight seconds, and then schedules another. Pausing, stopping, changing stations, or encountering an error cancels the current fact cycle. All decorative animation is suppressed by the global reduced-motion treatment.
+
+## Fact sources
+
+The bundled fact deck uses stable science concepts rather than runtime data:
+
+- [NASA Radio Waves](https://science.nasa.gov/ems/05_radiowaves/) documents radio wavelengths, early experiments, radio-emitting objects in space, and conversion of received signals into speaker vibration.
+- [NASA Radio vs. Optical Spectrum](https://www.nasa.gov/directorates/somd/space-communications-navigation-program/radio-vs-optical-spectrum/) explains frequency, hertz, transmitters, receivers, and antennas.
+- [NASA Basics of Space Flight: Electromagnetics](https://science.nasa.gov/learn/basics-of-space-flight/chapter6-1/) documents electromagnetic propagation at the speed of light in a vacuum.
+- [NOAA Introduction to the Ionosphere](https://www.ngdc.noaa.gov/stp/IONO/ionointro.html) explains how the ionosphere and solar activity influence radio propagation.
 
 ## Recommended station source
 

@@ -1,10 +1,18 @@
 export const GLOBE_SCENE = Object.freeze({
   globeRadius: 1.5,
   stationMarkerRadius: 1.54,
+  autoRotateSpeed: 0.12,
   initialCameraDistance: 4.5,
   minimumCameraDistance: 3,
   maximumCameraDistance: 6.5,
 })
+
+export type WorldRadioPlaybackState =
+  'idle' | 'loading' | 'playing' | 'paused' | 'error'
+
+export function shouldPauseAutoRotation(state: WorldRadioPlaybackState) {
+  return state === 'loading' || state === 'playing'
+}
 
 export function getCameraDistance(distance: number) {
   return Math.min(

@@ -110,6 +110,104 @@
   display: block;
 }
 
+.world-radio-station-list {
+  overscroll-behavior: contain;
+  scrollbar-color: rgb(245 166 35 / 80%) rgb(255 255 255 / 8%);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+.world-radio-station-list::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.world-radio-station-list::-webkit-scrollbar-track {
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 8%);
+}
+
+.world-radio-station-list::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ffd48a, #78e4d5) padding-box;
+}
+
+.world-radio-station-list::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ffe5b7, #a8ebcf) padding-box;
+}
+
+@keyframes world-radio-cat-dance {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(2deg);
+  }
+}
+
+@keyframes world-radio-equalizer {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1.15);
+  }
+}
+
+@keyframes world-radio-fact-cycle {
+  0% {
+    transform: translateY(18px) scale(0.94) rotate(1deg);
+    opacity: 0;
+  }
+  6%,
+  90% {
+    transform: translateY(0) scale(1) rotate(-0.5deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-10px) scale(0.97) rotate(0);
+    opacity: 0;
+  }
+}
+
+.world-radio-host[data-listening='true'] .world-radio-host-cat,
+.world-radio-host-cat--listening {
+  transform-origin: 50% 100%;
+  animation: world-radio-cat-dance 1.15s ease-in-out infinite;
+}
+
+.world-radio-equalizer-bar {
+  transform-origin: bottom;
+  animation: world-radio-equalizer 700ms ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.world-radio-host[data-listening='true'] .world-radio-equalizer-bar {
+  animation-play-state: running;
+}
+
+.world-radio-fact {
+  transform-origin: 85% 100%;
+  animation: world-radio-fact-cycle 8s ease-in-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-radio-fact {
+    transform: none;
+    opacity: 1;
+    animation: none;
+  }
+
+  .world-radio-host-cat,
+  .world-radio-equalizer-bar {
+    transform: none;
+    animation: none;
+  }
+}
+
 @media (max-width: 767px) {
   .world-radio-globe-fallback {
     top: 38%;

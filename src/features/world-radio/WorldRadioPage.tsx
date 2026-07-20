@@ -4,10 +4,49 @@ import { Link } from 'react-router-dom'
 import type { Language } from '../../i18n/language'
 import { translations } from '../../i18n/translations'
 import { Karamel } from '../../ui/Karamel'
+import {
+  shouldPauseAutoRotation,
+  type WorldRadioPlaybackState,
+} from './globeScene'
+import {
+  FACT_DISPLAY_DURATION,
+  createFactDeck,
+  getFactDelay,
+} from './radioFacts'
 import { WorldGlobe } from './WorldGlobe'
 import { RADIO_STATIONS, type RadioStation } from './radioStations'
 
-type PlaybackState = 'idle' | 'loading' | 'playing' | 'paused' | 'error'
+type PlayerIconName = 'pause' | 'play' | 'stop'
+
+function PlayerIcon({ name }: Readonly<{ name: PlayerIconName }>) {
+  if (name === 'pause') {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5">
+        <path
+          d="M7 5v14M17 5v14"
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeWidth="3"
+        />
+      </svg>
+    )
+  }
+
+  if (name === 'stop') {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5">
+        <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />
+      </svg>
+    )
+  }
+
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5">
+      <path d="m8 5 11 7-11 7Z" fill="currentColor" />
+    </svg>
+  )
+}
 
 export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
   const copy = translations[language].worldRadio
@@ -15,30 +54,44 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
   const [selectedStation, setSelectedStation] = useState<RadioStation | null>(
     null,
   )
-  const [playbackState, setPlaybackState] = useState<PlaybackState>('idle')
+  const [playbackState, setPlaybackState] =
+    useState<WorldRadioPlaybackState>('idle')
+  const [activeFactIndex, setActiveFactIndex] = useState<number | null>(null)
+  const factDeckRef = useRef<number[]>([])
+  const lastFactIndexRef = useRef<number | null>(null)
+  const isListening = playbackState === 'playing'
 
   const playStation = useCallback((station: RadioStation) => {
     const audio = audioRef.current
     if (!audio) return
 
     setSelectedStation(station)
+    setActiveFactIndex(null)
     setPlaybackState('loading')
     if (audio.src !== station.streamUrl) {
       audio.src = station.streamUrl
     }
-    void audio.play().catch(() => setPlaybackState('error'))
+    void audio.play().catch(() => {
+      setActiveFactIndex(null)
+      setPlaybackState('error')
+    })
   }, [])
 
   const pauseStation = () => {
     audioRef.current?.pause()
+    setActiveFactIndex(null)
     setPlaybackState('paused')
   }
 
   const resumeStation = () => {
     const audio = audioRef.current
     if (!audio || !selectedStation) return
+    setActiveFactIndex(null)
     setPlaybackState('loading')
-    void audio.play().catch(() => setPlaybackState('error'))
+    void audio.play().catch(() => {
+      setActiveFactIndex(null)
+      setPlaybackState('error')
+    })
   }
 
   const stopStation = () => {
@@ -48,8 +101,43 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
       audio.removeAttribute('src')
     }
     setSelectedStation(null)
+    setActiveFactIndex(null)
     setPlaybackState('idle')
   }
+
+  useEffect(() => {
+    if (!isListening) return
+
+    const timeout = window.setTimeout(
+      () => {
+        if (activeFactIndex !== null) {
+          setActiveFactIndex(null)
+          return
+        }
+
+        if (factDeckRef.current.length === 0) {
+          factDeckRef.current = createFactDeck(copy.facts.length)
+          if (
+            factDeckRef.current.length > 1 &&
+            factDeckRef.current[0] === lastFactIndexRef.current
+          ) {
+            ;[factDeckRef.current[0], factDeckRef.current[1]] = [
+              factDeckRef.current[1],
+              factDeckRef.current[0],
+            ]
+          }
+        }
+
+        const nextFactIndex = factDeckRef.current.shift()
+        if (nextFactIndex === undefined) return
+        lastFactIndexRef.current = nextFactIndex
+        setActiveFactIndex(nextFactIndex)
+      },
+      activeFactIndex === null ? getFactDelay() : FACT_DISPLAY_DURATION,
+    )
+
+    return () => window.clearTimeout(timeout)
+  }, [activeFactIndex, copy.facts.length, isListening])
 
   useEffect(
     () => () => {
@@ -64,12 +152,16 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
         label={copy.globeLabel}
         stations={RADIO_STATIONS}
         selectedStationId={selectedStation?.id ?? null}
+        isAutoRotationPaused={shouldPauseAutoRotation(playbackState)}
         onSelectStation={playStation}
       />
       <audio
         ref={audioRef}
         onPlaying={() => setPlaybackState('playing')}
-        onError={() => setPlaybackState('error')}
+        onError={() => {
+          setActiveFactIndex(null)
+          setPlaybackState('error')
+        }}
       />
       <div
         aria-hidden="true"
@@ -113,7 +205,9 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
           <div className="absolute top-[14%] left-[21%] z-20 h-[38%] w-[59%] rounded-t-full border-[5px] border-b-0 border-violet-soft" />
           <span className="absolute top-[40%] left-[14%] z-30 size-5 rounded-lg border-2 border-ink bg-violet-soft" />
           <span className="absolute top-[40%] right-[13%] z-30 size-5 rounded-lg border-2 border-ink bg-violet-soft" />
-          <Karamel className="relative z-10 h-auto w-full drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)]" />
+          <Karamel
+            className={`world-radio-host-cat relative z-10 h-auto w-full drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)] ${isListening ? 'world-radio-host-cat--listening' : ''}`}
+          />
         </div>
 
         <section className="mt-auto max-w-xl pb-28 lg:pb-10">
@@ -144,34 +238,38 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
             <h2 className="font-display text-sm font-black tracking-[0.13em] text-caramel-light uppercase">
               {copy.stationsHeading}
             </h2>
-            <div className="mt-3 flex max-h-32 gap-2 overflow-x-auto pb-1 sm:max-h-52 sm:flex-col sm:overflow-y-auto sm:pb-0">
+            <ul
+              aria-label={copy.stationsHeading}
+              className="world-radio-station-list mt-3 flex max-h-32 gap-2 overflow-x-auto pb-2 sm:max-h-52 sm:flex-col sm:overflow-x-hidden sm:overflow-y-auto sm:pr-2 sm:pb-0"
+            >
               {RADIO_STATIONS.map((station) => {
                 const selected = station.id === selectedStation?.id
                 return (
-                  <button
-                    key={station.id}
-                    type="button"
-                    aria-label={copy.playStation(station.name)}
-                    aria-pressed={selected}
-                    onClick={() => playStation(station)}
-                    className={`min-w-44 rounded-2xl border px-3 py-2 text-left transition focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none sm:min-w-0 ${selected ? 'border-[#78e4d5] bg-[#78e4d5]/15' : 'border-white/15 bg-white/5 hover:border-caramel/60 hover:bg-white/10'}`}
-                  >
-                    <span className="block text-sm font-black text-white">
-                      <span
-                        aria-hidden="true"
-                        className="mr-2 text-caramel-light"
-                      >
-                        ●
+                  <li key={station.id} className="shrink-0 sm:shrink">
+                    <button
+                      type="button"
+                      aria-label={copy.playStation(station.name)}
+                      aria-pressed={selected}
+                      onClick={() => playStation(station)}
+                      className={`w-44 rounded-2xl border px-3 py-2 text-left transition focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none sm:w-full ${selected ? 'border-[#78e4d5] bg-[#78e4d5]/15' : 'border-white/15 bg-white/5 hover:border-caramel/60 hover:bg-white/10'}`}
+                    >
+                      <span className="block text-sm font-black text-white">
+                        <span
+                          aria-hidden="true"
+                          className="mr-2 text-caramel-light"
+                        >
+                          🐱
+                        </span>
+                        {station.name}
                       </span>
-                      {station.name}
-                    </span>
-                    <span className="mt-0.5 block text-xs font-bold text-white/55">
-                      {copy.playingFrom(station.city, station.country)}
-                    </span>
-                  </button>
+                      <span className="mt-0.5 block text-xs font-bold text-white/55">
+                        {copy.playingFrom(station.city, station.country)}
+                      </span>
+                    </button>
+                  </li>
                 )
               })}
-            </div>
+            </ul>
           </div>
         </aside>
 
@@ -179,14 +277,14 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
           aria-label={copy.nowPlaying}
           className="pointer-events-auto absolute right-4 bottom-4 left-4 z-30 mx-auto max-w-xl rounded-3xl border-2 border-caramel/50 bg-[#0b1230]/95 p-3 shadow-[5px_5px_0_rgba(245,166,35,0.3)] backdrop-blur-xl sm:p-4 lg:right-10 lg:bottom-7 lg:left-auto lg:mx-0 lg:w-80"
         >
-          <div className="flex items-center gap-3">
+          <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-3">
             <span
               aria-hidden="true"
               className="grid size-11 shrink-0 place-items-center rounded-full bg-caramel text-xl text-ink"
             >
               {playbackState === 'playing' ? '♫' : '🐾'}
             </span>
-            <div className="min-w-0 flex-1">
+            <div data-testid="world-radio-player-details" className="min-w-0">
               <p className="text-[0.65rem] font-black tracking-[0.16em] text-[#78e4d5] uppercase">
                 {copy.nowPlaying}
               </p>
@@ -204,38 +302,84 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
                 </p>
               )}
             </div>
-            <div className="flex shrink-0 gap-2">
+            <div
+              data-testid="world-radio-player-actions"
+              className="flex shrink-0 gap-2"
+            >
               {playbackState === 'playing' ? (
                 <button
                   type="button"
                   onClick={pauseStation}
-                  className="min-h-11 rounded-full border border-white/20 px-3 text-sm font-black hover:bg-white/10"
+                  aria-label={copy.pause}
+                  title={copy.pause}
+                  className="grid size-11 place-items-center rounded-full border border-white/20 text-white transition hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none"
                 >
-                  {copy.pause}
+                  <PlayerIcon name="pause" />
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={resumeStation}
                   disabled={!selectedStation || playbackState === 'loading'}
-                  className="min-h-11 rounded-full border border-white/20 px-3 text-sm font-black hover:not-disabled:bg-white/10 disabled:cursor-not-allowed disabled:opacity-35"
+                  aria-label={copy.resume}
+                  title={copy.resume}
+                  className="grid size-11 place-items-center rounded-full border border-white/20 text-white transition hover:not-disabled:bg-white/10 focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35"
                 >
-                  {copy.resume}
+                  <PlayerIcon name="play" />
                 </button>
               )}
               <button
                 type="button"
                 onClick={stopStation}
                 disabled={!selectedStation}
-                className="min-h-11 rounded-full bg-caramel px-3 text-sm font-black text-ink disabled:cursor-not-allowed disabled:opacity-35"
+                aria-label={copy.stop}
+                title={copy.stop}
+                className="grid size-11 place-items-center rounded-full bg-caramel text-ink transition hover:not-disabled:bg-caramel-light focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35"
               >
-                {copy.stop}
+                <PlayerIcon name="stop" />
               </button>
             </div>
           </div>
         </section>
 
-        <aside className="absolute right-4 bottom-28 hidden items-end lg:right-9 lg:flex">
+        {activeFactIndex !== null && (
+          <aside
+            role="status"
+            aria-live="polite"
+            aria-label={copy.factLabel}
+            className="world-radio-fact pointer-events-auto absolute right-4 bottom-28 left-4 z-40 rounded-3xl border-2 border-[#78e4d5]/70 bg-[#101a40]/95 p-4 pr-12 shadow-[5px_5px_0_rgba(120,228,213,0.25)] backdrop-blur-xl sm:left-auto sm:w-80 lg:right-64 lg:bottom-52"
+          >
+            <p className="text-xs font-black tracking-[0.16em] text-caramel-light uppercase">
+              <span aria-hidden="true">🐾</span> {copy.factLabel}
+            </p>
+            <p className="mt-1 text-sm leading-relaxed font-bold text-white/85">
+              {copy.facts[activeFactIndex]}
+            </p>
+            <button
+              type="button"
+              aria-label={copy.dismissFact}
+              title={copy.dismissFact}
+              onClick={() => setActiveFactIndex(null)}
+              className="absolute top-2 right-2 grid size-11 place-items-center rounded-full text-white/65 transition hover:bg-white/10 hover:text-white focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5">
+                <path
+                  d="m7 7 10 10M17 7 7 17"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeWidth="2.5"
+                />
+              </svg>
+            </button>
+          </aside>
+        )}
+
+        <aside
+          data-testid="world-radio-host"
+          data-listening={isListening}
+          className="world-radio-host absolute right-4 bottom-28 hidden items-end lg:right-9 lg:flex"
+        >
           <div className="relative w-40 lg:w-52">
             <div
               aria-hidden="true"
@@ -249,7 +393,7 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
               aria-hidden="true"
               className="absolute top-[40%] right-[13%] z-30 size-7 rounded-xl border-2 border-ink bg-violet-soft shadow-[2px_2px_0_#2d1b29] lg:size-9"
             />
-            <Karamel className="relative z-10 h-auto w-full drop-shadow-[0_16px_28px_rgba(0,0,0,0.45)]" />
+            <Karamel className="world-radio-host-cat relative z-10 h-auto w-full drop-shadow-[0_16px_28px_rgba(0,0,0,0.45)]" />
           </div>
           <div className="mb-8 -ml-5 rounded-2xl border-2 border-caramel/60 bg-[#0b1230]/90 px-4 py-3 shadow-[4px_4px_0_rgba(245,166,35,0.35)] backdrop-blur-md">
             <p className="text-xs font-black tracking-[0.16em] text-caramel-light uppercase">
@@ -259,8 +403,11 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
               {[2, 5, 8, 5, 3, 7, 4].map((height, index) => (
                 <span
                   key={index}
-                  className="w-1 rounded-full bg-[#78e4d5]"
-                  style={{ height: `${height * 2}px` }}
+                  className="world-radio-equalizer-bar w-1 rounded-full bg-[#78e4d5]"
+                  style={{
+                    height: `${height * 2}px`,
+                    animationDelay: `${index * -90}ms`,
+                  }}
                 />
               ))}
             </div>

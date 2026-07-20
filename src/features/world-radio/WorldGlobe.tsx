@@ -6,6 +6,7 @@ import countries from 'world-atlas/countries-110m.json'
 
 import { GLOBE_SCENE, projectCoordinatesToGlobe } from './globeScene'
 import type { RadioStation } from './radioStations'
+import { createCatMarkerTexture, getCatMarkerAppearance } from './stationMarker'
 
 type PolygonCoordinates = number[][][]
 type CountryCollection = {
@@ -99,17 +100,29 @@ export function WorldGlobe({
   label,
   stations,
   selectedStationId,
+  isAutoRotationPaused,
   onSelectStation,
 }: Readonly<{
   label: string
   stations: readonly RadioStation[]
   selectedStationId: string | null
+  isAutoRotationPaused: boolean
   onSelectStation: (station: RadioStation) => void
 }>) {
   const containerRef = useRef<HTMLDivElement>(null)
   const onSelectStationRef = useRef(onSelectStation)
   const selectedStationIdRef = useRef(selectedStationId)
-  const markerMaterialsRef = useRef(new Map<string, THREE.MeshBasicMaterial>())
+  const isAutoRotationPausedRef = useRef(isAutoRotationPaused)
+  const markerMaterialsRef = useRef(new Map<string, THREE.SpriteMaterial>())
+  const markerSpritesRef = useRef(new Map<string, THREE.Sprite>())
+  const markerTexturesRef = useRef<{
+    normal: THREE.CanvasTexture | null
+    selected: THREE.CanvasTexture | null
+  }>({ normal: null, selected: null })
+
+  useEffect(() => {
+    isAutoRotationPausedRef.current = isAutoRotationPaused
+  }, [isAutoRotationPaused])
 
   useEffect(() => {
     onSelectStationRef.current = onSelectStation
@@ -118,9 +131,13 @@ export function WorldGlobe({
   useEffect(() => {
     selectedStationIdRef.current = selectedStationId
     for (const [stationId, material] of markerMaterialsRef.current) {
-      material.color.set(
-        stationId === selectedStationId ? '#78e4d5' : '#ffcf70',
-      )
+      const selected = stationId === selectedStationId
+      material.map = selected
+        ? markerTexturesRef.current.selected
+        : markerTexturesRef.current.normal
+      material.needsUpdate = true
+      const size = getCatMarkerAppearance(selected).size
+      markerSpritesRef.current.get(stationId)?.scale.set(size, size, 1)
     }
   }, [selectedStationId])
 
@@ -128,6 +145,7 @@ export function WorldGlobe({
     const container = containerRef.current
     if (!container || typeof WebGLRenderingContext === 'undefined') return
     const markerMaterialsById = markerMaterialsRef.current
+    const markerSpritesById = markerSpritesRef.current
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(
@@ -188,22 +206,33 @@ export function WorldGlobe({
     )
     globe.add(atmosphere)
 
-    const markerGeometry = new THREE.SphereGeometry(0.045, 20, 16)
-    const markerMaterials: THREE.MeshBasicMaterial[] = []
+    const normalMarkerTexture = createCatMarkerTexture(false)
+    const selectedMarkerTexture = createCatMarkerTexture(true)
+    markerTexturesRef.current = {
+      normal: normalMarkerTexture,
+      selected: selectedMarkerTexture,
+    }
+    const markerMaterials: THREE.SpriteMaterial[] = []
     const markers = stations.map((station) => {
-      const material = new THREE.MeshBasicMaterial({
-        color:
-          station.id === selectedStationIdRef.current ? '#78e4d5' : '#ffcf70',
+      const selected = station.id === selectedStationIdRef.current
+      const material = new THREE.SpriteMaterial({
+        map: selected ? selectedMarkerTexture : normalMarkerTexture,
+        depthTest: true,
+        depthWrite: false,
+        transparent: true,
       })
       markerMaterials.push(material)
       markerMaterialsById.set(station.id, material)
-      const marker = new THREE.Mesh(markerGeometry, material)
+      const marker = new THREE.Sprite(material)
+      const size = getCatMarkerAppearance(selected).size
+      marker.scale.set(size, size, 1)
       const point = projectCoordinatesToGlobe(
         station.latitude,
         station.longitude,
       )
       marker.position.set(point.x, point.y, point.z)
       marker.userData.station = station
+      markerSpritesById.set(station.id, marker)
       globe.add(marker)
       return marker
     })
@@ -220,9 +249,11 @@ export function WorldGlobe({
     controls.enablePan = false
     controls.minDistance = GLOBE_SCENE.minimumCameraDistance
     controls.maxDistance = GLOBE_SCENE.maximumCameraDistance
-    controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)')
-      .matches
-    controls.autoRotateSpeed = 0.35
+    const allowsAutomaticMotion = !window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    controls.autoRotate = allowsAutomaticMotion
+    controls.autoRotateSpeed = GLOBE_SCENE.autoRotateSpeed
 
     const raycaster = new THREE.Raycaster()
     const pointer = new THREE.Vector2()
@@ -247,6 +278,8 @@ export function WorldGlobe({
 
     let animationFrame = 0
     const render = () => {
+      controls.autoRotate =
+        allowsAutomaticMotion && !isAutoRotationPausedRef.current
       controls.update()
       renderer.render(scene, camera)
       animationFrame = requestAnimationFrame(render)
@@ -265,9 +298,12 @@ export function WorldGlobe({
       grid.material.dispose()
       atmosphere.geometry.dispose()
       atmosphere.material.dispose()
-      markerGeometry.dispose()
       markerMaterials.forEach((material) => material.dispose())
       markerMaterialsById.clear()
+      markerSpritesById.clear()
+      normalMarkerTexture?.dispose()
+      selectedMarkerTexture?.dispose()
+      markerTexturesRef.current = { normal: null, selected: null }
       stars.geometry.dispose()
       stars.material.dispose()
       renderer.dispose()

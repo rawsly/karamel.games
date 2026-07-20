@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
@@ -174,6 +174,105 @@ describe('Worldwide Radio', () => {
     expect(
       screen.getByRole('region', { name: /now playing/i }),
     ).toHaveTextContent(/nothing playing/i)
+  })
+
+  it('keeps station browsing and player actions compact and accessible', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+    const user = userEvent.setup()
+
+    render(
+      <MemoryRouter initialEntries={['/world-radio']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const stationList = await screen.findByRole('list', {
+      name: /pick a.*station/i,
+    })
+    expect(stationList).toHaveClass('world-radio-station-list')
+
+    await user.click(
+      screen.getByRole('button', { name: /play radio paradise/i }),
+    )
+    fireEvent.playing(document.querySelector('audio') as HTMLAudioElement)
+
+    const pauseButton = screen.getByRole('button', { name: /^pause$/i })
+    const stopButton = screen.getByRole('button', { name: /stop station/i })
+    expect(pauseButton.querySelector('svg')).toBeInTheDocument()
+    expect(stopButton.querySelector('svg')).toBeInTheDocument()
+    expect(pauseButton).toHaveTextContent('')
+    expect(stopButton).toHaveTextContent('')
+  })
+
+  it('lets Karamel dance only while a station is playing', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(
+      () => undefined,
+    )
+    const user = userEvent.setup()
+
+    render(
+      <MemoryRouter initialEntries={['/world-radio']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(
+      await screen.findByRole('button', { name: /play radio paradise/i }),
+    )
+    const host = screen.getByTestId('world-radio-host')
+    expect(host).toHaveAttribute('data-listening', 'false')
+
+    fireEvent.playing(document.querySelector('audio') as HTMLAudioElement)
+    expect(host).toHaveAttribute('data-listening', 'true')
+
+    await user.click(screen.getByRole('button', { name: /^pause$/i }))
+    expect(host).toHaveAttribute('data-listening', 'false')
+  })
+
+  it('shows and dismisses a fact only during active playback', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(
+      () => undefined,
+    )
+
+    try {
+      render(
+        <MemoryRouter initialEntries={['/world-radio']}>
+          <App />
+        </MemoryRouter>,
+      )
+
+      const stationButton = await screen.findByRole('button', {
+        name: /play radio paradise/i,
+      })
+      vi.useFakeTimers()
+      fireEvent.click(stationButton)
+      fireEvent.playing(document.querySelector('audio') as HTMLAudioElement)
+
+      expect(
+        screen.queryByRole('status', { name: /karamel's radio fact/i }),
+      ).not.toBeInTheDocument()
+
+      await act(() => vi.advanceTimersByTimeAsync(30_000))
+      expect(
+        screen.getByRole('status', { name: /karamel's radio fact/i }),
+      ).toBeInTheDocument()
+
+      await act(() => vi.advanceTimersByTimeAsync(8_000))
+      expect(
+        screen.queryByRole('status', { name: /karamel's radio fact/i }),
+      ).not.toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: /^pause$/i }))
+      await act(() => vi.advanceTimersByTimeAsync(45_000))
+      expect(
+        screen.queryByRole('status', { name: /karamel's radio fact/i }),
+      ).not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

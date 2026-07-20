@@ -32,6 +32,27 @@ test('a visitor opens and explores Worldwide Radio', async ({ page }) => {
   await expect(page.getByRole('contentinfo')).toHaveCount(0)
 })
 
+test('Worldwide Radio player controls do not overlap on a narrow screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto('/world-radio')
+  await page.getByRole('button', { name: /play radio paradise/i }).click()
+
+  const details = page.getByTestId('world-radio-player-details')
+  const actions = page.getByTestId('world-radio-player-actions')
+  await expect(details).toBeVisible()
+  await expect(actions).toBeVisible()
+
+  const [detailsBox, actionsBox] = await Promise.all([
+    details.boundingBox(),
+    actions.boundingBox(),
+  ])
+  expect(detailsBox).not.toBeNull()
+  expect(actionsBox).not.toBeNull()
+  expect(detailsBox!.x + detailsBox!.width).toBeLessThanOrEqual(actionsBox!.x)
+})
+
 test('a visitor discovers and opens the daily Sudoku', async ({ page }) => {
   await page.goto('/')
 

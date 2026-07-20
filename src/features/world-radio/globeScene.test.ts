@@ -4,6 +4,7 @@ import {
   GLOBE_SCENE,
   getCameraDistance,
   projectCoordinatesToGlobe,
+  shouldPauseAutoRotation,
 } from './globeScene'
 
 describe('world radio globe scene', () => {
@@ -28,5 +29,17 @@ describe('world radio globe scene', () => {
     expect(Math.hypot(point.x, point.y, point.z)).toBeCloseTo(
       GLOBE_SCENE.stationMarkerRadius,
     )
+  })
+
+  it('uses a calm automatic rotation speed', () => {
+    expect(GLOBE_SCENE.autoRotateSpeed).toBe(0.12)
+  })
+
+  it('pauses automatic rotation only while tuning or playing', () => {
+    expect(shouldPauseAutoRotation('loading')).toBe(true)
+    expect(shouldPauseAutoRotation('playing')).toBe(true)
+    expect(shouldPauseAutoRotation('idle')).toBe(false)
+    expect(shouldPauseAutoRotation('paused')).toBe(false)
+    expect(shouldPauseAutoRotation('error')).toBe(false)
   })
 })
