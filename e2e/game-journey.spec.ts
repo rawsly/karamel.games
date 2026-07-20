@@ -20,6 +20,14 @@ test('a visitor opens and explores Worldwide Radio', async ({ page }) => {
   await expect(page.getByText(/drag to explore.*scroll to zoom/i)).toBeVisible()
   await expect(page.getByText(/karamel is listening/i)).toBeVisible()
   await expect(page.getByText(/follow the paw prints/i)).toBeVisible()
+  await page.getByRole('button', { name: /play radio paradise/i }).click()
+  await expect(
+    page.getByRole('region', { name: /now playing/i }),
+  ).toContainText('Radio Paradise')
+  await page.getByRole('button', { name: /stop station/i }).click()
+  await expect(
+    page.getByRole('region', { name: /now playing/i }),
+  ).toContainText(/nothing playing/i)
   await expect(page.getByRole('banner')).toHaveCount(0)
   await expect(page.getByRole('contentinfo')).toHaveCount(0)
 })

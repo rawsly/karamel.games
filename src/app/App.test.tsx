@@ -132,7 +132,7 @@ describe('Worldwide Radio', () => {
       within(main).getByText(/drag to explore.*scroll to zoom/i),
     ).toBeInTheDocument()
     expect(
-      within(main).getByText(/radio stations are tuning in next/i),
+      within(main).getByText(/stations are live.*tap a signal/i),
     ).toBeInTheDocument()
     expect(within(main).getByText(/karamel is listening/i)).toBeInTheDocument()
     expect(within(main).getByText(/follow the paw prints/i)).toBeInTheDocument()
@@ -142,6 +142,38 @@ describe('Worldwide Radio', () => {
 
     expect(screen.queryByRole('banner')).not.toBeInTheDocument()
     expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
+  })
+
+  it('plays a selected station and lets the listener stop it', async () => {
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockResolvedValue(undefined)
+    const pause = vi
+      .spyOn(HTMLMediaElement.prototype, 'pause')
+      .mockImplementation(() => undefined)
+    const user = userEvent.setup()
+
+    render(
+      <MemoryRouter initialEntries={['/world-radio']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(
+      await screen.findByRole('button', { name: /play radio paradise/i }),
+    )
+
+    expect(play).toHaveBeenCalledOnce()
+    expect(
+      screen.getByRole('region', { name: /now playing/i }),
+    ).toHaveTextContent(/radio paradise/i)
+
+    await user.click(screen.getByRole('button', { name: /stop station/i }))
+
+    expect(pause).toHaveBeenCalledOnce()
+    expect(
+      screen.getByRole('region', { name: /now playing/i }),
+    ).toHaveTextContent(/nothing playing/i)
   })
 })
 

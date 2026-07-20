@@ -59,6 +59,16 @@ type Translation = Readonly<{
     hostStatus: string
     catGuide: string
     backToArcade: string
+    stationsHeading: string
+    playStation: (station: string) => string
+    nowPlaying: string
+    nothingPlaying: string
+    loadingStation: string
+    playingFrom: (city: string, country: string) => string
+    pause: string
+    resume: string
+    stop: string
+    streamError: string
   }>
   error: Readonly<{
     heading: string
@@ -207,17 +217,27 @@ export const translations: Record<Language, Translation> = {
         description:
           'Explore an interactive 3D globe built for discovering radio stations around the world.',
       },
-      badge: 'First signal',
+      badge: 'Live signals',
       kicker: 'Worldwide Radio',
       title: 'The whole world is on the dial.',
       introduction:
-        'Take the globe for a spin. Soon, every glowing point will open a live radio station from somewhere new.',
+        'Take the globe for a spin. Pick a glowing point and Karamel will tune into a live station from somewhere new.',
       globeLabel: 'Interactive 3D world map',
       instructions: 'Drag to explore · Scroll to zoom',
-      status: 'Radio stations are tuning in next',
+      status: 'Stations are live — tap a signal',
       hostStatus: 'Karamel is listening',
       catGuide: 'Follow the paw prints to a new sound',
       backToArcade: 'Back to the arcade',
+      stationsHeading: 'Pick a glowing station',
+      playStation: (station) => `Play ${station}`,
+      nowPlaying: 'Now playing',
+      nothingPlaying: 'Nothing playing — pick a station',
+      loadingStation: 'Tuning the whiskers…',
+      playingFrom: (city, country) => `${city}, ${country}`,
+      pause: 'Pause',
+      resume: 'Resume',
+      stop: 'Stop station',
+      streamError: 'This signal slipped away. Try another station.',
     },
     error: {
       heading: 'Karamel found a loose wire.',
@@ -557,17 +577,27 @@ export const translations: Record<Language, Translation> = {
         description:
           'Dünyanın dört bir yanındaki radyo istasyonlarını keşfetmek için hazırlanmış etkileşimli 3B küreyi gez.',
       },
-      badge: 'İlk sinyal',
+      badge: 'Canlı sinyaller',
       kicker: 'Dünya Radyosu',
       title: 'Bütün dünya bu frekansta.',
       introduction:
-        'Küreyi biraz çevir. Yakında her parlayan nokta, yeni bir yerden canlı bir radyo istasyonu açacak.',
+        'Küreyi biraz çevir. Parlayan bir noktayı seç; Karamel yeni bir yerden canlı bir radyoya bağlansın.',
       globeLabel: 'Etkileşimli 3B dünya haritası',
       instructions: 'Keşfetmek için sürükle · Yakınlaşmak için kaydır',
-      status: 'Radyo istasyonları sıradaki yayına hazırlanıyor',
+      status: 'İstasyonlar canlı — bir sinyale dokun',
       hostStatus: 'Karamel dinlemede',
       catGuide: 'Yeni bir sese ulaşmak için pati izlerini takip et',
       backToArcade: 'Oyun salonuna dön',
+      stationsHeading: 'Parlayan bir istasyon seç',
+      playStation: (station) => `${station} radyosunu çal`,
+      nowPlaying: 'Şimdi çalıyor',
+      nothingPlaying: 'Bir şey çalmıyor — bir istasyon seç',
+      loadingStation: 'Bıyıklar frekansı ayarlıyor…',
+      playingFrom: (city, country) => `${city}, ${country}`,
+      pause: 'Duraklat',
+      resume: 'Devam et',
+      stop: 'İstasyonu durdur',
+      streamError: 'Bu sinyal kaçtı. Başka bir istasyon dene.',
     },
     error: {
       heading: 'Karamel gevşek bir kablo buldu.',

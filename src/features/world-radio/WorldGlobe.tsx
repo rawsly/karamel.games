@@ -4,7 +4,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { feature } from 'topojson-client'
 import countries from 'world-atlas/countries-110m.json'
 
-import { GLOBE_SCENE } from './globeScene'
+import { GLOBE_SCENE, projectCoordinatesToGlobe } from './globeScene'
+import type { RadioStation } from './radioStations'
 
 type PolygonCoordinates = number[][][]
 type CountryCollection = {
@@ -94,12 +95,39 @@ function createStars() {
   )
 }
 
-export function WorldGlobe({ label }: Readonly<{ label: string }>) {
+export function WorldGlobe({
+  label,
+  stations,
+  selectedStationId,
+  onSelectStation,
+}: Readonly<{
+  label: string
+  stations: readonly RadioStation[]
+  selectedStationId: string | null
+  onSelectStation: (station: RadioStation) => void
+}>) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const onSelectStationRef = useRef(onSelectStation)
+  const selectedStationIdRef = useRef(selectedStationId)
+  const markerMaterialsRef = useRef(new Map<string, THREE.MeshBasicMaterial>())
+
+  useEffect(() => {
+    onSelectStationRef.current = onSelectStation
+  }, [onSelectStation])
+
+  useEffect(() => {
+    selectedStationIdRef.current = selectedStationId
+    for (const [stationId, material] of markerMaterialsRef.current) {
+      material.color.set(
+        stationId === selectedStationId ? '#78e4d5' : '#ffcf70',
+      )
+    }
+  }, [selectedStationId])
 
   useEffect(() => {
     const container = containerRef.current
     if (!container || typeof WebGLRenderingContext === 'undefined') return
+    const markerMaterialsById = markerMaterialsRef.current
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(
@@ -160,6 +188,26 @@ export function WorldGlobe({ label }: Readonly<{ label: string }>) {
     )
     globe.add(atmosphere)
 
+    const markerGeometry = new THREE.SphereGeometry(0.045, 20, 16)
+    const markerMaterials: THREE.MeshBasicMaterial[] = []
+    const markers = stations.map((station) => {
+      const material = new THREE.MeshBasicMaterial({
+        color:
+          station.id === selectedStationIdRef.current ? '#78e4d5' : '#ffcf70',
+      })
+      markerMaterials.push(material)
+      markerMaterialsById.set(station.id, material)
+      const marker = new THREE.Mesh(markerGeometry, material)
+      const point = projectCoordinatesToGlobe(
+        station.latitude,
+        station.longitude,
+      )
+      marker.position.set(point.x, point.y, point.z)
+      marker.userData.station = station
+      globe.add(marker)
+      return marker
+    })
+
     const stars = createStars()
     scene.add(stars)
     scene.add(new THREE.AmbientLight('#a9c8ff', 1.5))
@@ -175,6 +223,19 @@ export function WorldGlobe({ label }: Readonly<{ label: string }>) {
     controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)')
       .matches
     controls.autoRotateSpeed = 0.35
+
+    const raycaster = new THREE.Raycaster()
+    const pointer = new THREE.Vector2()
+    const selectMarker = (event: PointerEvent) => {
+      const bounds = renderer.domElement.getBoundingClientRect()
+      pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1
+      pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1
+      raycaster.setFromCamera(pointer, camera)
+      const hit = raycaster.intersectObjects(markers, false)[0]
+      const station = hit?.object.userData.station as RadioStation | undefined
+      if (station) onSelectStationRef.current(station)
+    }
+    renderer.domElement.addEventListener('click', selectMarker)
 
     const resizeObserver = new ResizeObserver(() => {
       if (!container.clientWidth || !container.clientHeight) return
@@ -196,6 +257,7 @@ export function WorldGlobe({ label }: Readonly<{ label: string }>) {
       cancelAnimationFrame(animationFrame)
       resizeObserver.disconnect()
       controls.dispose()
+      renderer.domElement.removeEventListener('click', selectMarker)
       earthTexture?.dispose()
       earth.geometry.dispose()
       earth.material.dispose()
@@ -203,12 +265,15 @@ export function WorldGlobe({ label }: Readonly<{ label: string }>) {
       grid.material.dispose()
       atmosphere.geometry.dispose()
       atmosphere.material.dispose()
+      markerGeometry.dispose()
+      markerMaterials.forEach((material) => material.dispose())
+      markerMaterialsById.clear()
       stars.geometry.dispose()
       stars.material.dispose()
       renderer.dispose()
       renderer.domElement.remove()
     }
-  }, [])
+  }, [stations])
 
   return (
     <div

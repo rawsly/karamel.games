@@ -1,16 +1,76 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import type { Language } from '../../i18n/language'
 import { translations } from '../../i18n/translations'
 import { Karamel } from '../../ui/Karamel'
 import { WorldGlobe } from './WorldGlobe'
+import { RADIO_STATIONS, type RadioStation } from './radioStations'
+
+type PlaybackState = 'idle' | 'loading' | 'playing' | 'paused' | 'error'
 
 export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
   const copy = translations[language].worldRadio
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const [selectedStation, setSelectedStation] = useState<RadioStation | null>(
+    null,
+  )
+  const [playbackState, setPlaybackState] = useState<PlaybackState>('idle')
+
+  const playStation = useCallback((station: RadioStation) => {
+    const audio = audioRef.current
+    if (!audio) return
+
+    setSelectedStation(station)
+    setPlaybackState('loading')
+    if (audio.src !== station.streamUrl) {
+      audio.src = station.streamUrl
+    }
+    void audio.play().catch(() => setPlaybackState('error'))
+  }, [])
+
+  const pauseStation = () => {
+    audioRef.current?.pause()
+    setPlaybackState('paused')
+  }
+
+  const resumeStation = () => {
+    const audio = audioRef.current
+    if (!audio || !selectedStation) return
+    setPlaybackState('loading')
+    void audio.play().catch(() => setPlaybackState('error'))
+  }
+
+  const stopStation = () => {
+    const audio = audioRef.current
+    if (audio) {
+      audio.pause()
+      audio.removeAttribute('src')
+    }
+    setSelectedStation(null)
+    setPlaybackState('idle')
+  }
+
+  useEffect(
+    () => () => {
+      audioRef.current?.pause()
+    },
+    [],
+  )
 
   return (
     <main className="relative isolate min-h-svh overflow-hidden bg-[#050817] text-white">
-      <WorldGlobe label={copy.globeLabel} />
+      <WorldGlobe
+        label={copy.globeLabel}
+        stations={RADIO_STATIONS}
+        selectedStationId={selectedStation?.id ?? null}
+        onSelectStation={playStation}
+      />
+      <audio
+        ref={audioRef}
+        onPlaying={() => setPlaybackState('playing')}
+        onError={() => setPlaybackState('error')}
+      />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,transparent_0%,transparent_25%,rgba(5,8,23,0.3)_55%,rgba(5,8,23,0.92)_100%)]"
@@ -56,7 +116,7 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
           <Karamel className="relative z-10 h-auto w-full drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)]" />
         </div>
 
-        <section className="mt-auto max-w-xl pb-3 sm:pb-7 lg:pb-10">
+        <section className="mt-auto max-w-xl pb-28 lg:pb-10">
           <p className="text-sm font-black tracking-[0.22em] text-[#78e4d5] uppercase">
             {copy.kicker}
           </p>
@@ -79,7 +139,103 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
           </p>
         </section>
 
-        <aside className="absolute right-4 bottom-3 hidden items-end sm:flex lg:right-9 lg:bottom-7">
+        <aside className="pointer-events-auto absolute top-24 right-4 z-20 w-[min(20rem,calc(100%-2rem))] sm:top-28 sm:right-8 lg:right-10">
+          <div className="rounded-3xl border border-white/20 bg-[#0b1230]/88 p-3 shadow-[0_18px_60px_rgba(0,0,0,0.4)] backdrop-blur-xl sm:p-4">
+            <h2 className="font-display text-sm font-black tracking-[0.13em] text-caramel-light uppercase">
+              {copy.stationsHeading}
+            </h2>
+            <div className="mt-3 flex max-h-32 gap-2 overflow-x-auto pb-1 sm:max-h-52 sm:flex-col sm:overflow-y-auto sm:pb-0">
+              {RADIO_STATIONS.map((station) => {
+                const selected = station.id === selectedStation?.id
+                return (
+                  <button
+                    key={station.id}
+                    type="button"
+                    aria-label={copy.playStation(station.name)}
+                    aria-pressed={selected}
+                    onClick={() => playStation(station)}
+                    className={`min-w-44 rounded-2xl border px-3 py-2 text-left transition focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none sm:min-w-0 ${selected ? 'border-[#78e4d5] bg-[#78e4d5]/15' : 'border-white/15 bg-white/5 hover:border-caramel/60 hover:bg-white/10'}`}
+                  >
+                    <span className="block text-sm font-black text-white">
+                      <span
+                        aria-hidden="true"
+                        className="mr-2 text-caramel-light"
+                      >
+                        ●
+                      </span>
+                      {station.name}
+                    </span>
+                    <span className="mt-0.5 block text-xs font-bold text-white/55">
+                      {copy.playingFrom(station.city, station.country)}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        </aside>
+
+        <section
+          aria-label={copy.nowPlaying}
+          className="pointer-events-auto absolute right-4 bottom-4 left-4 z-30 mx-auto max-w-xl rounded-3xl border-2 border-caramel/50 bg-[#0b1230]/95 p-3 shadow-[5px_5px_0_rgba(245,166,35,0.3)] backdrop-blur-xl sm:p-4 lg:right-10 lg:bottom-7 lg:left-auto lg:mx-0 lg:w-80"
+        >
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-caramel text-xl text-ink"
+            >
+              {playbackState === 'playing' ? '♫' : '🐾'}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[0.65rem] font-black tracking-[0.16em] text-[#78e4d5] uppercase">
+                {copy.nowPlaying}
+              </p>
+              <p className="truncate font-display text-base font-black text-white">
+                {selectedStation?.name ?? copy.nothingPlaying}
+              </p>
+              {playbackState === 'loading' && (
+                <p className="text-xs font-bold text-white/60">
+                  {copy.loadingStation}
+                </p>
+              )}
+              {playbackState === 'error' && (
+                <p role="alert" className="text-pink-soft text-xs font-bold">
+                  {copy.streamError}
+                </p>
+              )}
+            </div>
+            <div className="flex shrink-0 gap-2">
+              {playbackState === 'playing' ? (
+                <button
+                  type="button"
+                  onClick={pauseStation}
+                  className="min-h-11 rounded-full border border-white/20 px-3 text-sm font-black hover:bg-white/10"
+                >
+                  {copy.pause}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={resumeStation}
+                  disabled={!selectedStation || playbackState === 'loading'}
+                  className="min-h-11 rounded-full border border-white/20 px-3 text-sm font-black hover:not-disabled:bg-white/10 disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  {copy.resume}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={stopStation}
+                disabled={!selectedStation}
+                className="min-h-11 rounded-full bg-caramel px-3 text-sm font-black text-ink disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                {copy.stop}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <aside className="absolute right-4 bottom-28 hidden items-end lg:right-9 lg:flex">
           <div className="relative w-40 lg:w-52">
             <div
               aria-hidden="true"
