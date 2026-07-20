@@ -59,6 +59,29 @@ type Translation = Readonly<{
     hostStatus: string
     catGuide: string
     backToArcade: string
+    stationsHeading: string
+    stationsInCountry: (country: string) => string
+    chooseCountry: string
+    countryCatalogLoading: (country: string) => string
+    countryCatalogCoverage: (stations: number) => string
+    countryCatalogError: string
+    catalogLoading: string
+    catalogCoverage: (stations: number, countries: number) => string
+    catalogFallback: string
+    playStation: (station: string) => string
+    nowPlaying: string
+    nothingPlaying: string
+    loadingStation: string
+    playingFrom: (city: string, country: string) => string
+    pause: string
+    resume: string
+    stop: string
+    volume: string
+    shortcuts: string
+    streamError: string
+    factLabel: string
+    dismissFact: string
+    facts: readonly string[]
   }>
   error: Readonly<{
     heading: string
@@ -207,17 +230,52 @@ export const translations: Record<Language, Translation> = {
         description:
           'Explore an interactive 3D globe built for discovering radio stations around the world.',
       },
-      badge: 'First signal',
+      badge: 'Live signals',
       kicker: 'Worldwide Radio',
       title: 'The whole world is on the dial.',
       introduction:
-        'Take the globe for a spin. Soon, every glowing point will open a live radio station from somewhere new.',
+        'Take the globe for a spin. Pick a tiny cat and Karamel will tune into a live station from somewhere new.',
       globeLabel: 'Interactive 3D world map',
       instructions: 'Drag to explore · Scroll to zoom',
-      status: 'Radio stations are tuning in next',
+      status: 'Stations are live — tap a signal',
       hostStatus: 'Karamel is listening',
       catGuide: 'Follow the paw prints to a new sound',
       backToArcade: 'Back to the arcade',
+      stationsHeading: 'Pick a cat station',
+      stationsInCountry: (country) => `Stations in ${country}`,
+      chooseCountry: 'Pick a dot on the globe to explore its country',
+      countryCatalogLoading: (country) =>
+        `Finding more stations in ${country}…`,
+      countryCatalogCoverage: (stations) => `${stations} stations available`,
+      countryCatalogError: 'Could not fetch more — showing known stations.',
+      catalogLoading: 'Karamel is scanning the worldwide dial…',
+      catalogCoverage: (stations, countries) =>
+        `${stations} stations across ${countries} countries`,
+      catalogFallback:
+        'The worldwide directory is napping — showing starter stations.',
+      playStation: (station) => `Play ${station}`,
+      nowPlaying: 'Now playing',
+      nothingPlaying: 'Nothing playing — pick a station',
+      loadingStation: 'Tuning the whiskers…',
+      playingFrom: (city, country) => `${city}, ${country}`,
+      pause: 'Pause',
+      resume: 'Resume',
+      stop: 'Stop station',
+      volume: 'Volume',
+      shortcuts: 'Space: play/pause · Tab: next station · Arrow ↑/↓: volume',
+      streamError: 'This signal slipped away. Try another station.',
+      factLabel: "Karamel's radio fact",
+      dismissFact: 'Dismiss fact',
+      facts: [
+        'Radio waves have the longest wavelengths in the electromagnetic spectrum. Karamel approves of anything measured in extra-long yarn.',
+        'Some radio wavelengths are longer than our entire planet. That is an unreasonable but impressive ball of yarn.',
+        'Radio waves travel at the speed of light in a vacuum. Karamel still reaches the food bowl first.',
+        'One hertz means one cycle per second. Karamel measures frequency in purrs, naturally.',
+        'Antennas let transmitters send radio energy and receivers catch it. Basically: enormous electronic cat ears.',
+        'A radio turns electromagnetic signals into speaker vibrations. Congratulations, this is a scientifically sanctioned dance floor.',
+        'Stars and other objects in space emit radio waves. The universe has been running a late-night station all along.',
+        'The ionosphere can bend or reflect some radio signals, and solar activity changes it. Even the Sun fiddles with the dial.',
+      ],
     },
     error: {
       heading: 'Karamel found a loose wire.',
@@ -557,17 +615,53 @@ export const translations: Record<Language, Translation> = {
         description:
           'Dünyanın dört bir yanındaki radyo istasyonlarını keşfetmek için hazırlanmış etkileşimli 3B küreyi gez.',
       },
-      badge: 'İlk sinyal',
+      badge: 'Canlı sinyaller',
       kicker: 'Dünya Radyosu',
       title: 'Bütün dünya bu frekansta.',
       introduction:
-        'Küreyi biraz çevir. Yakında her parlayan nokta, yeni bir yerden canlı bir radyo istasyonu açacak.',
+        'Küreyi biraz çevir. Minik bir kediyi seç; Karamel yeni bir yerden canlı bir radyoya bağlansın.',
       globeLabel: 'Etkileşimli 3B dünya haritası',
       instructions: 'Keşfetmek için sürükle · Yakınlaşmak için kaydır',
-      status: 'Radyo istasyonları sıradaki yayına hazırlanıyor',
+      status: 'İstasyonlar canlı — bir sinyale dokun',
       hostStatus: 'Karamel dinlemede',
       catGuide: 'Yeni bir sese ulaşmak için pati izlerini takip et',
       backToArcade: 'Oyun salonuna dön',
+      stationsHeading: 'Bir kedi istasyonu seç',
+      stationsInCountry: (country) => `${country} istasyonları`,
+      chooseCountry: 'Bir ülkeyi keşfetmek için küredeki noktayı seç',
+      countryCatalogLoading: (country) =>
+        `${country} için daha fazla istasyon aranıyor…`,
+      countryCatalogCoverage: (stations) => `${stations} istasyon mevcut`,
+      countryCatalogError:
+        'Daha fazlası alınamadı — bilinen istasyonlar gösteriliyor.',
+      catalogLoading: 'Karamel dünya frekanslarını tarıyor…',
+      catalogCoverage: (stations, countries) =>
+        `${countries} ülkede ${stations} istasyon`,
+      catalogFallback:
+        'Dünya dizini uyukluyor — başlangıç istasyonları gösteriliyor.',
+      playStation: (station) => `${station} radyosunu çal`,
+      nowPlaying: 'Şimdi çalıyor',
+      nothingPlaying: 'Bir şey çalmıyor — bir istasyon seç',
+      loadingStation: 'Bıyıklar frekansı ayarlıyor…',
+      playingFrom: (city, country) => `${city}, ${country}`,
+      pause: 'Duraklat',
+      resume: 'Devam et',
+      stop: 'İstasyonu durdur',
+      volume: 'Ses seviyesi',
+      shortcuts: 'Space: çal/duraklat · Tab: sonraki istasyon · Ok ↑/↓: ses',
+      streamError: 'Bu sinyal kaçtı. Başka bir istasyon dene.',
+      factLabel: "Karamel'in radyo bilgisi",
+      dismissFact: 'Bilgiyi kapat',
+      facts: [
+        'Radyo dalgaları elektromanyetik tayftaki en uzun dalga boylarına sahiptir. Karamel, ekstra uzun iplerle ölçülen her şeyi onaylıyor.',
+        'Bazı radyo dalga boyları gezegenimizin tamamından daha uzundur. Bu, mantıksız ama etkileyici bir ip yumağıdır.',
+        'Radyo dalgaları boşlukta ışık hızında ilerler. Karamel yine de mama kabına önce ulaşır.',
+        'Bir hertz, saniyede bir döngü demektir. Karamel frekansı doğal olarak mırıltıyla ölçer.',
+        'Antenler vericilerin radyo enerjisi göndermesini, alıcıların da yakalamasını sağlar. Yani dev elektronik kedi kulakları.',
+        'Radyo, elektromanyetik sinyalleri hoparlör titreşimlerine dönüştürür. Tebrikler, burası bilimsel onaylı bir dans pistidir.',
+        'Yıldızlar ve uzaydaki başka cisimler radyo dalgaları yayar. Evren başından beri gece radyosu işletiyormuş.',
+        'İyonosfer bazı radyo sinyallerini bükebilir veya yansıtabilir; Güneş etkinliği de onu değiştirir. Güneş bile frekansla oynuyor.',
+      ],
     },
     error: {
       heading: 'Karamel gevşek bir kablo buldu.',

@@ -4,7 +4,22 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { feature } from 'topojson-client'
 import countries from 'world-atlas/countries-110m.json'
 
-import { GLOBE_SCENE } from './globeScene'
+import {
+  GLOBE_PALETTE,
+  GLOBE_SCENE,
+  projectCoordinatesToGlobe,
+} from './globeScene'
+import {
+  createInitialGlobeViewState,
+  saveGlobeViewState,
+} from './globeViewState'
+import type { RadioStation } from './radioStations'
+import {
+  createCatMarkerTexture,
+  createDotMarkerTexture,
+  getCatMarkerSizeForCameraDistance,
+  getStationMarkerKind,
+} from './stationMarker'
 
 type PolygonCoordinates = number[][][]
 type CountryCollection = {
@@ -44,15 +59,15 @@ function createEarthTexture(renderer: THREE.WebGLRenderer) {
   if (!context) return null
 
   const ocean = context.createLinearGradient(0, 0, 0, canvas.height)
-  ocean.addColorStop(0, '#18285f')
-  ocean.addColorStop(0.5, '#0a396d')
-  ocean.addColorStop(1, '#14214f')
+  ocean.addColorStop(0, '#10294b')
+  ocean.addColorStop(0.52, GLOBE_PALETTE.ocean)
+  ocean.addColorStop(1, GLOBE_PALETTE.oceanDeep)
   context.fillStyle = ocean
   context.fillRect(0, 0, canvas.width, canvas.height)
 
-  context.fillStyle = '#f6b74d'
-  context.strokeStyle = '#ffe8a8'
-  context.lineWidth = 1.25
+  context.fillStyle = GLOBE_PALETTE.land
+  context.strokeStyle = GLOBE_PALETTE.countryBorder
+  context.lineWidth = 1.7
   const collection = feature(
     countries,
     countries.objects.countries,
@@ -94,12 +109,74 @@ function createStars() {
   )
 }
 
-export function WorldGlobe({ label }: Readonly<{ label: string }>) {
+export function WorldGlobe({
+  label,
+  stations,
+  selectedStationId,
+  isAutoRotationPaused,
+  onSelectStation,
+}: Readonly<{
+  label: string
+  stations: readonly RadioStation[]
+  selectedStationId: string | null
+  isAutoRotationPaused: boolean
+  onSelectStation: (station: RadioStation) => void
+}>) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const onSelectStationRef = useRef(onSelectStation)
+  const selectedStationIdRef = useRef(selectedStationId)
+  const isAutoRotationPausedRef = useRef(isAutoRotationPaused)
+  const markerMaterialsRef = useRef(new Map<string, THREE.SpriteMaterial>())
+  const markerSpritesRef = useRef(new Map<string, THREE.Sprite>())
+  const markerTexturesRef = useRef<{
+    cat: THREE.CanvasTexture | null
+    selectedCat: THREE.CanvasTexture | null
+    dot: THREE.CanvasTexture | null
+    selectedDot: THREE.CanvasTexture | null
+  }>({ cat: null, selectedCat: null, dot: null, selectedDot: null })
+  const cameraDistanceRef = useRef<number>(GLOBE_SCENE.initialCameraDistance)
+  const viewStateRef = useRef(
+    createInitialGlobeViewState(GLOBE_SCENE.initialCameraDistance),
+  )
+
+  useEffect(() => {
+    isAutoRotationPausedRef.current = isAutoRotationPaused
+  }, [isAutoRotationPaused])
+
+  useEffect(() => {
+    onSelectStationRef.current = onSelectStation
+  }, [onSelectStation])
+
+  useEffect(() => {
+    selectedStationIdRef.current = selectedStationId
+    for (const [stationId, material] of markerMaterialsRef.current) {
+      const selected = stationId === selectedStationId
+      const kind = getStationMarkerKind(selected, cameraDistanceRef.current)
+      material.map =
+        markerTexturesRef.current[
+          kind === 'cat'
+            ? 'cat'
+            : kind === 'selected-cat'
+              ? 'selectedCat'
+              : kind === 'selected-dot'
+                ? 'selectedDot'
+                : 'dot'
+        ]
+      material.needsUpdate = true
+      const size = getCatMarkerSizeForCameraDistance(
+        selected,
+        cameraDistanceRef.current,
+      )
+      markerSpritesRef.current.get(stationId)?.scale.set(size, size, 1)
+    }
+  }, [selectedStationId])
 
   useEffect(() => {
     const container = containerRef.current
     if (!container || typeof WebGLRenderingContext === 'undefined') return
+    const markerMaterialsById = markerMaterialsRef.current
+    const markerSpritesById = markerSpritesRef.current
+    const viewState = viewStateRef.current
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(
@@ -108,7 +185,7 @@ export function WorldGlobe({ label }: Readonly<{ label: string }>) {
       0.1,
       100,
     )
-    camera.position.set(0, 0.15, GLOBE_SCENE.initialCameraDistance)
+    camera.position.fromArray(viewState.cameraPosition)
 
     let renderer: THREE.WebGLRenderer
     try {
@@ -132,8 +209,8 @@ export function WorldGlobe({ label }: Readonly<{ label: string }>) {
       new THREE.MeshPhongMaterial({
         map: earthTexture,
         color: earthTexture ? '#ffffff' : '#1d5f8d',
-        shininess: 10,
-        specular: '#91dfff',
+        shininess: 3,
+        specular: '#24435f',
       }),
     )
     globe.add(earth)
@@ -141,8 +218,8 @@ export function WorldGlobe({ label }: Readonly<{ label: string }>) {
     const grid = new THREE.Mesh(
       new THREE.SphereGeometry(GLOBE_SCENE.globeRadius + 0.006, 36, 18),
       new THREE.MeshBasicMaterial({
-        color: '#75d8d1',
-        opacity: 0.1,
+        color: GLOBE_PALETTE.grid,
+        opacity: GLOBE_PALETTE.gridOpacity,
         transparent: true,
         wireframe: true,
       }),
@@ -152,29 +229,91 @@ export function WorldGlobe({ label }: Readonly<{ label: string }>) {
     const atmosphere = new THREE.Mesh(
       new THREE.SphereGeometry(GLOBE_SCENE.globeRadius + 0.09, 64, 48),
       new THREE.MeshBasicMaterial({
-        color: '#75d8ff',
-        opacity: 0.1,
+        color: GLOBE_PALETTE.atmosphere,
+        opacity: GLOBE_PALETTE.atmosphereOpacity,
         side: THREE.BackSide,
         transparent: true,
       }),
     )
     globe.add(atmosphere)
 
+    const normalMarkerTexture = createCatMarkerTexture(false)
+    const selectedMarkerTexture = createCatMarkerTexture(true)
+    const dotMarkerTexture = createDotMarkerTexture(false)
+    const selectedDotMarkerTexture = createDotMarkerTexture(true)
+    markerTexturesRef.current = {
+      cat: normalMarkerTexture,
+      selectedCat: selectedMarkerTexture,
+      dot: dotMarkerTexture,
+      selectedDot: selectedDotMarkerTexture,
+    }
+    const markerMaterials: THREE.SpriteMaterial[] = []
+    const markers = stations.map((station) => {
+      const selected = station.id === selectedStationIdRef.current
+      const kind = getStationMarkerKind(selected, camera.position.length())
+      const material = new THREE.SpriteMaterial({
+        map:
+          kind === 'selected-dot'
+            ? selectedDotMarkerTexture
+            : kind === 'dot'
+              ? dotMarkerTexture
+              : selected
+                ? selectedMarkerTexture
+                : normalMarkerTexture,
+        depthTest: true,
+        depthWrite: false,
+        transparent: true,
+      })
+      markerMaterials.push(material)
+      markerMaterialsById.set(station.id, material)
+      const marker = new THREE.Sprite(material)
+      const size = getCatMarkerSizeForCameraDistance(
+        selected,
+        camera.position.length(),
+      )
+      marker.scale.set(size, size, 1)
+      const point = projectCoordinatesToGlobe(
+        station.latitude,
+        station.longitude,
+      )
+      marker.position.set(point.x, point.y, point.z)
+      marker.userData.station = station
+      markerSpritesById.set(station.id, marker)
+      globe.add(marker)
+      return marker
+    })
+
     const stars = createStars()
     scene.add(stars)
-    scene.add(new THREE.AmbientLight('#a9c8ff', 1.5))
-    const sunlight = new THREE.DirectionalLight('#fff2c4', 3.4)
+    scene.add(new THREE.AmbientLight('#7992b8', 0.8))
+    const sunlight = new THREE.DirectionalLight('#e8c98f', 1.65)
     sunlight.position.set(-3, 4, 5)
     scene.add(sunlight)
 
     const controls = new OrbitControls(camera, renderer.domElement)
+    controls.target.fromArray(viewState.orbitTarget)
     controls.enableDamping = true
     controls.enablePan = false
     controls.minDistance = GLOBE_SCENE.minimumCameraDistance
     controls.maxDistance = GLOBE_SCENE.maximumCameraDistance
-    controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)')
-      .matches
-    controls.autoRotateSpeed = 0.35
+    const allowsAutomaticMotion = !window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    controls.autoRotate = allowsAutomaticMotion
+    controls.autoRotateSpeed = GLOBE_SCENE.autoRotateSpeed
+
+    const raycaster = new THREE.Raycaster()
+    const pointer = new THREE.Vector2()
+    const selectMarker = (event: PointerEvent) => {
+      const bounds = renderer.domElement.getBoundingClientRect()
+      pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1
+      pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1
+      raycaster.setFromCamera(pointer, camera)
+      const hit = raycaster.intersectObjects(markers, false)[0]
+      const station = hit?.object.userData.station as RadioStation | undefined
+      if (station) onSelectStationRef.current(station)
+    }
+    renderer.domElement.addEventListener('click', selectMarker)
 
     const resizeObserver = new ResizeObserver(() => {
       if (!container.clientWidth || !container.clientHeight) return
@@ -186,16 +325,51 @@ export function WorldGlobe({ label }: Readonly<{ label: string }>) {
 
     let animationFrame = 0
     const render = () => {
+      controls.autoRotate =
+        allowsAutomaticMotion && !isAutoRotationPausedRef.current
       controls.update()
+      const cameraDistance = camera.position.length()
+      if (Math.abs(cameraDistance - cameraDistanceRef.current) > 0.001) {
+        cameraDistanceRef.current = cameraDistance
+        for (const [stationId, marker] of markerSpritesById) {
+          const size = getCatMarkerSizeForCameraDistance(
+            stationId === selectedStationIdRef.current,
+            cameraDistance,
+          )
+          marker.scale.set(size, size, 1)
+          const kind = getStationMarkerKind(
+            stationId === selectedStationIdRef.current,
+            cameraDistance,
+          )
+          const nextTexture =
+            kind === 'cat'
+              ? normalMarkerTexture
+              : kind === 'selected-cat'
+                ? selectedMarkerTexture
+                : kind === 'selected-dot'
+                  ? selectedDotMarkerTexture
+                  : dotMarkerTexture
+          if (marker.material.map !== nextTexture) {
+            marker.material.map = nextTexture
+            marker.material.needsUpdate = true
+          }
+        }
+      }
       renderer.render(scene, camera)
       animationFrame = requestAnimationFrame(render)
     }
     render()
 
     return () => {
+      saveGlobeViewState(
+        viewState,
+        camera.position.toArray(),
+        controls.target.toArray(),
+      )
       cancelAnimationFrame(animationFrame)
       resizeObserver.disconnect()
       controls.dispose()
+      renderer.domElement.removeEventListener('click', selectMarker)
       earthTexture?.dispose()
       earth.geometry.dispose()
       earth.material.dispose()
@@ -203,12 +377,25 @@ export function WorldGlobe({ label }: Readonly<{ label: string }>) {
       grid.material.dispose()
       atmosphere.geometry.dispose()
       atmosphere.material.dispose()
+      markerMaterials.forEach((material) => material.dispose())
+      markerMaterialsById.clear()
+      markerSpritesById.clear()
+      normalMarkerTexture?.dispose()
+      selectedMarkerTexture?.dispose()
+      dotMarkerTexture?.dispose()
+      selectedDotMarkerTexture?.dispose()
+      markerTexturesRef.current = {
+        cat: null,
+        selectedCat: null,
+        dot: null,
+        selectedDot: null,
+      }
       stars.geometry.dispose()
       stars.material.dispose()
       renderer.dispose()
       renderer.domElement.remove()
     }
-  }, [])
+  }, [stations])
 
   return (
     <div

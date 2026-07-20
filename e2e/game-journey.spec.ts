@@ -20,8 +20,112 @@ test('a visitor opens and explores Worldwide Radio', async ({ page }) => {
   await expect(page.getByText(/drag to explore.*scroll to zoom/i)).toBeVisible()
   await expect(page.getByText(/karamel is listening/i)).toBeVisible()
   await expect(page.getByText(/follow the paw prints/i)).toBeVisible()
+  await page.getByRole('button', { name: /play radio paradise/i }).click()
+  await expect(
+    page.getByRole('region', { name: /now playing/i }),
+  ).toContainText('Radio Paradise')
+  await page.getByRole('button', { name: /stop station/i }).click()
+  await expect(
+    page.getByRole('region', { name: /now playing/i }),
+  ).toContainText(/nothing playing/i)
   await expect(page.getByRole('banner')).toHaveCount(0)
   await expect(page.getByRole('contentinfo')).toHaveCount(0)
+})
+
+test('Worldwide Radio player controls do not overlap on a narrow screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto('/world-radio')
+  await page.getByRole('button', { name: /play radio paradise/i }).click()
+
+  const details = page.getByTestId('world-radio-player-details')
+  const actions = page.getByTestId('world-radio-player-actions')
+  await expect(details).toBeVisible()
+  await expect(actions).toBeVisible()
+
+  const [detailsBox, actionsBox] = await Promise.all([
+    details.boundingBox(),
+    actions.boundingBox(),
+  ])
+  expect(detailsBox).not.toBeNull()
+  expect(actionsBox).not.toBeNull()
+  const detailsOverlapActions =
+    detailsBox!.x < actionsBox!.x + actionsBox!.width &&
+    detailsBox!.x + detailsBox!.width > actionsBox!.x &&
+    detailsBox!.y < actionsBox!.y + actionsBox!.height &&
+    detailsBox!.y + detailsBox!.height > actionsBox!.y
+  expect(detailsOverlapActions).toBe(false)
+
+  const player = page.getByRole('region', { name: /now playing/i })
+  const volume = page.getByRole('slider', { name: /volume/i })
+  const shortcuts = page.getByText(/space.*tab.*arrow/i)
+  const [playerBox, volumeBox, shortcutsBox] = await Promise.all([
+    player.boundingBox(),
+    volume.boundingBox(),
+    shortcuts.boundingBox(),
+  ])
+  expect(playerBox).not.toBeNull()
+  expect(volumeBox).not.toBeNull()
+  expect(shortcutsBox).not.toBeNull()
+  expect(volumeBox!.x).toBeGreaterThanOrEqual(playerBox!.x)
+  expect(volumeBox!.x + volumeBox!.width).toBeLessThanOrEqual(
+    playerBox!.x + playerBox!.width,
+  )
+  expect(shortcutsBox!.y + shortcutsBox!.height).toBeLessThanOrEqual(
+    playerBox!.y + playerBox!.height,
+  )
+})
+
+test('Worldwide Radio places its listening cat above the player actions', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/world-radio')
+  await page.getByRole('button', { name: /play radio paradise/i }).click()
+
+  const player = page.getByRole('region', { name: /now playing/i })
+  const host = page.getByTestId('world-radio-host')
+  const actions = page.getByTestId('world-radio-player-actions')
+  await expect(host).toBeVisible()
+  await expect(player).toContainText(/karamel is listening/i)
+
+  const [playerBox, hostBox, actionsBox] = await Promise.all([
+    player.boundingBox(),
+    host.boundingBox(),
+    actions.boundingBox(),
+  ])
+  expect(playerBox).not.toBeNull()
+  expect(hostBox).not.toBeNull()
+  expect(actionsBox).not.toBeNull()
+  expect(hostBox!.x).toBeGreaterThanOrEqual(playerBox!.x)
+  expect(hostBox!.x + hostBox!.width).toBeLessThanOrEqual(
+    playerBox!.x + playerBox!.width,
+  )
+  expect(hostBox!.y + hostBox!.height).toBeLessThanOrEqual(actionsBox!.y)
+})
+
+test('Worldwide Radio keeps volume in the playback action row', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/world-radio')
+
+  const controls = page.getByTestId('world-radio-player-controls')
+  const actions = page.getByTestId('world-radio-player-actions')
+  const volume = page.getByRole('slider', { name: /volume/i })
+  await expect(controls).toContainText('35%')
+  await expect(page.getByText('Volume', { exact: true })).toHaveCount(0)
+
+  const [actionsBox, volumeBox] = await Promise.all([
+    actions.boundingBox(),
+    volume.boundingBox(),
+  ])
+  expect(actionsBox).not.toBeNull()
+  expect(volumeBox).not.toBeNull()
+  const actionCenter = actionsBox!.y + actionsBox!.height / 2
+  const volumeCenter = volumeBox!.y + volumeBox!.height / 2
+  expect(Math.abs(actionCenter - volumeCenter)).toBeLessThanOrEqual(2)
 })
 
 test('a visitor discovers and opens the daily Sudoku', async ({ page }) => {
