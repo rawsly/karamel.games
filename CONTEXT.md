@@ -128,3 +128,7 @@ complete round of The Password Game.
 13. Atlas category/provider choices are shareable, exploration is remembered
     locally, and the full experience remains usable in Turkish and without
     browser storage.
+
+## Enigma live rooms
+
+Enigma is operated entirely through the machine drawing at `/enigma`: rotor cartridges, ring collars, starting wheels, and plugboard sockets. The browser hashes a canonical setup to select a room, then encrypts/decrypts each transmission locally. A bounded, ephemeral Node WebSocket relay broadcasts ciphertext and anonymous membership; no history database is introduced. Matching settings are a rendezvous mechanism, not secure authorization. The production chat service stays behind Caddy on the private Compose network. See `docs/features/enigma.md` for operation and limits.

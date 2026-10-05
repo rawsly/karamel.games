@@ -10,6 +10,16 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
 
+FROM node:24.12.0-alpine AS chat
+WORKDIR /app
+RUN corepack enable
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --prod --frozen-lockfile
+COPY server ./server
+USER node
+EXPOSE 3001
+CMD ["node", "server/index.ts"]
+
 FROM caddy:2.11.2-alpine AS runtime
 
 COPY Caddyfile /etc/caddy/Caddyfile

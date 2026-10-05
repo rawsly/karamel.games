@@ -1,7 +1,41 @@
 name: karamel-games
 
 services:
+  chat:
+    image: karamel-games-chat:${APP_VERSION:-latest}
+    build:
+      context: .
+      target: chat
+    restart: unless-stopped
+    environment:
+      CHAT_TRUST_PROXY: '1'
+      CHAT_ORIGINS: ${CHAT_ORIGINS:-https://karamel.games}
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          'fetch("http://127.0.0.1:3001/healthz").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))',
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    mem_limit: 128m
+    cpus: 0.5
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
   web:
+    depends_on:
+      chat:
+        condition: service_healthy
     image: karamel-games:${APP_VERSION:-latest}
     build:
       context: .

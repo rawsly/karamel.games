@@ -1,8 +1,39 @@
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { attachEnigmaRelay } from './server/enigmaRelay.ts'
 
-// https://vite.dev/config/
+function enigmaRelay(): Plugin {
+  function attach(
+    server: import('vite').ViteDevServer | import('vite').PreviewServer,
+  ) {
+    if (!server.httpServer) return
+    // Both dev and preview resolve their actual port before accepting connections.
+    const httpServer = server.httpServer as import('node:http').Server
+    const origins: string[] = []
+    function updateOrigins() {
+      const address = httpServer.address()
+      if (address && typeof address !== 'string')
+        origins.splice(
+          0,
+          origins.length,
+          `http://localhost:${address.port}`,
+          `http://127.0.0.1:${address.port}`,
+        )
+    }
+    updateOrigins()
+    httpServer.once('listening', updateOrigins)
+    const relay = attachEnigmaRelay(httpServer, { origins })
+    httpServer.once('close', () => {
+      void relay.close()
+    })
+  }
+  return {
+    name: 'enigma-room-relay',
+    configureServer: attach,
+    configurePreviewServer: attach,
+  }
+}
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), enigmaRelay()],
 })

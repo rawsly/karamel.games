@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 
+import { EnigmaPage } from './features/enigma/EnigmaPage'
 import { PasswordGamePage } from './games/password-game/PasswordGamePage'
 import { SudokuPage } from './games/sudoku/SudokuPage'
 import {
@@ -300,6 +301,19 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
           </span>
         </div>
         <div className="grid gap-7">
+          <Link
+            to="/enigma"
+            className={`${focusRing} rounded-[2rem] border-2 border-ink bg-lemon p-8 shadow-[6px_7px_0_#2d1b29]`}
+          >
+            <h3 className="text-3xl font-black">
+              {language === 'tr' ? 'Enigma odası' : 'The Enigma room'}
+            </h3>
+            <p className="mt-3">
+              {language === 'tr'
+                ? 'Makinenizi ayarlayın, mesajları şifreleyin ve aynı ayarlarla çözün. →'
+                : 'Set your machine, encrypt messages, and decode with matching settings. →'}
+            </p>
+          </Link>
           <WorldRadioCard language={language} />
           <SudokuCard language={language} />
           <GameCard language={language} />
@@ -389,7 +403,9 @@ function App() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-cream text-ink">
+    <div
+      className={`flex min-h-svh flex-col bg-cream text-ink ${location.pathname === '/enigma' ? 'enigma-app-shell' : ''}`}
+    >
       <SiteHeader language={language} onLanguageChange={changeLanguage} />
       <Routes>
         <Route path="/" element={<HomePage language={language} />} />
@@ -397,6 +413,7 @@ function App() {
           path="/the-password-game"
           element={<PasswordGamePage language={language} />}
         />
+        <Route path="/enigma" element={<EnigmaPage language={language} />} />
         <Route path="/sudoku" element={<SudokuPage />} />
         <Route
           path="/world-radio"
@@ -407,7 +424,7 @@ function App() {
           element={<CloudAtlasPage language={language} />}
         />
       </Routes>
-      <SiteFooter language={language} />
+      {location.pathname !== '/enigma' && <SiteFooter language={language} />}
     </div>
   )
 }
