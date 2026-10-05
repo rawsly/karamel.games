@@ -71,7 +71,9 @@ See `CONTEXT.md` for project vocabulary and architectural decisions.
 Production targets `https://karamel.games` on an Ubuntu Amazon Lightsail
 instance. The app container serves the built application on a loopback-only
 port; the host's existing Caddy instance reverse-proxies it and manages HTTPS.
-Deployment is a guarded manual GitHub Actions workflow after CI passes.
+Every push to `main` automatically deploys through GitHub Actions after the
+deployment workflow's CI checks pass. Manual deployment remains available for
+retries. Both paths use the protected `production` environment.
 
 Follow the complete [Lightsail and GoDaddy deployment runbook](docs/deployment.md)
 before running the production workflow for the first time.

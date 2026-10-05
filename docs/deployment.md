@@ -232,9 +232,14 @@ this access.
 
 ## 6. Deploy
 
-Commit and push the deployment files to `main`. In GitHub, open **Actions →
-Deploy production → Run workflow**, select `main`, and run it. The
-workflow reruns CI, uploads an immutable release directory, builds the image on
+Every push to `main`, including a merged pull request, automatically starts
+**Deploy production**. The workflow requires its reusable CI job to pass before
+deploying; failed checks prevent deployment. Feature branches and pull requests
+do not deploy. Production runs are serialized without cancelling an active run.
+Any configured `production` environment approval rules still apply.
+
+For a manual retry, open **Actions → Deploy production → Run workflow**, select
+`main`, and run it. The workflow reruns CI, uploads an immutable release directory, builds the image on
 Lightsail, waits for the container health check, updates the `current` symlink,
 and verifies `https://karamel.games/healthz`. Re-running the same commit reuses
 its completed release directory without overwriting it. If a failed extraction
