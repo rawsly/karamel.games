@@ -17,7 +17,7 @@ test('homepage machine artwork fits desktop and mobile and opens Enigma', async 
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width)
     await page.screenshot({ path: `test-results/enigma-homepage-${width}.png` })
-    await page.locator('a[href="/enigma"]').click()
+    await page.getByText('Enter room', { exact: true }).click()
     await expect(page).toHaveURL(/\/enigma$/)
   }
 })

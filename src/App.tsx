@@ -312,9 +312,18 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
               </h3>
               <p className="mt-3">
                 {language === 'tr'
-                  ? 'Makinenizi ayarlayın, mesajları şifreleyin ve aynı ayarlarla çözün. →'
-                  : 'Set your machine, encrypt messages, and decode with matching settings. →'}
+                  ? 'Makinenizi ayarlayın, mesajları şifreleyin ve aynı ayarlarla çözün.'
+                  : 'Set your machine, encrypt messages, and decode with matching settings.'}
               </p>
+              <span className="mt-7 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 font-black text-white">
+                <span>{language === 'tr' ? 'Odaya gir' : 'Enter room'}</span>
+                <span
+                  aria-hidden="true"
+                  className="transition-transform group-hover:translate-x-1 motion-reduce:transform-none"
+                >
+                  →
+                </span>
+              </span>
             </div>
             <EnigmaIllustration />
           </Link>
