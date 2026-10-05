@@ -3,6 +3,8 @@ import { DEFAULT_ROOM_SETTINGS, type RoomSettings } from './drawingSettings.ts'
 import { getDrawingWords } from './drawingWords.ts'
 
 export type Stroke = { color: string; size: number; points: [number, number][] }
+export type Fill = { kind: 'fill'; color: string; point: [number, number] }
+export type BoardOperation = Stroke | Fill
 export type Player = { id: string; name: string; score: number }
 export type DrawingState = {
   players: Player[]
@@ -28,7 +30,8 @@ export class DrawingGame {
   private state: DrawingState
   private word = ''
   private turns: string[] = []
-  strokes: Stroke[] = []
+  strokes: BoardOperation[] = []
+  private fillCount = 0
   private pointCount = 0
   private preferred?: () => string
   private pool: string[]
@@ -268,8 +271,40 @@ export class DrawingGame {
     this.clearBoard()
     return true
   }
+  fill(id: string, input: unknown) {
+    if (
+      this.state.phase !== 'drawing' ||
+      id !== this.state.drawer ||
+      !input ||
+      typeof input !== 'object' ||
+      this.strokes.length >= 600 ||
+      this.fillCount >= 32 ||
+      this.pointCount >= 12000
+    )
+      return false
+    const fill = input as Fill
+    if (
+      typeof fill.color !== 'string' ||
+      !/^#[a-fA-F0-9]{6}$/.test(fill.color) ||
+      !Array.isArray(fill.point) ||
+      fill.point.length !== 2 ||
+      !fill.point.every(
+        (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1,
+      )
+    )
+      return false
+    this.strokes.push({
+      kind: 'fill',
+      color: fill.color,
+      point: [fill.point[0], fill.point[1]],
+    })
+    this.fillCount++
+    this.pointCount++
+    return true
+  }
   private clearBoard() {
     this.strokes = []
+    this.fillCount = 0
     this.pointCount = 0
   }
   view(id: string): DrawingState {

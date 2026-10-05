@@ -13,6 +13,7 @@ type Shortcut =
   | { kind: 'color'; index: number }
   | { kind: 'size'; direction: 1 | -1 }
   | { kind: 'eraser' }
+  | { kind: 'tool'; tool: 'brush' | 'bucket' }
 export function drawingShortcut(event: KeyboardEvent): Shortcut | null {
   if (
     event.defaultPrevented ||
@@ -40,5 +41,7 @@ export function drawingShortcut(event: KeyboardEvent): Shortcut | null {
       direction: ['[', 'z'].includes(event.key.toLowerCase()) ? -1 : 1,
     }
   if (event.key.toLowerCase() === 'e') return { kind: 'eraser' }
+  if (event.key.toLowerCase() === 'b') return { kind: 'tool', tool: 'brush' }
+  if (event.key.toLowerCase() === 'f') return { kind: 'tool', tool: 'bucket' }
   return null
 }

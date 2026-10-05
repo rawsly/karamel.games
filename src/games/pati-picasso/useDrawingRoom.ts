@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import type { DrawingState, Stroke } from '../../../server/drawingGame'
+import type {
+  DrawingState,
+  Stroke,
+  Fill,
+  BoardOperation,
+} from '../../../server/drawingGame'
 import type { RoomSettings } from '../../../server/drawingSettings'
 import { isDrawingRoomId } from '../../../server/drawingSettings'
 
@@ -9,7 +14,7 @@ export function useDrawingRoom() {
   const [state, setState] = useState<DrawingState | null>(null)
   const [you, setYou] = useState('')
   const [joinedRoom, setJoinedRoom] = useState('')
-  const [board, setBoard] = useState<Stroke[]>([])
+  const [board, setBoard] = useState<BoardOperation[]>([])
   const [status, setStatus] = useState<
     'idle' | 'connecting' | 'connected' | 'failed'
   >('idle')
@@ -86,7 +91,8 @@ export function useDrawingRoom() {
             you: string
             state: DrawingState
             now: number
-            board?: Stroke[]
+            board?: BoardOperation[]
+            fill: Fill
             stroke: Stroke
             code: string
           }
@@ -104,6 +110,8 @@ export function useDrawingRoom() {
             if (value.board) setBoard(value.board)
           } else if (value.type === 'stroke')
             setBoard((previous) => [...previous, value.stroke])
+          else if (value.type === 'fill')
+            setBoard((previous) => [...previous, value.fill])
           else if (value.type === 'clear') setBoard([])
           else if (value.type === 'error') {
             setError(value.code)

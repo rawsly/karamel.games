@@ -6,6 +6,7 @@ export default defineConfig({
     'enigma.spec.ts',
     'pati-picasso.spec.ts',
     'pati-studio-upgrades.spec.ts',
+    'pati-bucket.spec.ts',
   ],
   fullyParallel: false,
   globalTeardown: './e2e/enigma-server-teardown.ts',

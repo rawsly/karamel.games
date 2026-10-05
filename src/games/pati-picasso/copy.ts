@@ -46,7 +46,7 @@ export const drawingCopy = {
     soundOn: 'Sound on',
     soundOff: 'Sound off',
     shortcutHelp:
-      'Drawer shortcuts: 1–8 colors · Z / X (or [ / ]) brush size · E eraser. Click the board first. Typing fields keep their normal keys.',
+      'Drawer shortcuts: B brush · F bucket · 1–8 colors · Z / X (or [ / ]) brush size · E eraser. Click the board first. Typing fields keep their normal keys.',
     intro: 'A little sketch. A wild guess. A room full of clever cats.',
     tag: 'DRAW · GUESS · PURR',
     name: 'Your cat name',
@@ -75,6 +75,11 @@ export const drawingCopy = {
     board: 'Drawing board',
     color: 'Ink color',
     brush: 'Brush size',
+    tool: 'Drawing tool',
+    brushTool: 'Brush (B)',
+    bucketTool: 'Paint bucket (F)',
+    bucketHelp:
+      'Click a region to fill it with the selected color. Close your outline to keep paint inside; open gaps let it spread.',
     eraser: 'Eraser',
     clear: 'Clear drawing',
     drawHelp:
@@ -159,7 +164,7 @@ export const drawingCopy = {
     soundOn: 'Ses açık',
     soundOff: 'Ses kapalı',
     shortcutHelp:
-      'Çizenin kısayolları: 1–8 renkler · Z / X (veya [ / ]) fırça kalınlığı · E silgi. Önce tahtaya tıkla. Yazı alanlarının normal tuşları korunur.',
+      'Çizenin kısayolları: B fırça · F kova · 1–8 renkler · Z / X (veya [ / ]) fırça kalınlığı · E silgi. Önce tahtaya tıkla. Yazı alanlarının normal tuşları korunur.',
     intro: 'Bir küçük çizim. Bir çılgın tahmin. Bir oda dolusu zeki kedi.',
     tag: 'ÇİZ · TAHMİN ET · MIRILDA',
     name: 'Kedi adın',
@@ -188,6 +193,11 @@ export const drawingCopy = {
     board: 'Çizim tahtası',
     color: 'Kalem rengi',
     brush: 'Fırça kalınlığı',
+    tool: 'Çizim aracı',
+    brushTool: 'Fırça (B)',
+    bucketTool: 'Boya kovası (F)',
+    bucketHelp:
+      'Seçili renkle doldurmak için bir alana tıkla. Boyanın içeride kalması için şekli kapat; açık boşluklardan boya yayılır.',
     eraser: 'Silgi',
     clear: 'Çizimi temizle',
     drawHelp:

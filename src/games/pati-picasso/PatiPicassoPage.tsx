@@ -34,6 +34,7 @@ export function PatiPicassoPage({ language }: { language: Language }) {
   const [guess, setGuess] = useState('')
   const [color, setColor] = useState(colors[0])
   const [size, setSize] = useState(8)
+  const [tool, setTool] = useState<'brush' | 'bucket'>('brush')
   const [copied, setCopied] = useState(false)
   const [clock, setClock] = useState(Date.now)
   const messages = useRef<HTMLDivElement>(null)
@@ -100,10 +101,13 @@ export function PatiPicassoPage({ language }: { language: Language }) {
                 BRUSH_SIZES.length
             ],
         )
-      else
+      else if (action.kind === 'tool') setTool(action.tool)
+      else {
+        setTool('brush')
         setColor((previous) =>
           previous === '#ffffff' ? lastInk.current : '#ffffff',
         )
+      }
     }
     window.addEventListener('keydown', keydown)
     return () => window.removeEventListener('keydown', keydown)
@@ -296,6 +300,10 @@ export function PatiPicassoPage({ language }: { language: Language }) {
                   enabled={Boolean(drawing)}
                   color={color}
                   size={size}
+                  tool={tool}
+                  onFill={(fill) =>
+                    send({ type: 'fill', fill, round: state.round })
+                  }
                   label={c.board}
                   onStroke={(stroke) =>
                     send({ type: 'stroke', stroke, round: state.round })
@@ -309,6 +317,43 @@ export function PatiPicassoPage({ language }: { language: Language }) {
                 )}
               </div>
               <div className="pp-tools pp-panel">
+                <fieldset disabled={!drawing} className="pp-tool-modes">
+                  <legend className="sr-only">{c.tool}</legend>
+                  <button
+                    type="button"
+                    aria-label={c.brushTool}
+                    aria-pressed={tool === 'brush'}
+                    onClick={() => setTool('brush')}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="m9 15 9-11 3 3-11 9M9 15c-5-1-2 5-6 5 5 1 8-1 7-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={c.bucketTool}
+                    aria-pressed={tool === 'bucket'}
+                    onClick={() => setTool('bucket')}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="m5 3 10 10M10 3l8 8-9 9-8-8 9-9Zm-7 11h12M20 15c-3 4-3 6 0 6s3-2 0-6Z"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </fieldset>
                 <fieldset disabled={!drawing}>
                   <legend className="sr-only">{c.color}</legend>
                   {colors.map((ink, i) => (
@@ -365,6 +410,9 @@ export function PatiPicassoPage({ language }: { language: Language }) {
                 </button>
               </div>
               {mine && <p className="pp-shortcuts">{c.shortcutHelp}</p>}
+              {drawing && tool === 'bucket' && (
+                <p className="pp-small">{c.bucketHelp}</p>
+              )}
               <p className="pp-small">
                 {mine
                   ? c.drawHelp

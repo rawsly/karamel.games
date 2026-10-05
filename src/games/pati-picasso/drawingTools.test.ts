@@ -20,6 +20,14 @@ it('maps colors, size cycling and eraser without stealing editing or native cont
   expect(drawingShortcut(new KeyboardEvent('keydown', { key: 'e' }))).toEqual({
     kind: 'eraser',
   })
+  expect(drawingShortcut(new KeyboardEvent('keydown', { key: 'f' }))).toEqual({
+    kind: 'tool',
+    tool: 'bucket',
+  })
+  expect(drawingShortcut(new KeyboardEvent('keydown', { key: 'b' }))).toEqual({
+    kind: 'tool',
+    tool: 'brush',
+  })
   for (const tag of ['input', 'textarea', 'select', 'button', 'a']) {
     const target = document.createElement(tag)
     const event = new KeyboardEvent('keydown', { key: '2', bubbles: true })

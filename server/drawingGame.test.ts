@@ -12,6 +12,23 @@ function game(target = 1000) {
   return room
 }
 describe('authoritative drawing game', () => {
+  it('validates bucket fills, preserves their order with strokes, caps them and clears them', () => {
+    const room = game()
+    const fill = { color: '#4d9b73', point: [0.5, 0.5] }
+    expect(room.fill('b', fill)).toBe(false)
+    for (const point of [[NaN, 0], [-1, 0], [1.1, 0], [0], ['0', 0]])
+      expect(room.fill('a', { ...fill, point })).toBe(false)
+    expect(room.fill('a', { ...fill, color: 'green' })).toBe(false)
+    room.draw('a', { color: '#000000', size: 8, points: [[0, 0]] })
+    expect(room.fill('a', fill)).toBe(true)
+    room.draw('a', { color: '#ffffff', size: 8, points: [[1, 1]] })
+    expect(room.strokes[1]).toEqual({ kind: 'fill', ...fill })
+    for (let i = 1; i < 32; i++) expect(room.fill('a', fill)).toBe(true)
+    expect(room.fill('a', fill)).toBe(false)
+    expect(room.clear('a')).toBe(true)
+    expect(room.strokes).toEqual([])
+    expect(room.fill('a', fill)).toBe(true)
+  })
   it('keeps the winner announcement when the winning cat leaves', () => {
     const room = game(100)
     room.guess('b', 'cat', 1)

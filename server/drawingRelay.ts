@@ -35,6 +35,7 @@ export function attachDrawingRelay(server: Server, options: Options) {
       count: number
       window: number
       guessAt: number
+      fillAt: number
       listAt: number
       timer: ReturnType<typeof setTimeout>
     }
@@ -112,6 +113,7 @@ export function attachDrawingRelay(server: Server, options: Options) {
       count: 0,
       window: Date.now(),
       guessAt: 0,
+      fillAt: 0,
       listAt: 0,
       timer: setTimeout(() => ws.close(1008, 'Join required'), 8000),
     }
@@ -269,7 +271,9 @@ export function attachDrawingRelay(server: Server, options: Options) {
       if (game.tick(now)) broadcast(c.room, undefined, true)
       const before = game.view(c.id)
       if (
-        ['stroke', 'guess', 'clear', 'select'].includes(String(v.type)) &&
+        ['stroke', 'fill', 'guess', 'clear', 'select'].includes(
+          String(v.type),
+        ) &&
         v.round !== before.round
       )
         return
@@ -295,6 +299,12 @@ export function attachDrawingRelay(server: Server, options: Options) {
         c.guessAt = now
         if (game.guess(c.id, v.text.trim(), now))
           broadcast(c.room, undefined, before.phase !== game.view(c.id).phase)
+      } else if (v.type === 'fill') {
+        if (now - c.fillAt < 300) return
+        if (game.fill(c.id, v.fill)) {
+          c.fillAt = now
+          broadcast(c.room, { type: 'fill', fill: game.strokes.at(-1) })
+        }
       } else if (v.type === 'stroke') {
         if (game.draw(c.id, v.stroke))
           broadcast(c.room, { type: 'stroke', stroke: game.strokes.at(-1) })

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { PointerEvent } from 'react'
-import type { Stroke } from '../../../server/drawingGame'
+import type { Stroke, Fill, BoardOperation } from '../../../server/drawingGame'
+import { bucketPaint } from './bucketPaint'
 
 export function DrawingBoard({
   strokes,
@@ -9,8 +10,12 @@ export function DrawingBoard({
   size,
   label,
   onStroke,
+  tool,
+  onFill,
 }: {
-  strokes: Stroke[]
+  strokes: BoardOperation[]
+  tool: 'brush' | 'bucket'
+  onFill: (fill: Fill) => void
   enabled: boolean
   color: string
   size: number
@@ -18,6 +23,7 @@ export function DrawingBoard({
   onStroke: (stroke: Stroke) => void
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const rendered = useRef<BoardOperation[]>([])
   const draft = useRef<Stroke | null>(null)
   const pointer = useRef<number | null>(null)
   const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined)
@@ -28,10 +34,26 @@ export function DrawingBoard({
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d')
     if (!ctx) return
-    ctx.clearRect(0, 0, 900, 600)
+    const append =
+      rendered.current.length <= strokes.length &&
+      rendered.current.every((operation, i) => strokes[i] === operation)
+    if (!append) ctx.clearRect(0, 0, 900, 600)
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
-    for (const stroke of strokes) {
+    for (const stroke of strokes.slice(append ? rendered.current.length : 0)) {
+      if ('kind' in stroke) {
+        const pixels = ctx.getImageData(0, 0, 900, 600)
+        bucketPaint(
+          pixels.data,
+          900,
+          600,
+          Math.min(899, Math.floor(stroke.point[0] * 900)),
+          Math.min(599, Math.floor(stroke.point[1] * 600)),
+          stroke.color,
+        )
+        ctx.putImageData(pixels, 0, 0)
+        continue
+      }
       ctx.strokeStyle = stroke.color
       ctx.fillStyle = stroke.color
       ctx.lineWidth = stroke.size
@@ -44,15 +66,16 @@ export function DrawingBoard({
         ctx.fill()
       } else ctx.stroke()
     }
+    rendered.current = strokes
   }, [strokes])
   useEffect(() => () => clearInterval(timer.current), [])
   useEffect(() => {
-    if (!enabled) {
+    if (!enabled || tool === 'bucket') {
       draft.current = null
       pointer.current = null
       clearInterval(timer.current)
     }
-  }, [enabled])
+  }, [enabled, tool])
   const point = (e: PointerEvent<HTMLCanvasElement>): [number, number] => {
     const box = e.currentTarget.getBoundingClientRect()
     return [
@@ -95,6 +118,10 @@ export function DrawingBoard({
           return
         e.preventDefault()
         e.currentTarget.focus({ preventScroll: true })
+        if (tool === 'bucket') {
+          onFill({ kind: 'fill', color, point: point(e) })
+          return
+        }
         e.currentTarget.setPointerCapture(e.pointerId)
         pointer.current = e.pointerId
         draft.current = { color, size, points: [point(e)] }
