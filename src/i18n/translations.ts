@@ -65,9 +65,17 @@ type Translation = Readonly<{
     countryCatalogLoading: (country: string) => string
     countryCatalogCoverage: (stations: number) => string
     countryCatalogError: string
+    countryCatalogEmpty: string
     catalogLoading: string
     catalogCoverage: (stations: number, countries: number) => string
     catalogFallback: string
+    retryDirectory: string
+    retryStation: string
+    unsupportedStream: string
+    clusterLabel: (stations: number, country: string) => string
+    clusterHeading: string
+    allStations: string
+    globeUnavailable: string
     playStation: (station: string) => string
     nowPlaying: string
     nothingPlaying: string
@@ -78,6 +86,17 @@ type Translation = Readonly<{
     stop: string
     volume: string
     shortcuts: string
+    shortcutHeading: string
+    shortcutPlayback: string
+    shortcutStations: string
+    shortcutSearch: string
+    shortcutVolume: string
+    searchStations: string
+    closeSearch: string
+    searchLabel: string
+    searchScope: string
+    searchEmpty: string
+    searchListen: (station: string) => string
     streamError: string
     factLabel: string
     dismissFact: string
@@ -248,21 +267,45 @@ export const translations: Record<Language, Translation> = {
         `Finding more stations in ${country}…`,
       countryCatalogCoverage: (stations) => `${stations} stations available`,
       countryCatalogError: 'Could not fetch more — showing known stations.',
+      countryCatalogEmpty:
+        'No additional stations found — showing known stations.',
       catalogLoading: 'Karamel is scanning the worldwide dial…',
       catalogCoverage: (stations, countries) =>
         `${stations} stations across ${countries} countries`,
       catalogFallback:
         'The worldwide directory is napping — showing starter stations.',
+      retryDirectory: 'Retry directory',
+      retryStation: 'Retry station',
+      unsupportedStream:
+        'Your browser cannot play this stream format. Choose another station.',
+      clusterLabel: (stations, country) =>
+        `${stations} stations near this pin in ${country}`,
+      clusterHeading: 'Stations near this pin',
+      allStations: 'All countries',
+      globeUnavailable:
+        '3D view is unavailable. Explore stations using the list.',
       playStation: (station) => `Play ${station}`,
       nowPlaying: 'Now playing',
       nothingPlaying: 'Nothing playing — pick a station',
       loadingStation: 'Tuning the whiskers…',
-      playingFrom: (city, country) => `${city}, ${country}`,
+      playingFrom: (city, country) => (city ? `${city}, ${country}` : country),
       pause: 'Pause',
       resume: 'Resume',
       stop: 'Stop station',
       volume: 'Volume',
-      shortcuts: 'Space: play/pause · Tab: next station · Arrow ↑/↓: volume',
+      shortcuts:
+        'Space: play/pause · ←/→: station · /: search · Arrow ↑/↓: volume',
+      searchStations: 'Search stations',
+      shortcutHeading: 'Keyboard shortcuts',
+      shortcutPlayback: 'Play / pause',
+      shortcutStations: 'Stations',
+      shortcutSearch: 'Search',
+      shortcutVolume: 'Volume',
+      closeSearch: 'Close',
+      searchLabel: 'Station, country, or city',
+      searchScope: 'Search stations loaded in this session.',
+      searchEmpty: 'No matching stations.',
+      searchListen: (station) => `Listen to ${station}`,
       streamError: 'This signal slipped away. Try another station.',
       factLabel: "Karamel's radio fact",
       dismissFact: 'Dismiss fact',
@@ -634,21 +677,44 @@ export const translations: Record<Language, Translation> = {
       countryCatalogCoverage: (stations) => `${stations} istasyon mevcut`,
       countryCatalogError:
         'Daha fazlası alınamadı — bilinen istasyonlar gösteriliyor.',
+      countryCatalogEmpty:
+        'Başka istasyon bulunamadı — bilinen istasyonlar gösteriliyor.',
       catalogLoading: 'Karamel dünya frekanslarını tarıyor…',
       catalogCoverage: (stations, countries) =>
         `${countries} ülkede ${stations} istasyon`,
       catalogFallback:
         'Dünya dizini uyukluyor — başlangıç istasyonları gösteriliyor.',
+      retryDirectory: 'Dizini yeniden dene',
+      retryStation: 'İstasyonu yeniden dene',
+      unsupportedStream:
+        'Tarayıcın bu yayın biçimini oynatamıyor. Başka bir istasyon seç.',
+      clusterLabel: (stations, country) =>
+        `${country} içinde bu işaretin yakınında ${stations} istasyon`,
+      clusterHeading: 'Bu işaretin yakınındaki istasyonlar',
+      allStations: 'Tüm ülkeler',
+      globeUnavailable:
+        '3B görünüm kullanılamıyor. İstasyonları listeden keşfet.',
       playStation: (station) => `${station} radyosunu çal`,
       nowPlaying: 'Şimdi çalıyor',
       nothingPlaying: 'Bir şey çalmıyor — bir istasyon seç',
       loadingStation: 'Bıyıklar frekansı ayarlıyor…',
-      playingFrom: (city, country) => `${city}, ${country}`,
+      playingFrom: (city, country) => (city ? `${city}, ${country}` : country),
       pause: 'Duraklat',
       resume: 'Devam et',
       stop: 'İstasyonu durdur',
       volume: 'Ses seviyesi',
-      shortcuts: 'Space: çal/duraklat · Tab: sonraki istasyon · Ok ↑/↓: ses',
+      shortcuts: 'Space: çal/duraklat · ←/→: istasyon · /: ara · Ok ↑/↓: ses',
+      searchStations: 'İstasyon ara',
+      shortcutHeading: 'Klavye kısayolları',
+      shortcutPlayback: 'Çal / duraklat',
+      shortcutStations: 'İstasyonlar',
+      shortcutSearch: 'Ara',
+      shortcutVolume: 'Ses',
+      closeSearch: 'Kapat',
+      searchLabel: 'İstasyon, ülke veya şehir',
+      searchScope: 'Bu oturumda yüklenen istasyonlarda ara.',
+      searchEmpty: 'Eşleşen istasyon bulunamadı.',
+      searchListen: (station) => `${station} dinle`,
       streamError: 'Bu sinyal kaçtı. Başka bir istasyon dene.',
       factLabel: "Karamel'in radyo bilgisi",
       dismissFact: 'Bilgiyi kapat',

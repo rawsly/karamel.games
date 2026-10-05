@@ -49,3 +49,11 @@ jobs:
 
       - name: Run browser journey
         run: pnpm test:e2e
+
+      - name: Build production radio test image
+        run: docker build --tag karamel-games:radio-test .
+
+      - name: Test radio under production security headers
+        env:
+          RADIO_TEST_CONTAINER_IMAGE: karamel-games:radio-test
+        run: pnpm exec playwright test --config playwright.production.config.ts

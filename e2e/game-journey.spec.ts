@@ -2,6 +2,111 @@
 
 import { expect, test } from '@playwright/test'
 
+test('radio space backdrop decorates the globe without blocking controls', async ({
+  page,
+}) => {
+  await page.route('https://*.api.radio-browser.info/**', (route) =>
+    route.abort(),
+  )
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/world-radio')
+  const backdrop = page.getByTestId('radio-space-backdrop')
+  await expect(backdrop).toHaveAttribute('aria-hidden', 'true')
+  await expect(backdrop).toHaveCSS('pointer-events', 'none')
+  for (const body of ['sun', 'moon', 'planet']) {
+    await expect(
+      backdrop.locator(`[data-celestial-body="${body}"]`),
+    ).toBeVisible()
+  }
+  await page.screenshot({ path: 'test-results/radio-space-desktop.png' })
+  await page.getByRole('button', { name: /play radio paradise/i }).click()
+  await expect(
+    page.getByRole('region', { name: /now playing/i }),
+  ).toContainText('Radio Paradise')
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(backdrop.locator('[data-celestial-body="moon"]')).toHaveCSS(
+    'animation-name',
+    'none',
+  )
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320)
+  await page.screenshot({ path: 'test-results/radio-space-mobile.png' })
+})
+
+test('desktop shortcut guide fills the space beneath the station list', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.route('https://*.api.radio-browser.info/**', (route) =>
+    route.abort(),
+  )
+  await page.goto('/world-radio')
+  const guide = page.getByRole('region', { name: 'Keyboard shortcuts' })
+  await expect(guide).toBeVisible()
+  const list = page.getByRole('list', { name: /pick a.*station/i })
+  const player = page.getByRole('region', { name: /now playing/i })
+  const guideBox = (await guide.boundingBox())!
+  const listBox = (await list.boundingBox())!
+  const playerBox = (await player.boundingBox())!
+  expect(guideBox.y).toBeGreaterThanOrEqual(listBox.y + listBox.height)
+  expect(guideBox.y + guideBox.height).toBeLessThanOrEqual(playerBox.y)
+  await expect(guide.locator('kbd')).toHaveCount(4)
+  await page.getByRole('button', { name: /play radio paradise/i }).click()
+  await expect(
+    page.getByRole('button', { name: 'All countries' }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Retry directory' }),
+  ).toBeVisible()
+  const selectedGuideBox = (await guide.boundingBox())!
+  const selectedPlayerBox = (await player.boundingBox())!
+  expect(selectedGuideBox.y + selectedGuideBox.height).toBeLessThanOrEqual(
+    selectedPlayerBox.y,
+  )
+  await page.screenshot({ path: 'test-results/radio-shortcut-guide.png' })
+})
+
+test('radio search supports slash, keyboard focus, and Escape', async ({
+  page,
+}) => {
+  await page.route('https://*.api.radio-browser.info/**', (route) =>
+    route.abort(),
+  )
+  await page.goto('/world-radio')
+  await expect(
+    page.getByRole('button', { name: 'Search stations' }),
+  ).toBeVisible()
+  await page.keyboard.press('/')
+  const dialog = page.getByRole('dialog', { name: 'Search stations' })
+  await expect(dialog).toBeVisible()
+  const input = dialog.getByRole('searchbox')
+  await expect(input).toBeFocused()
+  await input.fill('Seattle')
+  await expect(
+    dialog.getByRole('button', { name: 'Listen to KEXP 90.3 FM' }),
+  ).toBeVisible()
+  await expect(
+    dialog.getByRole('button', { name: /Listen to Radio Paradise/ }),
+  ).toHaveCount(0)
+  for (let index = 0; index < 5; index++) {
+    await page.keyboard.press('Tab')
+    expect(
+      await dialog.evaluate((element) =>
+        element.contains(document.activeElement),
+      ),
+    ).toBe(true)
+  }
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await page.getByRole('button', { name: 'Search stations' }).click()
+  await page.keyboard.press('Escape')
+  await expect(
+    page.getByRole('button', { name: 'Search stations' }),
+  ).toBeFocused()
+})
+
 test('a visitor opens and explores Worldwide Radio', async ({ page }) => {
   await page.goto('/')
 
@@ -59,7 +164,7 @@ test('Worldwide Radio player controls do not overlap on a narrow screen', async 
 
   const player = page.getByRole('region', { name: /now playing/i })
   const volume = page.getByRole('slider', { name: /volume/i })
-  const shortcuts = page.getByText(/space.*tab.*arrow/i)
+  const shortcuts = page.getByRole('region', { name: 'Keyboard shortcuts' })
   const [playerBox, volumeBox, shortcutsBox] = await Promise.all([
     player.boundingBox(),
     volume.boundingBox(),
@@ -115,7 +220,7 @@ test('Worldwide Radio keeps volume in the playback action row', async ({
   const actions = page.getByTestId('world-radio-player-actions')
   const volume = page.getByRole('slider', { name: /volume/i })
   await expect(controls).toContainText('35%')
-  await expect(page.getByText('Volume', { exact: true })).toHaveCount(0)
+  await expect(controls.getByText('Volume', { exact: true })).toHaveCount(0)
 
   const [actionsBox, volumeBox] = await Promise.all([
     actions.boundingBox(),

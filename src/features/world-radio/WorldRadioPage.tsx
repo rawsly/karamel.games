@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import type { Language } from '../../i18n/language'
@@ -14,6 +14,11 @@ import {
 } from './radioFacts'
 import { ListeningKaramel } from './ListeningKaramel'
 import { WorldGlobe } from './WorldGlobe'
+import { KaramelPin } from './KaramelPin'
+import { StationSearch } from './StationSearch'
+import { RadioShortcuts } from './RadioShortcuts'
+import { SpaceBackdrop } from './SpaceBackdrop'
+import { getCountryName, selectGlobeStations } from './globeLayout'
 import {
   RADIO_STATIONS,
   loadCountryRadioStations,
@@ -57,7 +62,19 @@ function PlayerIcon({ name }: Readonly<{ name: PlayerIconName }>) {
 
 export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
   const copy = translations[language].worldRadio
+  const [searchOpen, setSearchOpen] = useState(false)
   const audioRef = useRef<HTMLAudioElement>(null)
+  const playbackAttemptRef = useRef(0)
+  const playbackIntentRef = useRef(false)
+  const tuningTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [unsupportedStream, setUnsupportedStream] = useState(false)
+  const [catalogAttempt, setCatalogAttempt] = useState(0)
+  const [countryAttempt, setCountryAttempt] = useState(0)
+  const [clusterStations, setClusterStations] = useState<
+    readonly RadioStation[] | null
+  >(null)
+  const [browsingOverview, setBrowsingOverview] = useState(true)
+  const countryCacheRef = useRef(new Map<string, readonly RadioStation[]>())
   const [selectedStation, setSelectedStation] = useState<RadioStation | null>(
     null,
   )
@@ -73,13 +90,51 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
   const [countryStations, setCountryStations] =
     useState<readonly RadioStation[]>(RADIO_STATIONS)
   const [countryCatalogState, setCountryCatalogState] = useState<
-    'idle' | 'loading' | 'ready' | 'error'
+    'idle' | 'loading' | 'ready' | 'empty' | 'error'
   >('idle')
   const stationsRef = useRef(stations)
   const factDeckRef = useRef<number[]>([])
   const lastFactIndexRef = useRef<number | null>(null)
   const isListening = playbackState === 'playing'
   const selectedCountryCode = selectedStation?.countryCode
+  const countryIsOpen = Boolean(
+    selectedStation && !browsingOverview && !clusterStations,
+  )
+  const visibleStations =
+    clusterStations ?? (countryIsOpen ? countryStations : stations)
+  const searchableStations = useMemo(
+    () =>
+      Array.from(
+        new Map(
+          [...stations, ...countryStations].map((station) => [
+            station.id,
+            station,
+          ]),
+        ).values(),
+      ),
+    [stations, countryStations],
+  )
+  const selectedCountryName = selectedStation
+    ? getCountryName(selectedStation.countryCode, language)
+    : ''
+  const stationsHeading = clusterStations
+    ? copy.clusterHeading
+    : countryIsOpen
+      ? copy.stationsInCountry(selectedCountryName)
+      : copy.stationsHeading
+  const globeStations = useMemo(
+    () =>
+      selectGlobeStations(
+        stations,
+        browsingOverview
+          ? selectedStation
+            ? [selectedStation]
+            : []
+          : countryStations,
+        selectedStation?.id,
+      ),
+    [stations, countryStations, selectedStation, browsingOverview],
+  )
 
   useEffect(() => {
     stationsRef.current = stations
@@ -93,15 +148,17 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
     const controller = new AbortController()
     void loadWorldwideRadioStations(controller.signal)
       .then((worldwideStations) => {
+        if (controller.signal.aborted) return
         setStations(worldwideStations)
         setCatalogState('live')
       })
       .catch((error: unknown) => {
+        if (controller.signal.aborted) return
         if (error instanceof DOMException && error.name === 'AbortError') return
         setCatalogState('fallback')
       })
     return () => controller.abort()
-  }, [])
+  }, [catalogAttempt])
 
   useEffect(() => {
     if (!selectedCountryCode) return
@@ -118,22 +175,21 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
       setCountryStations(knownStations)
       setCountryCatalogState('loading')
     })
-    void loadCountryRadioStations(selectedCountryCode, controller.signal)
+    const cached = countryCacheRef.current.get(selectedCountryCode)
+    void (
+      cached
+        ? Promise.resolve(cached)
+        : loadCountryRadioStations(selectedCountryCode, controller.signal)
+    )
       .then((loadedStations) => {
         if (!active) return
+        countryCacheRef.current.set(selectedCountryCode, loadedStations)
         const mergedStations = [...loadedStations, ...knownStations].filter(
           (station, index, all) =>
             all.findIndex((candidate) => candidate.id === station.id) === index,
         )
         setCountryStations(mergedStations)
-        setStations((currentStations) =>
-          [...currentStations, ...mergedStations].filter(
-            (station, index, all) =>
-              all.findIndex((candidate) => candidate.id === station.id) ===
-              index,
-          ),
-        )
-        setCountryCatalogState('ready')
+        setCountryCatalogState(loadedStations.length ? 'ready' : 'empty')
       })
       .catch((error: unknown) => {
         if (!active) return
@@ -145,46 +201,108 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
       active = false
       controller.abort()
     }
-  }, [selectedCountryCode])
+  }, [selectedCountryCode, countryAttempt])
 
-  const playStation = useCallback((station: RadioStation) => {
-    const audio = audioRef.current
-    if (!audio) return
-
-    setSelectedStation(station)
-    setActiveFactIndex(null)
-    setPlaybackState('loading')
-    if (audio.src !== station.streamUrl) {
-      audio.src = station.streamUrl
-    }
-    void audio.play().catch(() => {
-      setActiveFactIndex(null)
-      setPlaybackState('error')
-    })
+  const clearTuningTimer = useCallback(() => {
+    if (tuningTimerRef.current !== null) clearTimeout(tuningTimerRef.current)
+    tuningTimerRef.current = null
   }, [])
 
+  const failPlayback = useCallback(() => {
+    if (!playbackIntentRef.current) return
+    playbackIntentRef.current = false
+    clearTuningTimer()
+    audioRef.current?.pause()
+    setActiveFactIndex(null)
+    setPlaybackState('error')
+  }, [clearTuningTimer])
+
+  const waitForPlayback = useCallback(() => {
+    if (!playbackIntentRef.current) return
+    setActiveFactIndex(null)
+    setPlaybackState('loading')
+    if (tuningTimerRef.current !== null) return
+    tuningTimerRef.current = setTimeout(failPlayback, 15_000)
+  }, [failPlayback])
+
+  const beginPlayback = useCallback(
+    (station: RadioStation) => {
+      const audio = audioRef.current
+      if (!audio) return
+      const attempt = ++playbackAttemptRef.current
+      playbackIntentRef.current = false
+      clearTuningTimer()
+      setActiveFactIndex(null)
+      const unsupported = Boolean(
+        station.hls && !audio.canPlayType('application/vnd.apple.mpegurl'),
+      )
+      setUnsupportedStream(unsupported)
+      if (unsupported) {
+        audio.pause()
+        audio.removeAttribute('src')
+        audio.load()
+        setPlaybackState('error')
+        return
+      }
+      playbackIntentRef.current = true
+      setPlaybackState('loading')
+      if (audio.src !== station.streamUrl) audio.src = station.streamUrl
+      tuningTimerRef.current = setTimeout(() => {
+        if (attempt !== playbackAttemptRef.current) return
+        playbackIntentRef.current = false
+        audio.pause()
+        setActiveFactIndex(null)
+        setPlaybackState('error')
+      }, 15_000)
+      void audio.play().catch(() => {
+        if (attempt !== playbackAttemptRef.current) return
+        playbackIntentRef.current = false
+        clearTuningTimer()
+        setActiveFactIndex(null)
+        setPlaybackState('error')
+      })
+    },
+    [clearTuningTimer],
+  )
+
+  const playStation = useCallback(
+    (station: RadioStation) => {
+      setClusterStations(null)
+      setBrowsingOverview(false)
+      setSelectedStation(station)
+      beginPlayback(station)
+    },
+    [beginPlayback],
+  )
+
   const pauseStation = useCallback(() => {
+    playbackAttemptRef.current++
+    playbackIntentRef.current = false
+    clearTuningTimer()
     audioRef.current?.pause()
     setActiveFactIndex(null)
     setPlaybackState('paused')
-  }, [])
+  }, [clearTuningTimer])
 
   const resumeStation = useCallback(() => {
-    const audio = audioRef.current
-    if (!audio || !selectedStation) return
-    setActiveFactIndex(null)
-    setPlaybackState('loading')
-    void audio.play().catch(() => {
-      setActiveFactIndex(null)
-      setPlaybackState('error')
-    })
-  }, [selectedStation])
+    if (!selectedStation) return
+    const latestStation =
+      [...countryStations, ...stations].find(
+        (station) => station.id === selectedStation.id,
+      ) ?? selectedStation
+    setSelectedStation(latestStation)
+    beginPlayback(latestStation)
+  }, [selectedStation, beginPlayback, countryStations, stations])
 
   const stopStation = () => {
+    playbackAttemptRef.current++
+    playbackIntentRef.current = false
+    clearTuningTimer()
     const audio = audioRef.current
     if (audio) {
       audio.pause()
       audio.removeAttribute('src')
+      audio.load()
     }
     setSelectedStation(null)
     setActiveFactIndex(null)
@@ -193,15 +311,22 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
+      if (searchOpen) return
       if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return
       const target = event.target
       if (
         target instanceof HTMLElement &&
-        (target.isContentEditable || target.matches('input, textarea, select'))
+        (target.isContentEditable ||
+          target.closest('input, textarea, select, button, a'))
       ) {
         return
       }
 
+      if (event.key === '/') {
+        event.preventDefault()
+        setSearchOpen(true)
+        return
+      }
       if (event.key === ' ') {
         event.preventDefault()
         if (playbackState === 'playing' || playbackState === 'loading') {
@@ -209,25 +334,20 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
         } else if (selectedStation) {
           resumeStation()
         } else {
-          playStation(RADIO_STATIONS[0])
+          playStation(stations[0])
         }
         return
       }
 
-      if (event.key === 'Tab') {
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
         event.preventDefault()
-        const visibleStations = selectedStation
-          ? countryStations.filter(
-              (station) => station.countryCode === selectedStation.countryCode,
-            )
-          : RADIO_STATIONS
         if (visibleStations.length === 0) return
         const currentIndex = selectedStation
           ? visibleStations.findIndex(
               (station) => station.id === selectedStation.id,
             )
           : -1
-        const direction = event.shiftKey ? -1 : 1
+        const direction = event.key === 'ArrowLeft' ? -1 : 1
         const nextIndex =
           (currentIndex + direction + visibleStations.length) %
           visibleStations.length
@@ -245,12 +365,15 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
     window.addEventListener('keydown', handleShortcut)
     return () => window.removeEventListener('keydown', handleShortcut)
   }, [
+    searchOpen,
     countryStations,
     pauseStation,
     playbackState,
     playStation,
     resumeStation,
     selectedStation,
+    stations,
+    visibleStations,
   ])
 
   useEffect(() => {
@@ -287,51 +410,48 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
     return () => window.clearTimeout(timeout)
   }, [activeFactIndex, copy.facts.length, isListening])
 
-  useEffect(
-    () => () => {
-      audioRef.current?.pause()
-    },
-    [],
-  )
+  useEffect(() => {
+    const audio = audioRef.current
+    const playbackAttempt = playbackAttemptRef
+    return () => {
+      playbackAttempt.current++
+      playbackIntentRef.current = false
+      clearTuningTimer()
+      audio?.pause()
+      audio?.removeAttribute('src')
+      audio?.load()
+    }
+  }, [clearTuningTimer])
 
   return (
     <main className="relative isolate min-h-svh overflow-hidden bg-[#050817] text-white">
+      <SpaceBackdrop />
       <WorldGlobe
         label={copy.globeLabel}
-        stations={stations}
+        language={language}
+        stations={globeStations}
         selectedStationId={selectedStation?.id ?? null}
         isAutoRotationPaused={shouldPauseAutoRotation(playbackState)}
         onSelectStation={playStation}
+        onSelectCluster={setClusterStations}
       />
       <audio
         ref={audioRef}
-        onPlaying={() => setPlaybackState('playing')}
-        onError={() => {
-          setActiveFactIndex(null)
-          setPlaybackState('error')
+        preload="none"
+        onPlaying={() => {
+          if (!playbackIntentRef.current) return
+          clearTuningTimer()
+          setPlaybackState('playing')
         }}
+        onWaiting={waitForPlayback}
+        onStalled={waitForPlayback}
+        onEnded={failPlayback}
+        onError={failPlayback}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,transparent_0%,transparent_25%,rgba(5,8,23,0.3)_55%,rgba(5,8,23,0.92)_100%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,transparent_0%,transparent_25%,rgba(5,8,23,0.18)_55%,rgba(5,8,23,0.5)_100%)]"
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[2] overflow-hidden text-caramel-light/70"
-      >
-        <span className="absolute top-[22%] left-[8%] rotate-[-18deg] text-xl">
-          🐾
-        </span>
-        <span className="absolute top-[15%] left-[23%] rotate-[14deg] text-sm">
-          🐾
-        </span>
-        <span className="absolute top-[34%] right-[8%] rotate-[22deg] text-lg">
-          🐾
-        </span>
-        <span className="absolute top-[9%] right-[35%] text-xs">✦</span>
-        <span className="absolute top-[42%] left-[42%] text-lg">✧</span>
-        <span className="absolute right-[15%] bottom-[12%] text-sm">✦</span>
-      </div>
 
       <div className="pointer-events-none relative z-10 flex min-h-svh flex-col p-5 sm:p-8 lg:p-10">
         <div className="pointer-events-auto flex items-center justify-between gap-4">
@@ -341,93 +461,131 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
           >
             <span aria-hidden="true">←</span> {copy.backToArcade}
           </Link>
-          <span className="rounded-full border border-caramel/40 bg-[#0b1230]/75 px-4 py-2 text-xs font-black tracking-[0.18em] text-caramel-light uppercase backdrop-blur-md sm:text-sm">
-            {copy.badge}
-          </span>
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="min-h-11 rounded-full border border-caramel/40 bg-[#0b1230]/75 px-4 py-2 text-sm font-black text-caramel-light focus-visible:ring-4 focus-visible:ring-caramel"
+          >
+            {copy.searchStations}
+          </button>
         </div>
 
-        <section className="mt-auto max-w-xl pb-28 lg:pb-10">
-          <p className="text-sm font-black tracking-[0.22em] text-[#78e4d5] uppercase">
-            {copy.kicker}
-          </p>
-          <h1 className="mt-3 font-display text-4xl leading-[0.92] font-black tracking-[-0.04em] text-balance sm:text-6xl lg:text-7xl">
+        <section className="world-radio-intro absolute top-24 right-5 left-5 lg:top-28 lg:right-96 lg:left-10">
+          <p className="sr-only">{copy.kicker}</p>
+          <h1 className="font-display text-2xl leading-tight font-black tracking-[-0.03em] text-balance sm:text-3xl lg:text-4xl">
             {copy.title}
           </h1>
-          <p className="mt-4 max-w-lg text-base leading-relaxed font-semibold text-white/72 sm:text-lg">
+          <p className="mt-2 hidden max-w-xl text-sm leading-relaxed font-semibold text-white/65 lg:block">
             {copy.introduction}
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <p className="rounded-full border border-white/20 bg-[#0b1230]/75 px-4 py-2 text-sm font-bold text-white/85 backdrop-blur-md">
-              <span aria-hidden="true">↻</span> {copy.instructions}
-            </p>
-            <p className="rounded-full border border-caramel/30 bg-caramel/10 px-4 py-2 text-sm font-bold text-caramel-light backdrop-blur-md">
-              <span aria-hidden="true">●</span> {copy.status}
-            </p>
-          </div>
-          <p className="mt-3 text-sm font-bold text-[#78e4d5]">
-            <span aria-hidden="true">🐾</span> {copy.catGuide}
-          </p>
+          <p className="sr-only">{copy.catGuide}</p>
         </section>
+        <div className="world-radio-map-guide absolute bottom-6 left-10 hidden flex-wrap gap-3 lg:flex">
+          <p className="rounded-full border border-white/20 bg-[#0b1230]/75 px-4 py-2 text-sm font-bold text-white/85 backdrop-blur-md">
+            <span aria-hidden="true">↻</span> {copy.instructions}
+          </p>
+          <p className="rounded-full border border-caramel/30 bg-caramel/10 px-4 py-2 text-sm font-bold text-caramel-light backdrop-blur-md">
+            <span aria-hidden="true">●</span> {copy.status}
+          </p>
+        </div>
 
-        <aside className="pointer-events-auto absolute top-24 right-4 z-20 w-[min(20rem,calc(100%-2rem))] sm:top-28 sm:right-8 lg:right-10">
+        <aside className="pointer-events-auto absolute top-40 right-4 z-20 w-[min(20rem,calc(100%-2rem))] lg:top-28 lg:right-10">
           <div className="rounded-3xl border border-white/20 bg-[#0b1230]/88 p-3 shadow-[0_18px_60px_rgba(0,0,0,0.4)] backdrop-blur-xl sm:p-4">
             <h2 className="font-display text-sm font-black tracking-[0.13em] text-caramel-light uppercase">
-              {selectedStation
-                ? copy.stationsInCountry(selectedStation.country)
-                : copy.stationsHeading}
+              {stationsHeading}
             </h2>
             <p role="status" className="mt-1 text-xs font-bold text-white/55">
-              {selectedStation
-                ? countryCatalogState === 'loading'
-                  ? copy.countryCatalogLoading(selectedStation.country)
-                  : countryCatalogState === 'error'
-                    ? copy.countryCatalogError
-                    : copy.countryCatalogCoverage(countryStations.length)
-                : catalogState === 'loading'
-                  ? copy.catalogLoading
-                  : catalogState === 'fallback'
-                    ? copy.catalogFallback
-                    : copy.chooseCountry}
+              {clusterStations
+                ? copy.countryCatalogCoverage(clusterStations.length)
+                : countryIsOpen
+                  ? countryCatalogState === 'loading'
+                    ? copy.countryCatalogLoading(selectedCountryName)
+                    : countryCatalogState === 'error'
+                      ? copy.countryCatalogError
+                      : countryCatalogState === 'empty'
+                        ? copy.countryCatalogEmpty
+                        : copy.countryCatalogCoverage(countryStations.length)
+                  : catalogState === 'loading'
+                    ? copy.catalogLoading
+                    : catalogState === 'fallback'
+                      ? copy.catalogFallback
+                      : copy.catalogCoverage(
+                          stations.length,
+                          new Set(
+                            stations.map((station) => station.countryCode),
+                          ).size,
+                        )}
             </p>
+            {((!countryIsOpen &&
+              !clusterStations &&
+              catalogState === 'fallback') ||
+              (countryIsOpen && countryCatalogState === 'error')) && (
+              <button
+                type="button"
+                className="mt-2 rounded-full border border-caramel/40 px-3 py-2 text-xs font-bold text-caramel-light focus-visible:outline-2 focus-visible:outline-caramel"
+                onClick={() => {
+                  if (countryIsOpen && selectedStation) {
+                    countryCacheRef.current.delete(selectedStation.countryCode)
+                    setCountryCatalogState('loading')
+                    setCountryAttempt((attempt) => attempt + 1)
+                  } else {
+                    setCatalogState('loading')
+                    setCatalogAttempt((attempt) => attempt + 1)
+                  }
+                }}
+              >
+                {copy.retryDirectory}
+              </button>
+            )}
+            {(countryIsOpen || clusterStations) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setBrowsingOverview(true)
+                  setClusterStations(null)
+                }}
+                className="mt-2 rounded-full border border-white/20 px-3 py-2 text-xs font-bold text-white/75 focus-visible:outline-2 focus-visible:outline-caramel"
+              >
+                {copy.allStations}
+              </button>
+            )}
             <ul
-              aria-label={
-                selectedStation
-                  ? copy.stationsInCountry(selectedStation.country)
-                  : copy.stationsHeading
-              }
-              className="world-radio-station-list mt-3 flex max-h-32 gap-2 overflow-x-auto pb-2 sm:max-h-52 sm:flex-col sm:overflow-x-hidden sm:overflow-y-auto sm:pr-2 sm:pb-0"
+              aria-label={stationsHeading}
+              className="world-radio-station-list mt-3 flex max-h-32 gap-2 overflow-x-auto pb-2 sm:max-h-52 sm:flex-col sm:overflow-x-hidden sm:overflow-y-auto sm:pr-2 sm:pb-0 lg:max-h-36"
             >
-              {(selectedStation ? countryStations : RADIO_STATIONS).map(
-                (station) => {
-                  const selected = station.id === selectedStation?.id
-                  return (
-                    <li key={station.id} className="shrink-0 sm:shrink">
-                      <button
-                        type="button"
-                        aria-label={copy.playStation(station.name)}
-                        aria-pressed={selected}
-                        onClick={() => playStation(station)}
-                        className={`w-44 rounded-2xl border px-3 py-2 text-left transition focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none sm:w-full ${selected ? 'border-[#78e4d5] bg-[#78e4d5]/15' : 'border-white/15 bg-white/5 hover:border-caramel/60 hover:bg-white/10'}`}
-                      >
-                        <span className="block text-sm font-black text-white">
-                          <span
-                            aria-hidden="true"
-                            className="mr-2 text-caramel-light"
-                          >
-                            🐱
-                          </span>
-                          {station.name}
+              {visibleStations.map((station) => {
+                const selected = station.id === selectedStation?.id
+                return (
+                  <li key={station.id} className="shrink-0 sm:shrink">
+                    <button
+                      type="button"
+                      aria-label={copy.playStation(station.name)}
+                      aria-pressed={selected}
+                      onClick={() => playStation(station)}
+                      className={`w-44 rounded-2xl border px-3 py-2 text-left transition focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none sm:w-full ${selected ? 'border-[#78e4d5] bg-[#78e4d5]/15' : 'border-white/15 bg-white/5 hover:border-caramel/60 hover:bg-white/10'}`}
+                    >
+                      <span className="block text-sm font-black text-white">
+                        <span
+                          aria-hidden="true"
+                          className="mr-2 text-caramel-light"
+                        >
+                          <KaramelPin className="inline-block size-5 align-middle" />
                         </span>
-                        <span className="mt-0.5 block text-xs font-bold text-white/55">
-                          {copy.playingFrom(station.city, station.country)}
-                        </span>
-                      </button>
-                    </li>
-                  )
-                },
-              )}
+                        {station.name}
+                      </span>
+                      <span className="mt-0.5 block text-xs font-bold text-white/55">
+                        {copy.playingFrom(
+                          station.city || station.region || '',
+                          getCountryName(station.countryCode, language),
+                        )}
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
             </ul>
           </div>
+          <RadioShortcuts language={language} />
         </aside>
 
         <section
@@ -455,7 +613,9 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
               )}
               {playbackState === 'error' && (
                 <p role="alert" className="text-pink-soft text-xs font-bold">
-                  {copy.streamError}
+                  {unsupportedStream
+                    ? copy.unsupportedStream
+                    : copy.streamError}
                 </p>
               )}
             </div>
@@ -516,7 +676,7 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
               data-testid="world-radio-player-actions"
               className="flex shrink-0 gap-2"
             >
-              {playbackState === 'playing' ? (
+              {playbackState === 'playing' || playbackState === 'loading' ? (
                 <button
                   type="button"
                   onClick={pauseStation}
@@ -530,9 +690,13 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
                 <button
                   type="button"
                   onClick={resumeStation}
-                  disabled={!selectedStation || playbackState === 'loading'}
-                  aria-label={copy.resume}
-                  title={copy.resume}
+                  disabled={!selectedStation}
+                  aria-label={
+                    playbackState === 'error' ? copy.retryStation : copy.resume
+                  }
+                  title={
+                    playbackState === 'error' ? copy.retryStation : copy.resume
+                  }
                   className="grid size-11 place-items-center rounded-full border border-white/20 text-white transition hover:not-disabled:bg-white/10 focus-visible:ring-4 focus-visible:ring-caramel/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35"
                 >
                   <PlayerIcon name="play" />
@@ -550,9 +714,7 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
               </button>
             </div>
           </div>
-          <p className="mt-2 text-center text-[0.65rem] font-bold text-white/45">
-            {copy.shortcuts}
-          </p>
+          <RadioShortcuts language={language} compact />
         </section>
 
         {activeFactIndex !== null && (
@@ -588,6 +750,14 @@ export function WorldRadioPage({ language }: Readonly<{ language: Language }>) {
           </aside>
         )}
       </div>
+      {searchOpen && (
+        <StationSearch
+          stations={searchableStations}
+          language={language}
+          onClose={() => setSearchOpen(false)}
+          onSelect={playStation}
+        />
+      )}
     </main>
   )
 }

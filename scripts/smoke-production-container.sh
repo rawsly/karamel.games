@@ -16,7 +16,7 @@ cleanup
 docker build --tag "$image_name" .
 docker run --detach \
   --name "$container_name" \
-  --env SITE_ADDRESS=http://localhost \
+  --env SITE_ADDRESS=http://:80 \
   --publish 127.0.0.1:18080:80 \
   "$image_name" >/dev/null
 

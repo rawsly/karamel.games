@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import App from '../App'
 import { emptyEntries, getDailySudoku } from '../games/sudoku/sudoku'
@@ -133,6 +133,14 @@ describe('homepage', () => {
 })
 
 describe('Worldwide Radio', () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(
+      () => undefined,
+    )
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(
+      () => undefined,
+    )
+  })
   it('opens as a dedicated full-screen globe experience', async () => {
     render(
       <MemoryRouter initialEntries={['/world-radio']}>
@@ -232,7 +240,7 @@ describe('Worldwide Radio', () => {
 
     await screen.findByRole('slider', { name: /volume/i })
     expect(
-      screen.getByText(/space.*play.*pause.*tab.*station.*arrow/i),
+      screen.getAllByRole('region', { name: /keyboard shortcuts/i })[0],
     ).toBeInTheDocument()
 
     expect(fireEvent.keyDown(window, { key: ' ' })).toBe(false)
@@ -245,11 +253,24 @@ describe('Worldwide Radio', () => {
     expect(fireEvent.keyDown(window, { key: ' ' })).toBe(false)
     expect(pause).toHaveBeenCalledOnce()
 
-    expect(fireEvent.keyDown(window, { key: 'Tab' })).toBe(false)
+    expect(fireEvent.keyDown(window, { key: 'Tab' })).toBe(true)
+    expect(fireEvent.keyDown(window, { key: 'ArrowRight' })).toBe(false)
     expect(play).toHaveBeenCalledTimes(2)
     expect(
       screen.getByRole('region', { name: /now playing/i }),
     ).toHaveTextContent(/kexp/i)
+
+    expect(fireEvent.keyDown(window, { key: 'ArrowLeft' })).toBe(false)
+    expect(
+      screen.getByRole('region', { name: /now playing/i }),
+    ).toHaveTextContent(/radio paradise/i)
+    const playsBeforeControl = play.mock.calls.length
+    fireEvent.keyDown(screen.getByRole('slider', { name: /volume/i }), {
+      key: 'ArrowRight',
+    })
+    expect(play).toHaveBeenCalledTimes(playsBeforeControl)
+    expect(fireEvent.keyDown(window, { key: ']' })).toBe(true)
+    expect(fireEvent.keyDown(window, { key: '[' })).toBe(true)
 
     fireEvent.keyDown(window, { key: 'ArrowUp' })
     expect(screen.getByRole('slider', { name: /volume/i })).toHaveValue('40')
@@ -300,7 +321,7 @@ describe('Worldwide Radio', () => {
     )
 
     const stationList = await screen.findByRole('list', {
-      name: /stations in usa/i,
+      name: /stations in united states/i,
     })
     expect(within(stationList).getByText(/kexp 90\.3 fm/i)).toBeInTheDocument()
     expect(within(stationList).getByText(/wfmu freeform/i)).toBeInTheDocument()

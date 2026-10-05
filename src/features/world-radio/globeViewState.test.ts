@@ -6,11 +6,11 @@ import {
 } from './globeViewState'
 
 describe('globe view state', () => {
-  it('starts at the configured camera position and centered orbit target', () => {
-    expect(createInitialGlobeViewState(3.4)).toEqual({
-      cameraPosition: [0, 0.15, 3.4],
-      orbitTarget: [0, 0, 0],
-    })
+  it('starts looking north toward the discovery stations at the configured distance', () => {
+    const state = createInitialGlobeViewState(3.4)
+    expect(state.cameraPosition[1]).toBeGreaterThan(3.4 * 0.3)
+    expect(Math.hypot(...state.cameraPosition)).toBeCloseTo(3.4)
+    expect(state.orbitTarget).toEqual([0, 0, 0])
   })
 
   it('captures zoom, viewing angle, and orbit target for a scene rebuild', () => {

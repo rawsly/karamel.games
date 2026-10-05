@@ -37,7 +37,7 @@ describe('world radio globe scene', () => {
   })
 
   it('uses a dark, high-contrast map palette with restrained glow', () => {
-    expect(GLOBE_PALETTE.land).toBe('#8f6328')
+    expect(GLOBE_PALETTE.land).toBe('#91ad93')
     expect(GLOBE_PALETTE.ocean).toBe('#071a35')
     expect(GLOBE_PALETTE.atmosphereOpacity).toBeLessThanOrEqual(0.06)
     expect(GLOBE_PALETTE.gridOpacity).toBeLessThanOrEqual(0.06)

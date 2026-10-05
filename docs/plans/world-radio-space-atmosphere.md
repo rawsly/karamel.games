@@ -1,0 +1,5 @@
+# World Radio space atmosphere
+
+Add a local CSS/vector decorative backdrop: a warm sun peeking from the edge, a cratered moon, a distant ringed planet, restrained stars, and a soft nebula glow. Keep Earth as the main interactive object. Decorations are static, hidden from assistive technology, and ignore pointer events; no imagery downloads or animation are needed. Adapt scale and positions on narrow screens without moving controls. First add a failing browser regression for the backdrop and unaffected station interaction, then implement. Inspect desktop/mobile screenshots and run tests, type checking, lint, formatting, and production build.
+
+Implemented on `codex/world-radio-space-atmosphere`. The new browser regression failed before implementation and passed afterward, covering decorative accessibility, pointer behavior, station selection, narrow-screen overflow, and static rendering with reduced motion. Desktop/mobile screenshots were inspected. Passed 146 unit/component tests, 16 browser journeys, type checking, lint, whole-project formatting, production build, and diff checks. The existing non-blocking bundle-size warning remains. No deployment performed.
