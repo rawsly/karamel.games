@@ -25,6 +25,11 @@ export const DEFAULT_ROOM_SETTINGS: RoomSettings = {
 export function isCategory(value: unknown): value is DrawingCategory {
   return DRAWING_CATEGORIES.some((category) => category.id === value)
 }
+export function isDrawingRoomId(value: unknown): value is string {
+  return (
+    typeof value === 'string' && /^(?:[a-z0-9]{6}|[a-f0-9]{32})$/.test(value)
+  )
+}
 export type PublicDrawingRoom = {
   room: string
   host: string

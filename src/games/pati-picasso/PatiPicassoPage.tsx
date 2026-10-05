@@ -6,7 +6,10 @@ import { drawingCopy } from './copy'
 import { useDrawingRoom } from './useDrawingRoom'
 import { DrawingBoard } from './DrawingBoard'
 import { DrawingLobbyEntry, type StudioSettings } from './DrawingLobbyEntry'
-import { DEFAULT_ROOM_SETTINGS } from '../../../server/drawingSettings'
+import {
+  DEFAULT_ROOM_SETTINGS,
+  isDrawingRoomId,
+} from '../../../server/drawingSettings'
 import { DrawingRoundPanel } from './DrawingRoundPanel'
 import { RoomConfiguration } from './RoomConfiguration'
 import { BRUSH_SIZES, DRAWING_COLORS, drawingShortcut } from './drawingTools'
@@ -21,7 +24,7 @@ export function PatiPicassoPage({ language }: { language: Language }) {
   const c = drawingCopy[language]
   const [params, setParams] = useSearchParams()
   const room = params.get('room') ?? ''
-  const validRoom = /^[a-f0-9]{32}$/.test(room)
+  const validRoom = isDrawingRoomId(room)
   const [name, setName] = useState('')
   const [settings, setSettings] = useState<StudioSettings>(() => ({
     ...DEFAULT_ROOM_SETTINGS,
@@ -46,6 +49,7 @@ export function PatiPicassoPage({ language }: { language: Language }) {
   })
   const {
     state,
+    joinedRoom,
     you,
     board,
     status,
@@ -109,18 +113,21 @@ export function PatiPicassoPage({ language }: { language: Language }) {
     state?.phase === 'drawing' &&
     state.eligible.includes(you) &&
     !state.solved.includes(you)
-  const invite = new URL(`/pati-picasso?room=${room}`, window.location.origin)
-    .href
+  const invite = new URL(
+    `/pati-picasso?room=${joinedRoom || room}`,
+    window.location.origin,
+  ).href
   function enter() {
     if (!muted) sounds.unlock()
-    const id = validRoom ? room : crypto.randomUUID().replaceAll('-', '')
-    if (!validRoom) setParams({ room: id }, { replace: true })
-    connect({
-      type: validRoom ? 'join' : 'create',
-      room: id,
-      name: name.trim(),
-      ...settings,
-    })
+    connect(
+      {
+        type: validRoom ? 'join' : 'create',
+        ...(validRoom ? { room } : {}),
+        name: name.trim(),
+        ...settings,
+      },
+      (id) => setParams({ room: id }, { replace: true }),
+    )
   }
   function exit() {
     leave()

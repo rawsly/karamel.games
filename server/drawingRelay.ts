@@ -5,9 +5,11 @@ import type { Duplex } from 'node:stream'
 import { Buffer } from 'node:buffer'
 import { WebSocket, WebSocketServer } from 'ws'
 import { DrawingGame } from './drawingGame.ts'
+import { allocateDrawingRoomId } from './drawingRoomId.ts'
 import {
   DEFAULT_ROOM_SETTINGS,
   isCategory,
+  isDrawingRoomId,
   type PublicDrawingRoom,
 } from './drawingSettings.ts'
 
@@ -63,6 +65,7 @@ export function attachDrawingRelay(server: Server, options: Options) {
           ws,
           value ?? {
             type: 'state',
+            room,
             you: c.id,
             state: game.view(c.id),
             now: Date.now(),
@@ -181,9 +184,9 @@ export function attachDrawingRelay(server: Server, options: Options) {
         return
       }
       if (!c.room && (v.type === 'join' || v.type === 'create')) {
+        const automaticId = v.type === 'create' && v.room === undefined
         if (
-          typeof v.room !== 'string' ||
-          !/^[a-f0-9]{32}$/.test(v.room) ||
+          (!automaticId && !isDrawingRoomId(v.room)) ||
           typeof v.name !== 'string' ||
           !v.name.trim() ||
           [...v.name.trim()].length > 20 ||
@@ -192,6 +195,7 @@ export function attachDrawingRelay(server: Server, options: Options) {
           ws.close(1008, 'Invalid join')
           return
         }
+        let room = typeof v.room === 'string' ? v.room : ''
         if (v.type === 'create') {
           const maxPlayers =
             v.maxPlayers === undefined
@@ -206,7 +210,7 @@ export function attachDrawingRelay(server: Server, options: Options) {
               ? DEFAULT_ROOM_SETTINGS.category
               : v.category
           if (
-            rooms.has(v.room) ||
+            rooms.has(room) ||
             rooms.size >= 128 ||
             !['en', 'tr'].includes(String(v.language)) ||
             typeof v.target !== 'number' ||
@@ -224,8 +228,13 @@ export function attachDrawingRelay(server: Server, options: Options) {
             send(ws, { type: 'error', code: 'unavailable' })
             return
           }
+          if (automaticId) room = allocateDrawingRoomId(rooms) ?? ''
+          if (!room) {
+            send(ws, { type: 'error', code: 'unavailable' })
+            return
+          }
           rooms.set(
-            v.room,
+            room,
             new DrawingGame(
               v.language as 'en' | 'tr',
               v.target,
@@ -234,15 +243,16 @@ export function attachDrawingRelay(server: Server, options: Options) {
             ),
           )
         }
-        const game = rooms.get(v.room)
+        const game = rooms.get(room)
         if (!game || !game.join(c.id, v.name.trim())) {
           send(ws, { type: 'error', code: game ? 'full' : 'missing' })
           return
         }
         clearTimeout(c.timer)
-        c.room = v.room
+        c.room = room
         send(ws, {
           type: 'state',
+          room,
           you: c.id,
           state: game.view(c.id),
           now,

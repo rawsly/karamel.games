@@ -62,6 +62,10 @@ Public studios load automatically and refresh every 15 seconds while the directo
 
 Inside a studio, **Studio settings** shows the shared server-confirmed visibility, word language, category, player limit, and winning score to every participant throughout the lobby and game. These settings are read-only; create a fresh studio to change them.
 
+New invitations use six-character room codes, for example `/pati-picasso?room=k7m2pa`. The server assigns an unused code before the link appears; collisions cannot overwrite or join another studio. Existing 32-character invitations still work. Rooms remain temporary, and anyone with the link can join: the code is an invitation, not a password.
+
 Açık atölyeler otomatik yüklenir; liste sekmesi görünürken 15 saniyede bir ve sekmeye dönünce yenilenir. Ev sahibi aynı site adresindeki başka bir sekmede bağlı kalmalıdır; her yerel geliştirme sunucusunun odaları ayrıdır. Son oyuncu ayrılınca atölye kapanır. Kelime dili ve kategori birlikte filtrelenebilir; yenileme seçimleri korur. Eşleşen/toplam atölye sayısı filtrelerin odaları gizlediğini açıklar; Filtreleri temizle tüm listeyi gösterir. Elle yenileme de kullanılabilir.
 
 Odanın içindeki **Atölye ayarları**, sunucunun doğruladığı görünürlük, kelime dili, kategori, oyuncu sınırı ve kazandıran puanı lobi ve oyun boyunca herkese gösterir. Ayarlar salt okunurdur; değiştirmek için yeni atölye oluştur.
+
+Yeni davetlerde altı karakterli oda kodları kullanılır: örneğin `/pati-picasso?room=k7m2pa`. Bağlantı gösterilmeden önce sunucu kullanılmayan bir kod atar; kod çakışması başka bir atölyeyi değiştiremez veya ona katılamaz. Eski 32 karakterli davetler çalışmaya devam eder. Odalar geçicidir ve bağlantısı olan herkes katılabilir; kod bir davettir, parola değildir.

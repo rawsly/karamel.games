@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { DrawingState, Stroke } from '../../../server/drawingGame'
 import type { RoomSettings } from '../../../server/drawingSettings'
+import { isDrawingRoomId } from '../../../server/drawingSettings'
 
 export function useDrawingRoom() {
   const socket = useRef<WebSocket | null>(null)
   const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [state, setState] = useState<DrawingState | null>(null)
   const [you, setYou] = useState('')
+  const [joinedRoom, setJoinedRoom] = useState('')
   const [board, setBoard] = useState<Stroke[]>([])
   const [status, setStatus] = useState<
     'idle' | 'connecting' | 'connected' | 'failed'
@@ -30,6 +32,7 @@ export function useDrawingRoom() {
     socket.current = null
     old?.close()
     setState(null)
+    setJoinedRoom('')
     setBoard([])
     setStatus('idle')
     setError('')
@@ -37,16 +40,18 @@ export function useDrawingRoom() {
   function connect(
     frame: {
       type: 'create' | 'join'
-      room: string
+      room?: string
       name: string
       language?: 'en' | 'tr'
       target?: number
     } & Partial<RoomSettings>,
+    onJoined?: (room: string) => void,
   ) {
     leave()
     setStatus('connecting')
     const url = new URL('/ws/drawing', window.location.href)
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
+    let announced = false
     try {
       const ws = new WebSocket(url)
       socket.current = ws
@@ -77,6 +82,7 @@ export function useDrawingRoom() {
         try {
           const value = JSON.parse(event.data) as {
             type: string
+            room?: string
             you: string
             state: DrawingState
             now: number
@@ -85,6 +91,11 @@ export function useDrawingRoom() {
             code: string
           }
           if (value.type === 'state') {
+            if (!announced && isDrawingRoomId(value.room)) {
+              announced = true
+              setJoinedRoom(value.room)
+              onJoined?.(value.room)
+            }
             clearTimeout(timeout.current)
             setStatus('connected')
             setYou(value.you)
@@ -113,6 +124,7 @@ export function useDrawingRoom() {
   }
   return {
     state,
+    joinedRoom,
     you,
     board,
     status,

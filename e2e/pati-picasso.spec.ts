@@ -35,6 +35,9 @@ test('invite friends, synchronize drawing, guess, win and rematch', async ({
     await configure(a)
     await a.getByRole('button', { name: 'Create a lobby', exact: true }).click()
     await expect(a.getByLabel('Invite link')).toBeVisible()
+    await expect(a.getByLabel('Invite link')).toHaveValue(
+      /\/pati-picasso\?room=[a-z0-9]{6}$/,
+    )
     await b.goto(await a.getByLabel('Invite link').inputValue())
     await b.getByLabel('Your cat name').fill('Whiskers')
     await b.getByRole('button', { name: 'Join lobby', exact: true }).click()
