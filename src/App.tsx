@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 
 import { EnigmaPage } from './features/enigma/EnigmaPage'
+import { EnigmaIllustration } from './features/enigma/EnigmaIllustration'
 import { PasswordGamePage } from './games/password-game/PasswordGamePage'
 import { SudokuPage } from './games/sudoku/SudokuPage'
 import {
@@ -303,16 +304,19 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
         <div className="grid gap-7">
           <Link
             to="/enigma"
-            className={`${focusRing} rounded-[2rem] border-2 border-ink bg-lemon p-8 shadow-[6px_7px_0_#2d1b29]`}
+            className={`${focusRing} group grid items-center gap-6 overflow-hidden rounded-[2rem] border-2 border-ink bg-lemon p-6 shadow-[6px_7px_0_#2d1b29] transition duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_#2d1b29] motion-reduce:transform-none sm:grid-cols-[minmax(0,1fr)_16rem] sm:p-8`}
           >
-            <h3 className="text-3xl font-black">
-              {language === 'tr' ? 'Enigma odası' : 'The Enigma room'}
-            </h3>
-            <p className="mt-3">
-              {language === 'tr'
-                ? 'Makinenizi ayarlayın, mesajları şifreleyin ve aynı ayarlarla çözün. →'
-                : 'Set your machine, encrypt messages, and decode with matching settings. →'}
-            </p>
+            <div>
+              <h3 className="text-3xl font-black">
+                {language === 'tr' ? 'Enigma odası' : 'The Enigma room'}
+              </h3>
+              <p className="mt-3">
+                {language === 'tr'
+                  ? 'Makinenizi ayarlayın, mesajları şifreleyin ve aynı ayarlarla çözün. →'
+                  : 'Set your machine, encrypt messages, and decode with matching settings. →'}
+              </p>
+            </div>
+            <EnigmaIllustration />
           </Link>
           <WorldRadioCard language={language} />
           <SudokuCard language={language} />

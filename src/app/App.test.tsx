@@ -58,6 +58,16 @@ function LocationProbe() {
 }
 
 describe('homepage', () => {
+  it('illustrates the Enigma card without adding redundant accessible content', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+    const art = screen.getByTestId('enigma-card-illustration')
+    expect(art).toHaveAttribute('aria-hidden', 'true')
+    expect(art.closest('a')).toHaveAttribute('href', '/enigma')
+  })
   it('introduces karamel.games and its first game in the shared page shell', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
