@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Language } from '../../i18n/language'
 import { Karamel } from '../../ui/Karamel'
 import { drawingCopy } from './copy'
 import { useDrawingRoom } from './useDrawingRoom'
-import { DrawingBoard } from './DrawingBoard'
+import { DrawingBoard, type DrawingBoardHandle } from './DrawingBoard'
 import { DrawingLobbyEntry, type StudioSettings } from './DrawingLobbyEntry'
 import {
   DEFAULT_ROOM_SETTINGS,
@@ -38,6 +38,7 @@ export function PatiPicassoPage({ language }: { language: Language }) {
   const [copied, setCopied] = useState(false)
   const [clock, setClock] = useState(Date.now)
   const messages = useRef<HTMLDivElement>(null)
+  const drawingBoard = useRef<DrawingBoardHandle>(null)
   const previousState = useRef<DrawingState | null>(null)
   const lastInk = useRef(colors[0])
   const [sounds] = useState(() => new DrawingSounds())
@@ -81,6 +82,11 @@ export function PatiPicassoPage({ language }: { language: Language }) {
     previousState.current = state
   }, [state, sounds, muted])
   useEffect(() => () => sounds.dispose(), [sounds])
+  const undo = useCallback(() => {
+    if (!drawing) return
+    drawingBoard.current?.finishStroke()
+    send({ type: 'undo', round: state?.round })
+  }, [drawing, send, state?.round])
   useEffect(() => {
     if (!drawing) return
     function keydown(event: KeyboardEvent) {
@@ -102,6 +108,7 @@ export function PatiPicassoPage({ language }: { language: Language }) {
             ],
         )
       else if (action.kind === 'tool') setTool(action.tool)
+      else if (action.kind === 'undo') undo()
       else {
         setTool('brush')
         setColor((previous) =>
@@ -111,7 +118,7 @@ export function PatiPicassoPage({ language }: { language: Language }) {
     }
     window.addEventListener('keydown', keydown)
     return () => window.removeEventListener('keydown', keydown)
-  }, [drawing])
+  }, [drawing, undo])
   const canGuess =
     active &&
     state?.phase === 'drawing' &&
@@ -296,6 +303,7 @@ export function PatiPicassoPage({ language }: { language: Language }) {
               />
               <div className="pp-board-wrap">
                 <DrawingBoard
+                  ref={drawingBoard}
                   strokes={board}
                   enabled={Boolean(drawing)}
                   color={color}
@@ -317,6 +325,25 @@ export function PatiPicassoPage({ language }: { language: Language }) {
                 )}
               </div>
               <div className="pp-tools pp-panel">
+                <button
+                  type="button"
+                  className="pp-undo"
+                  aria-label={c.undo}
+                  title={c.undo}
+                  disabled={!drawing || board.length === 0}
+                  onClick={undo}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
                 <fieldset disabled={!drawing} className="pp-tool-modes">
                   <legend className="sr-only">{c.tool}</legend>
                   <button

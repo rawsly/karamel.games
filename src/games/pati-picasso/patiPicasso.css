@@ -766,3 +766,17 @@
   background: #fff0cf;
   border-color: #2d1b29;
 }
+
+.pp-undo {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #d1c4ce;
+  border-radius: 10px;
+  background: white;
+}
+.pp-undo svg {
+  width: 24px;
+  height: 24px;
+}

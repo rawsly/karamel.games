@@ -46,7 +46,7 @@ export const drawingCopy = {
     soundOn: 'Sound on',
     soundOff: 'Sound off',
     shortcutHelp:
-      'Drawer shortcuts: B brush · F bucket · 1–8 colors · Z / X (or [ / ]) brush size · E eraser. Click the board first. Typing fields keep their normal keys.',
+      'Drawer shortcuts: Ctrl+Z / Cmd+Z undo · B brush · F bucket · 1–8 colors · Z / X (or [ / ]) brush size · E eraser. Click the board first. Typing fields keep their normal keys.',
     intro: 'A little sketch. A wild guess. A room full of clever cats.',
     tag: 'DRAW · GUESS · PURR',
     name: 'Your cat name',
@@ -76,6 +76,7 @@ export const drawingCopy = {
     color: 'Ink color',
     brush: 'Brush size',
     tool: 'Drawing tool',
+    undo: 'Undo (Ctrl+Z / Cmd+Z)',
     brushTool: 'Brush (B)',
     bucketTool: 'Paint bucket (F)',
     bucketHelp:
@@ -164,7 +165,7 @@ export const drawingCopy = {
     soundOn: 'Ses açık',
     soundOff: 'Ses kapalı',
     shortcutHelp:
-      'Çizenin kısayolları: B fırça · F kova · 1–8 renkler · Z / X (veya [ / ]) fırça kalınlığı · E silgi. Önce tahtaya tıkla. Yazı alanlarının normal tuşları korunur.',
+      'Çizenin kısayolları: Ctrl+Z / Cmd+Z geri al · B fırça · F kova · 1–8 renkler · Z / X (veya [ / ]) fırça kalınlığı · E silgi. Önce tahtaya tıkla. Yazı alanlarının normal tuşları korunur.',
     intro: 'Bir küçük çizim. Bir çılgın tahmin. Bir oda dolusu zeki kedi.',
     tag: 'ÇİZ · TAHMİN ET · MIRILDA',
     name: 'Kedi adın',
@@ -194,6 +195,7 @@ export const drawingCopy = {
     color: 'Kalem rengi',
     brush: 'Fırça kalınlığı',
     tool: 'Çizim aracı',
+    undo: 'Geri al (Ctrl+Z / Cmd+Z)',
     brushTool: 'Fırça (B)',
     bucketTool: 'Boya kovası (F)',
     bucketHelp:

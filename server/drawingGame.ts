@@ -2,7 +2,12 @@ import { randomInt } from 'node:crypto'
 import { DEFAULT_ROOM_SETTINGS, type RoomSettings } from './drawingSettings.ts'
 import { getDrawingWords } from './drawingWords.ts'
 
-export type Stroke = { color: string; size: number; points: [number, number][] }
+export type Stroke = {
+  color: string
+  size: number
+  points: [number, number][]
+  gesture?: string
+}
 export type Fill = { kind: 'fill'; color: string; point: [number, number] }
 export type BoardOperation = Stroke | Fill
 export type Player = { id: string; name: string; score: number }
@@ -241,6 +246,9 @@ export class DrawingGame {
     const s = input as Stroke
     if (
       !/^#[a-fA-F0-9]{6}$/.test(s.color) ||
+      (s.gesture !== undefined &&
+        (typeof s.gesture !== 'string' ||
+          !/^[a-z0-9-]{1,40}$/.test(s.gesture))) ||
       ![4, 8, 16, 24].includes(s.size) ||
       !Array.isArray(s.points) ||
       s.points.length < 1 ||
@@ -262,6 +270,7 @@ export class DrawingGame {
       color: s.color,
       size: s.size,
       points: s.points.map((p) => [p[0], p[1]]),
+      ...(s.gesture === undefined ? {} : { gesture: s.gesture }),
     })
     this.pointCount += s.points.length
     return true
@@ -269,6 +278,28 @@ export class DrawingGame {
   clear(id: string) {
     if (id !== this.state.drawer || this.state.phase !== 'drawing') return false
     this.clearBoard()
+    return true
+  }
+  undo(id: string) {
+    if (id !== this.state.drawer || this.state.phase !== 'drawing') return false
+    const last = this.strokes.at(-1)
+    if (!last) return false
+    const gesture = 'kind' in last ? undefined : last.gesture
+    do {
+      const removed = this.strokes.pop()!
+      if ('kind' in removed) {
+        this.fillCount--
+        this.pointCount--
+      } else this.pointCount -= removed.points.length
+      const previous = this.strokes.at(-1)
+      if (
+        !gesture ||
+        !previous ||
+        'kind' in previous ||
+        previous.gesture !== gesture
+      )
+        break
+    } while (this.strokes.length)
     return true
   }
   fill(id: string, input: unknown) {

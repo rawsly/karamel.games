@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
-import type { PointerEvent } from 'react'
+import { useEffect, useImperativeHandle, useRef } from 'react'
+import type { PointerEvent, Ref } from 'react'
 import type { Stroke, Fill, BoardOperation } from '../../../server/drawingGame'
 import { bucketPaint } from './bucketPaint'
+export type DrawingBoardHandle = { finishStroke: () => void }
 
 export function DrawingBoard({
   strokes,
@@ -12,6 +13,7 @@ export function DrawingBoard({
   onStroke,
   tool,
   onFill,
+  ref,
 }: {
   strokes: BoardOperation[]
   tool: 'brush' | 'bucket'
@@ -21,11 +23,13 @@ export function DrawingBoard({
   size: number
   label: string
   onStroke: (stroke: Stroke) => void
+  ref?: Ref<DrawingBoardHandle>
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const rendered = useRef<BoardOperation[]>([])
   const draft = useRef<Stroke | null>(null)
   const pointer = useRef<number | null>(null)
+  const gesture = useRef(0)
   const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined)
   const sender = useRef(onStroke)
   useEffect(() => {
@@ -100,6 +104,19 @@ export function DrawingBoard({
     if (e.currentTarget.hasPointerCapture(e.pointerId))
       e.currentTarget.releasePointerCapture(e.pointerId)
   }
+  useImperativeHandle(ref, () => ({
+    finishStroke() {
+      clearInterval(timer.current)
+      flush(true)
+      const activePointer = pointer.current
+      pointer.current = null
+      if (
+        activePointer !== null &&
+        canvas.current?.hasPointerCapture(activePointer)
+      )
+        canvas.current.releasePointerCapture(activePointer)
+    },
+  }))
   return (
     <canvas
       ref={canvas}
@@ -124,7 +141,12 @@ export function DrawingBoard({
         }
         e.currentTarget.setPointerCapture(e.pointerId)
         pointer.current = e.pointerId
-        draft.current = { color, size, points: [point(e)] }
+        draft.current = {
+          color,
+          size,
+          points: [point(e)],
+          gesture: `stroke-${++gesture.current}`,
+        }
         timer.current = setInterval(() => flush(), 40)
       }}
       onPointerMove={(e) => {

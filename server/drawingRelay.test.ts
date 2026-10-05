@@ -181,6 +181,13 @@ it('isolates lobbies, hides words, rejects guest starts, synchronizes ink and bl
   })
   await expect.poll(() => b.frames.some((f) => f.type === 'fill')).toBe(true)
   expect(c.frames.some((f) => f.type === 'fill')).toBe(false)
+  a.send({ type: 'undo', round: 999 })
+  b.send({ type: 'undo', round: 1 })
+  await new Promise((resolve) => setTimeout(resolve, 30))
+  expect(b.frames.some((f) => f.type === 'board')).toBe(false)
+  a.send({ type: 'undo', round: 1 })
+  await expect.poll(() => b.frames.some((f) => f.type === 'board')).toBe(true)
+  expect(c.frames.some((f) => f.type === 'board')).toBe(false)
   b.send({ type: 'guess', text: 'cat', round: 1 })
   await expect.poll(() => b.frames.at(-1)?.state?.phase).toBe('finished')
   const foreign = new WebSocket(`ws://127.0.0.1:${address.port}/ws/drawing`, {

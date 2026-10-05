@@ -271,7 +271,7 @@ export function attachDrawingRelay(server: Server, options: Options) {
       if (game.tick(now)) broadcast(c.room, undefined, true)
       const before = game.view(c.id)
       if (
-        ['stroke', 'fill', 'guess', 'clear', 'select'].includes(
+        ['stroke', 'fill', 'guess', 'clear', 'undo', 'select'].includes(
           String(v.type),
         ) &&
         v.round !== before.round
@@ -309,6 +309,9 @@ export function attachDrawingRelay(server: Server, options: Options) {
         if (game.draw(c.id, v.stroke))
           broadcast(c.room, { type: 'stroke', stroke: game.strokes.at(-1) })
         else send(ws, { type: 'error', code: 'ink' })
+      } else if (v.type === 'undo') {
+        if (game.undo(c.id))
+          broadcast(c.room, { type: 'board', board: game.strokes })
       } else if (v.type === 'clear') {
         if (game.clear(c.id)) broadcast(c.room, { type: 'clear' })
       } else {

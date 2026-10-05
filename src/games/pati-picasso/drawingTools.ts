@@ -14,13 +14,12 @@ type Shortcut =
   | { kind: 'size'; direction: 1 | -1 }
   | { kind: 'eraser' }
   | { kind: 'tool'; tool: 'brush' | 'bucket' }
+  | { kind: 'undo' }
 export function drawingShortcut(event: KeyboardEvent): Shortcut | null {
   if (
     event.defaultPrevented ||
     event.repeat ||
     event.isComposing ||
-    event.ctrlKey ||
-    event.metaKey ||
     event.altKey ||
     event.shiftKey
   )
@@ -29,10 +28,13 @@ export function drawingShortcut(event: KeyboardEvent): Shortcut | null {
   if (
     target instanceof Element &&
     target.closest(
-      'input,textarea,select,button,a,[role="slider"],[role="textbox"],[contenteditable]:not([contenteditable="false"])',
+      'input,textarea,select,[role="slider"],[role="textbox"],[contenteditable]:not([contenteditable="false"])',
     )
   )
     return null
+  if (event.ctrlKey || event.metaKey)
+    return event.key.toLowerCase() === 'z' ? { kind: 'undo' } : null
+  if (target instanceof Element && target.closest('button,a')) return null
   if (/^[1-8]$/.test(event.key))
     return { kind: 'color', index: Number(event.key) - 1 }
   if (['[', ']', 'z', 'x'].includes(event.key.toLowerCase()))

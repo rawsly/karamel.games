@@ -1,5 +1,21 @@
 import { expect, it } from 'vitest'
 import { drawingShortcut } from './drawingTools'
+it('handles drawing undo for Ctrl and Cmd without overriding native editing or redo', () => {
+  for (const modifier of [{ ctrlKey: true }, { metaKey: true }]) {
+    expect(
+      drawingShortcut(new KeyboardEvent('keydown', { key: 'z', ...modifier })),
+    ).toEqual({ kind: 'undo' })
+    expect(
+      drawingShortcut(
+        new KeyboardEvent('keydown', { key: 'z', shiftKey: true, ...modifier }),
+      ),
+    ).toBeNull()
+    const input = document.createElement('input')
+    const event = new KeyboardEvent('keydown', { key: 'z', ...modifier })
+    input.dispatchEvent(event)
+    expect(drawingShortcut(event)).toBeNull()
+  }
+})
 it('maps colors, size cycling and eraser without stealing editing or native control keys', () => {
   expect(drawingShortcut(new KeyboardEvent('keydown', { key: 'z' }))).toEqual({
     kind: 'size',

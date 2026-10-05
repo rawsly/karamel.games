@@ -87,10 +87,14 @@ test('bucket fills a closed triangle, background and late-join board without cha
     await canvas.scrollIntoViewIfNeeded()
     const touchBox = await canvas.boundingBox()
     if (!touchBox) throw Error('canvas')
-    await host.touchscreen.tap(
-      touchBox.x + (100 / 900) * touchBox.width,
-      touchBox.y + (250 / 600) * touchBox.height,
-    )
+    // Separate fills by the protocol's 300 ms cooldown.
+    await host.waitForTimeout(300)
+    await canvas.tap({
+      position: {
+        x: (100 / 900) * touchBox.width,
+        y: (250 / 600) * touchBox.height,
+      },
+    })
     await expect.poll(() => pixel(guest, 10, 10)).toEqual([73, 123, 184, 255])
     expect(await pixel(guest, 350, 250)).toEqual([77, 155, 115, 255])
     await canvas.focus()
@@ -109,6 +113,48 @@ test('bucket fills a closed triangle, background and late-join board without cha
     await expect.poll(() => pixel(late, 380, 250)).toEqual([224, 100, 88, 255])
     expect(await pixel(late, 350, 250)).toEqual([77, 155, 115, 255])
     expect(await pixel(late, 10, 10)).toEqual([73, 123, 184, 255])
+    const undo = host.getByRole('button', {
+      name: 'Undo (Ctrl+Z / Cmd+Z)',
+      exact: true,
+    })
+    await expect(
+      guest.getByRole('button', { name: 'Undo (Ctrl+Z / Cmd+Z)', exact: true }),
+    ).toBeDisabled()
+    await undo.click()
+    await expect.poll(() => pixel(guest, 380, 250)).toEqual([77, 155, 115, 255])
+    await expect.poll(() => pixel(late, 380, 250)).toEqual([77, 155, 115, 255])
+    await canvas.focus()
+    await host.keyboard.press('Control+z')
+    await expect.poll(() => pixel(guest, 10, 10)).toEqual([0, 0, 0, 0])
+    expect(await pixel(guest, 350, 250)).toEqual([77, 155, 115, 255])
+    await host.keyboard.press('Meta+z')
+    await expect.poll(() => pixel(guest, 350, 250)).toEqual([0, 0, 0, 0])
+    expect(await pixel(guest, 350, 150)).toEqual([45, 27, 41, 255])
+    await undo.click()
+    await expect.poll(() => pixel(guest, 350, 150)).toEqual([0, 0, 0, 0])
+    await expect(undo).toBeDisabled()
+    await canvas.scrollIntoViewIfNeeded()
+    const undoBox = await canvas.boundingBox()
+    if (!undoBox) throw Error('canvas')
+    await host.mouse.move(
+      undoBox.x + undoBox.width / 3,
+      undoBox.y + undoBox.height / 2,
+    )
+    await host.mouse.down()
+    await host.mouse.move(
+      undoBox.x + undoBox.width / 2,
+      undoBox.y + undoBox.height / 2,
+      { steps: 40 },
+    )
+    await expect.poll(() => pixel(guest, 350, 300)).toEqual([224, 100, 88, 255])
+    await host.keyboard.press('Control+z')
+    await host.mouse.up()
+    await expect.poll(() => pixel(guest, 350, 300)).toEqual([0, 0, 0, 0])
+    await expect(undo).toBeDisabled()
+    await late.reload()
+    await late.getByLabel('Your cat name').fill('Undo watcher')
+    await late.getByRole('button', { name: 'Join lobby', exact: true }).click()
+    await expect.poll(() => pixel(late, 350, 300)).toEqual([0, 0, 0, 0])
     await canvas.focus()
     await host.keyboard.press('f')
     await expect(

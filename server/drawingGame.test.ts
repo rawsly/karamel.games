@@ -12,6 +12,50 @@ function game(target = 1000) {
   return room
 }
 describe('authoritative drawing game', () => {
+  it('undoes a whole streamed gesture or fill, preserves previous work and restores capacity', () => {
+    const room = game()
+    expect(room.undo('a')).toBe(false)
+    const stroke = {
+      color: '#000000',
+      size: 8,
+      points: [
+        [0, 0],
+        [0.5, 0.5],
+      ],
+      gesture: 'first',
+    }
+    room.draw('a', stroke)
+    room.draw('a', { ...stroke, gesture: 'second' })
+    room.draw('a', { ...stroke, gesture: 'second' })
+    expect(room.undo('b')).toBe(false)
+    expect(room.undo('a')).toBe(true)
+    expect(room.strokes).toHaveLength(1)
+    expect(room.strokes[0]).toEqual(stroke)
+    for (let i = 0; i < 32; i++)
+      room.fill('a', { color: '#4d9b73', point: [0, 0] })
+    expect(room.fill('a', { color: '#4d9b73', point: [0, 0] })).toBe(false)
+    room.undo('a')
+    expect(room.fill('a', { color: '#4d9b73', point: [0, 0] })).toBe(true)
+    room.clear('a')
+    expect(room.undo('a')).toBe(false)
+    room.draw('a', {
+      ...stroke,
+      points: Array.from({ length: 32 }, () => [0, 0]),
+      gesture: undefined,
+    })
+    for (let i = 1; i < 375; i++)
+      room.draw('a', {
+        ...stroke,
+        points: Array.from({ length: 32 }, () => [0, 0]),
+        gesture: undefined,
+      })
+    expect(room.draw('a', stroke)).toBe(false)
+    room.undo('a')
+    expect(room.draw('a', stroke)).toBe(true)
+    room.guess('b', 'cat', 1)
+    room.guess('c', 'cat', 2)
+    expect(room.undo('a')).toBe(false)
+  })
   it('validates bucket fills, preserves their order with strokes, caps them and clears them', () => {
     const room = game()
     const fill = { color: '#4d9b73', point: [0.5, 0.5] }

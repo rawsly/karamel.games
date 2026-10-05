@@ -112,7 +112,10 @@ export function useDrawingRoom() {
             setBoard((previous) => [...previous, value.stroke])
           else if (value.type === 'fill')
             setBoard((previous) => [...previous, value.fill])
-          else if (value.type === 'clear') setBoard([])
+          else if (value.type === 'board' && value.board) {
+            setBoard(value.board)
+            setError('')
+          } else if (value.type === 'clear') setBoard([])
           else if (value.type === 'error') {
             setError(value.code)
             if (['missing', 'full', 'unavailable'].includes(value.code)) {
