@@ -9,6 +9,27 @@ test.beforeEach(async ({ page }) => {
   )
 })
 
+test('shows the homepage turntable on desktop and mobile', async ({
+  page,
+}, testInfo) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    const card = page.getByRole('link', { name: /The record room/ })
+    await expect(
+      card.getByTestId('record-player-card-illustration'),
+    ).toBeVisible()
+    await card.screenshot({
+      path: testInfo.outputPath(`turntable-${width}.png`),
+    })
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width)
+    await card.click()
+    await expect(page).toHaveURL(/\/record-player$/)
+  }
+})
+
 test('toggles shuffle and loop while preserving listening history', async ({
   page,
 }) => {
