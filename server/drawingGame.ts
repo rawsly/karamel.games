@@ -1,4 +1,6 @@
 import { randomInt } from 'node:crypto'
+import { DEFAULT_ROOM_SETTINGS, type RoomSettings } from './drawingSettings.ts'
+import { getDrawingWords } from './drawingWords.ts'
 
 export type Stroke = { color: string; size: number; points: [number, number][] }
 export type Player = { id: string; name: string; score: number }
@@ -6,7 +8,7 @@ export type DrawingState = {
   players: Player[]
   host: string
   drawer: string
-  phase: 'lobby' | 'drawing' | 'reveal' | 'finished'
+  phase: 'lobby' | 'choosing' | 'drawing' | 'reveal' | 'finished'
   word: string | null
   hint: string
   round: number
@@ -17,84 +19,29 @@ export type DrawingState = {
   winner: string
   winnerName: string
   language: 'en' | 'tr'
-  messages: { name: string; text: string; correct: boolean }[]
-}
-const words = {
-  en: [
-    'cat',
-    'kitten',
-    'yarn',
-    'fish',
-    'milk',
-    'sofa',
-    'mouse',
-    'whiskers',
-    'paw',
-    'basket',
-    'tiger',
-    'lion',
-    'pizza',
-    'bicycle',
-    'umbrella',
-    'rainbow',
-    'rocket',
-    'snowman',
-    'guitar',
-    'castle',
-    'sunflower',
-    'penguin',
-    'teapot',
-    'octopus',
-    'butterfly',
-    'watermelon',
-    'cactus',
-    'airplane',
-    'turtle',
-    'sailboat',
-  ],
-  tr: [
-    'kedi',
-    'yavru kedi',
-    'yumak',
-    'balık',
-    'süt',
-    'koltuk',
-    'fare',
-    'bıyık',
-    'pati',
-    'sepet',
-    'kaplan',
-    'aslan',
-    'pizza',
-    'bisiklet',
-    'şemsiye',
-    'gökkuşağı',
-    'roket',
-    'kardan adam',
-    'gitar',
-    'kale',
-    'ayçiçeği',
-    'penguen',
-    'çaydanlık',
-    'ahtapot',
-    'kelebek',
-    'karpuz',
-    'kaktüs',
-    'uçak',
-    'kaplumbağa',
-    'yelkenli',
-  ],
-}
+  choices: string[]
+  finishReason: '' | 'target' | 'words'
+  wordCount: number
+  messages: { id: number; name: string; text: string; correct: boolean }[]
+} & RoomSettings
 export class DrawingGame {
   private state: DrawingState
   private word = ''
   private turns: string[] = []
   strokes: Stroke[] = []
   private pointCount = 0
-  private choose: () => string
-  constructor(language: 'en' | 'tr', target: number, choose?: () => string) {
-    this.choose =
-      choose ?? (() => words[language][randomInt(words[language].length)])
+  private preferred?: () => string
+  private pool: string[]
+  private used = new Set<string>()
+  private messageId = 0
+  constructor(
+    language: 'en' | 'tr',
+    target: number,
+    choose?: () => string,
+    settings: RoomSettings = DEFAULT_ROOM_SETTINGS,
+  ) {
+    this.preferred = choose
+    this.pool = getDrawingWords(language, settings.category)
     this.state = {
       players: [],
       host: '',
@@ -111,11 +58,15 @@ export class DrawingGame {
       winnerName: '',
       language,
       messages: [],
+      choices: [],
+      finishReason: '',
+      wordCount: this.pool.length,
+      ...settings,
     }
   }
   join(id: string, name: string) {
     if (
-      this.state.players.length >= 8 ||
+      this.state.players.length >= this.state.maxPlayers ||
       this.state.players.some((p) => p.id === id)
     )
       return false
@@ -138,8 +89,9 @@ export class DrawingGame {
       this.state.drawer = ''
       this.clearBoard()
     } else if (
-      this.state.phase === 'drawing' &&
-      (this.state.drawer === id || this.allSolved())
+      (this.state.phase === 'drawing' || this.state.phase === 'choosing') &&
+      (this.state.drawer === id ||
+        (this.state.phase === 'drawing' && this.allSolved()))
     )
       this.reveal(now)
   }
@@ -155,6 +107,9 @@ export class DrawingGame {
     this.state.winner = ''
     this.state.winnerName = ''
     this.state.messages = []
+    this.messageId = 0
+    this.used.clear()
+    this.state.finishReason = ''
     this.turns = this.state.players.map((p) => p.id)
     this.next(now)
     return true
@@ -162,22 +117,54 @@ export class DrawingGame {
   private next(now: number) {
     this.state.drawer = this.turns.shift()!
     this.turns.push(this.state.drawer)
-    this.state.phase = 'drawing'
+    this.state.phase = 'choosing'
     this.state.round++
-    this.state.deadline = now + 80000
+    this.state.deadline = now + 15000
     this.state.solved = []
     this.state.eligible = this.state.players
       .filter((p) => p.id !== this.state.drawer)
       .map((p) => p.id)
-    const previous = this.word
-    this.word = this.choose()
-    // Avoid consecutive repeats without making a custom test chooser loop forever.
-    for (let i = 0; i < 4 && this.word === previous; i++)
-      this.word = this.choose()
-    this.state.hint = [...this.word]
-      .map((c) => (c === ' ' ? ' / ' : '_'))
-      .join(' ')
+    this.word = ''
+    this.state.hint = ''
+    const available = this.pool.filter((word) => !this.used.has(word))
+    this.state.choices = []
+    if (available.length < 3) {
+      this.state.phase = 'finished'
+      this.state.finishReason = 'words'
+      this.state.deadline = 0
+      this.state.drawer = ''
+      this.clearBoard()
+      return
+    }
+    const preferred = this.preferred?.()
+    if (preferred && available.includes(preferred)) {
+      this.state.choices.push(preferred)
+      available.splice(available.indexOf(preferred), 1)
+    }
+    while (this.state.choices.length < 3)
+      this.state.choices.push(
+        available.splice(randomInt(available.length), 1)[0],
+      )
     this.clearBoard()
+  }
+  select(id: string, word: string, now: number) {
+    if (
+      this.state.phase !== 'choosing' ||
+      id !== this.state.drawer ||
+      now >= this.state.deadline ||
+      !this.state.choices.includes(word)
+    )
+      return false
+    this.beginDrawing(word, now)
+    return true
+  }
+  private beginDrawing(word: string, now: number) {
+    this.word = word
+    this.used.add(word)
+    this.state.choices = []
+    this.state.phase = 'drawing'
+    this.state.deadline = now + 80000
+    this.state.hint = [...word].map((c) => (c === ' ' ? ' / ' : '_')).join(' ')
   }
   private allSolved() {
     return this.state.eligible.every((id) => this.state.solved.includes(id))
@@ -188,7 +175,9 @@ export class DrawingGame {
   }
   tick(now: number) {
     if (!this.state.deadline || now < this.state.deadline) return false
-    if (this.state.phase === 'drawing') this.reveal(now)
+    if (this.state.phase === 'choosing')
+      this.beginDrawing(this.state.choices[0], now)
+    else if (this.state.phase === 'drawing') this.reveal(now)
     else if (this.state.phase === 'reveal') this.next(now)
     else return false
     return true
@@ -202,13 +191,15 @@ export class DrawingGame {
     )
       return false
     const player = this.state.players.find((p) => p.id === id)!
-    const normalized = (value: string) =>
+    const normalized = (value: string, locale = this.state.language) =>
       value
         .normalize('NFKC')
         .trim()
         .replace(/\s+/g, ' ')
-        .toLocaleLowerCase(this.state.language)
-    const correct = normalized(text) === normalized(this.word)
+        .toLocaleLowerCase(locale)
+    const correct =
+      normalized(text) === normalized(this.word) ||
+      normalized(text, 'en') === normalized(this.word, 'en')
     if (correct) {
       player.score += Math.max(20, 100 - this.state.solved.length * 20)
       this.state.solved.push(id)
@@ -223,10 +214,12 @@ export class DrawingGame {
         this.state.winnerName =
           player.score >= this.state.target ? player.name : drawer.name
         this.state.phase = 'finished'
+        this.state.finishReason = 'target'
         this.state.deadline = 0
       } else if (this.allSolved()) this.reveal(now)
     }
     this.state.messages.push({
+      id: ++this.messageId,
       name: player.name,
       text: correct ? '' : text,
       correct,
@@ -282,8 +275,12 @@ export class DrawingGame {
   view(id: string): DrawingState {
     return structuredClone({
       ...this.state,
+      choices:
+        this.state.phase === 'choosing' && id === this.state.drawer
+          ? this.state.choices
+          : [],
       word:
-        this.state.phase === 'lobby'
+        this.state.phase === 'lobby' || this.state.phase === 'choosing'
           ? null
           : id === this.state.drawer || this.state.phase !== 'drawing'
             ? this.word

@@ -1,34 +1,48 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Language } from '../../i18n/language'
 import { Karamel } from '../../ui/Karamel'
 import { drawingCopy } from './copy'
 import { useDrawingRoom } from './useDrawingRoom'
 import { DrawingBoard } from './DrawingBoard'
+import { DrawingLobbyEntry, type StudioSettings } from './DrawingLobbyEntry'
+import { DEFAULT_ROOM_SETTINGS } from '../../../server/drawingSettings'
+import { DrawingRoundPanel } from './DrawingRoundPanel'
+import { BRUSH_SIZES, DRAWING_COLORS, drawingShortcut } from './drawingTools'
+import { DrawingSounds, drawingSoundEvents } from './drawingSounds'
+import type { DrawingState } from '../../../server/drawingGame'
+import { getBrowserStorage } from '../../platform/browserStorage'
 import './patiPicasso.css'
 
-const colors = [
-  '#2d1b29',
-  '#e06458',
-  '#f5a623',
-  '#f5d94e',
-  '#4d9b73',
-  '#497bb8',
-  '#a06cc3',
-  '#ffffff',
-]
+const colors = DRAWING_COLORS
+const muteKey = 'karamel.games.pati-picasso.sound-muted.v1'
 export function PatiPicassoPage({ language }: { language: Language }) {
   const c = drawingCopy[language]
   const [params, setParams] = useSearchParams()
   const room = params.get('room') ?? ''
   const validRoom = /^[a-f0-9]{32}$/.test(room)
   const [name, setName] = useState('')
-  const [target, setTarget] = useState('1000')
+  const [settings, setSettings] = useState<StudioSettings>(() => ({
+    ...DEFAULT_ROOM_SETTINGS,
+    language,
+    target: 1000,
+  }))
   const [guess, setGuess] = useState('')
   const [color, setColor] = useState(colors[0])
   const [size, setSize] = useState(8)
   const [copied, setCopied] = useState(false)
   const [clock, setClock] = useState(Date.now)
+  const messages = useRef<HTMLDivElement>(null)
+  const previousState = useRef<DrawingState | null>(null)
+  const lastInk = useRef(colors[0])
+  const [sounds] = useState(() => new DrawingSounds())
+  const [muted, setMuted] = useState(() => {
+    try {
+      return getBrowserStorage().getItem(muteKey) === 'true'
+    } catch {
+      return false
+    }
+  })
   const {
     state,
     you,
@@ -48,6 +62,47 @@ export function PatiPicassoPage({ language }: { language: Language }) {
   const active = status === 'connected'
   const mine = state?.drawer === you
   const drawing = active && state?.phase === 'drawing' && mine
+  const latestMessage = state?.messages.at(-1)?.id
+  useEffect(() => {
+    if (messages.current)
+      messages.current.scrollTop = messages.current.scrollHeight
+  }, [latestMessage])
+  useEffect(() => {
+    if (state && !muted)
+      drawingSoundEvents(previousState.current, state).forEach((event) =>
+        sounds.play(event),
+      )
+    previousState.current = state
+  }, [state, sounds, muted])
+  useEffect(() => () => sounds.dispose(), [sounds])
+  useEffect(() => {
+    if (!drawing) return
+    function keydown(event: KeyboardEvent) {
+      const action = drawingShortcut(event)
+      if (!action) return
+      event.preventDefault()
+      if (action.kind === 'color') {
+        const ink = colors[action.index]
+        if (ink !== '#ffffff') lastInk.current = ink
+        setColor(ink)
+      } else if (action.kind === 'size')
+        setSize(
+          (previous) =>
+            BRUSH_SIZES[
+              (BRUSH_SIZES.indexOf(previous) +
+                action.direction +
+                BRUSH_SIZES.length) %
+                BRUSH_SIZES.length
+            ],
+        )
+      else
+        setColor((previous) =>
+          previous === '#ffffff' ? lastInk.current : '#ffffff',
+        )
+    }
+    window.addEventListener('keydown', keydown)
+    return () => window.removeEventListener('keydown', keydown)
+  }, [drawing])
   const canGuess =
     active &&
     state?.phase === 'drawing' &&
@@ -56,14 +111,14 @@ export function PatiPicassoPage({ language }: { language: Language }) {
   const invite = new URL(`/pati-picasso?room=${room}`, window.location.origin)
     .href
   function enter() {
+    if (!muted) sounds.unlock()
     const id = validRoom ? room : crypto.randomUUID().replaceAll('-', '')
     if (!validRoom) setParams({ room: id }, { replace: true })
     connect({
       type: validRoom ? 'join' : 'create',
       room: id,
       name: name.trim(),
-      language,
-      target: Number(target),
+      ...settings,
     })
   }
   function exit() {
@@ -90,7 +145,28 @@ export function PatiPicassoPage({ language }: { language: Language }) {
           </h1>
           <p>{c.intro}</p>
         </div>
-        <Karamel className="pp-mascot" />
+        <div className="pp-heading-actions">
+          <Karamel className="pp-mascot" />
+          <button
+            type="button"
+            className="pp-sound-button"
+            aria-label={c.sounds}
+            aria-pressed={!muted}
+            onClick={() => {
+              const value = !muted
+              setMuted(value)
+              try {
+                getBrowserStorage().setItem(muteKey, String(value))
+              } catch {
+                /* In-memory preference is still usable. */
+              }
+              if (value) sounds.silence()
+              else sounds.unlock()
+            }}
+          >
+            {muted ? '♫̸' : '♫'} {muted ? c.soundOff : c.soundOn}
+          </button>
+        </div>
       </header>
       {errorText && (
         <p role="alert" className="pp-error">
@@ -98,69 +174,19 @@ export function PatiPicassoPage({ language }: { language: Language }) {
         </p>
       )}
       {!state ? (
-        <section className="pp-entry">
-          <div className="pp-welcome">
-            <span className="pp-sticker" aria-hidden="true">
-              ✦
-            </span>
-            <Karamel className="pp-welcome-cat" />
-            <h2>{c.lobby}</h2>
-            <p>{c.waiting}</p>
-          </div>
-          <form
-            className="pp-panel pp-entry-form"
-            onSubmit={(e) => {
-              e.preventDefault()
-              enter()
-            }}
-          >
-            <label htmlFor="pp-name">{c.name}</label>
-            <input
-              id="pp-name"
-              autoComplete="off"
-              maxLength={20}
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-            {!validRoom && (
-              <>
-                <label htmlFor="pp-target">{c.target}</label>
-                <select
-                  id="pp-target"
-                  value={target}
-                  onChange={(e) => setTarget(e.target.value)}
-                >
-                  {[100, 500, 1000, 1500, 2000, 3000, 5000].map((n) => (
-                    <option key={n} value={n}>
-                      {n} {c.score}
-                    </option>
-                  ))}
-                </select>
-              </>
-            )}
-            <p className="pp-small">{c.language}</p>
-            <button
-              className="pp-button"
-              disabled={!name.trim() || status === 'connecting'}
-            >
-              {status === 'connecting'
-                ? c.connecting
-                : validRoom
-                  ? c.join
-                  : c.create}
-            </button>
-            {room && (
-              <button
-                type="button"
-                className="pp-button pp-secondary"
-                onClick={exit}
-              >
-                {c.fresh}
-              </button>
-            )}
-          </form>
-        </section>
+        <DrawingLobbyEntry
+          language={language}
+          name={name}
+          onName={setName}
+          settings={settings}
+          onSettings={setSettings}
+          joining={validRoom}
+          loading={status === 'connecting'}
+          hasRoom={Boolean(room)}
+          onSubmit={enter}
+          onFresh={exit}
+          onPick={(id) => setParams({ room: id }, { replace: true })}
+        />
       ) : (
         <>
           <section className="pp-invite pp-panel">
@@ -199,7 +225,10 @@ export function PatiPicassoPage({ language }: { language: Language }) {
           <div className="pp-studio">
             <aside className="pp-panel pp-roster">
               <h2>
-                {c.roster} <span>{state.players.length}/8</span>
+                {c.roster}{' '}
+                <span>
+                  {state.players.length}/{state.maxPlayers}
+                </span>
               </h2>
               <ol>
                 {[...state.players]
@@ -236,65 +265,22 @@ export function PatiPicassoPage({ language }: { language: Language }) {
               </p>
             </aside>
             <section className="pp-desk">
-              <div className="pp-round pp-panel">
-                {state.phase === 'lobby' ? (
-                  <>
-                    <h2>{c.lobby}</h2>
-                    <p>{state.players.length < 2 ? c.waiting : c.hostWait}</p>
-                    {state.host === you && (
-                      <button
-                        className="pp-button"
-                        disabled={!active || state.players.length < 2}
-                        onClick={() => send({ type: 'start' })}
-                      >
-                        {c.start}
-                      </button>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <div className="pp-round-top">
-                      <span>
-                        {c.round} {state.round}
-                      </span>
-                      {state.deadline > 0 && (
-                        <span aria-label={`${seconds} ${c.seconds}`}>
-                          ◷ {seconds}s
-                        </span>
-                      )}
-                    </div>
-                    {state.phase === 'finished' ? (
-                      <h2 aria-live="polite">
-                        {state.winnerName} {c.wins}
-                      </h2>
-                    ) : (
-                      <p>
-                        {state.phase === 'reveal'
-                          ? c.reveal
-                          : mine
-                            ? c.draw
-                            : c.guessWord}
-                      </p>
-                    )}
-                    <strong data-testid="drawing-word" className="pp-word">
-                      {state.word ?? state.hint}
-                    </strong>
-                    {state.phase === 'reveal' && <p role="status">{c.next}</p>}
-                    {state.phase === 'finished' && state.host === you && (
-                      <button
-                        className="pp-button"
-                        disabled={!active || state.players.length < 2}
-                        onClick={() => {
-                          setGuess('')
-                          send({ type: 'start' })
-                        }}
-                      >
-                        {c.rematch}
-                      </button>
-                    )}
-                  </>
-                )}
-              </div>
+              <DrawingRoundPanel
+                state={state}
+                you={you}
+                active={active}
+                seconds={seconds}
+                language={language}
+                onChoose={(word) => {
+                  if (!muted) sounds.unlock()
+                  send({ type: 'select', word, round: state.round })
+                }}
+                onStart={() => {
+                  if (!muted) sounds.unlock()
+                  setGuess('')
+                  send({ type: 'start' })
+                }}
+              />
               <div className="pp-board-wrap">
                 <DrawingBoard
                   strokes={board}
@@ -324,7 +310,10 @@ export function PatiPicassoPage({ language }: { language: Language }) {
                         ink === '#ffffff' ? c.eraser : `${c.color} ${i + 1}`
                       }
                       aria-pressed={color === ink}
-                      onClick={() => setColor(ink)}
+                      onClick={() => {
+                        if (ink !== '#ffffff') lastInk.current = ink
+                        setColor(ink)
+                      }}
                       className={`pp-swatch pp-swatch-${i}`}
                     >
                       <span aria-hidden="true">
@@ -333,21 +322,28 @@ export function PatiPicassoPage({ language }: { language: Language }) {
                     </button>
                   ))}
                 </fieldset>
-                <label className="sr-only" htmlFor="pp-brush">
-                  {c.brush}
-                </label>
-                <select
-                  id="pp-brush"
-                  disabled={!drawing}
-                  value={size}
-                  onChange={(e) => setSize(Number(e.target.value))}
-                >
-                  {[4, 8, 16, 24].map((n) => (
-                    <option key={n} value={n}>
-                      {n}px
-                    </option>
+                <fieldset disabled={!drawing} className="pp-brushes">
+                  <legend className="sr-only">{c.brush}</legend>
+                  {BRUSH_SIZES.map((n) => (
+                    <button
+                      type="button"
+                      key={n}
+                      className="pp-brush-button"
+                      aria-label={`${c.brush} ${n}px`}
+                      aria-pressed={size === n}
+                      onClick={() => setSize(n)}
+                    >
+                      <svg
+                        viewBox="0 0 32 32"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <circle cx="16" cy="16" r={n / 2} fill="currentColor" />
+                      </svg>
+                      <span>{n}</span>
+                    </button>
                   ))}
-                </select>
+                </fieldset>
                 <button
                   className="pp-link"
                   disabled={!drawing}
@@ -359,6 +355,7 @@ export function PatiPicassoPage({ language }: { language: Language }) {
                   {c.clear}
                 </button>
               </div>
+              {mine && <p className="pp-shortcuts">{c.shortcutHelp}</p>}
               <p className="pp-small">
                 {mine
                   ? c.drawHelp
@@ -372,6 +369,7 @@ export function PatiPicassoPage({ language }: { language: Language }) {
             <aside className="pp-panel pp-chat">
               <h2>{c.chat}</h2>
               <div
+                ref={messages}
                 className="pp-messages"
                 role="log"
                 aria-live="polite"
@@ -380,11 +378,8 @@ export function PatiPicassoPage({ language }: { language: Language }) {
                 {state.messages.length === 0 ? (
                   <p className="pp-small">{c.noChat}</p>
                 ) : (
-                  state.messages.map((m, i) => (
-                    <p
-                      key={`${state.round}-${i}`}
-                      className={m.correct ? 'pp-correct' : ''}
-                    >
+                  state.messages.map((m) => (
+                    <p key={m.id} className={m.correct ? 'pp-correct' : ''}>
                       <strong>{m.name}</strong>{' '}
                       {m.correct ? c.correct : <span>{m.text}</span>}
                     </p>

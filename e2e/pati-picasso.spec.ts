@@ -1,4 +1,21 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+async function configure(page: Page) {
+  await page
+    .getByRole('button', { name: 'Next: word language', exact: true })
+    .click()
+  await page
+    .getByRole('button', { name: 'Next: word theme', exact: true })
+    .click()
+}
+async function pick(page: Page) {
+  const choices = page.getByRole('group', {
+    name: 'Choose your word',
+    exact: true,
+  })
+  await expect(choices.getByRole('button')).toHaveCount(3)
+  await choices.getByRole('button').first().click()
+}
 
 test('invite friends, synchronize drawing, guess, win and rematch', async ({
   browser,
@@ -15,6 +32,7 @@ test('invite friends, synchronize drawing, guess, win and rematch', async ({
     await a.goto('/pati-picasso')
     await a.getByLabel('Your cat name').fill('Mittens')
     await a.getByLabel('Winning score').selectOption('100')
+    await configure(a)
     await a.getByRole('button', { name: 'Create a lobby', exact: true }).click()
     await expect(a.getByLabel('Invite link')).toBeVisible()
     await b.goto(await a.getByLabel('Invite link').inputValue())
@@ -24,6 +42,7 @@ test('invite friends, synchronize drawing, guess, win and rematch', async ({
       a.getByRole('button', { name: 'Start game', exact: true }),
     ).toBeEnabled()
     await a.getByRole('button', { name: 'Start game', exact: true }).click()
+    await pick(a)
     const word = await a.getByTestId('drawing-word').innerText()
     await expect(b.getByTestId('drawing-word')).not.toHaveText(word)
     const canvas = a.getByLabel('Drawing board'),
@@ -91,6 +110,7 @@ test('rotates the drawer, accepts touch ink and returns to lobby on departure', 
   try {
     await a.goto('/pati-picasso')
     await a.getByLabel('Your cat name').fill('Host cat')
+    await configure(a)
     await a.getByRole('button', { name: 'Create a lobby', exact: true }).click()
     await expect(a.getByLabel('Invite link')).toBeVisible()
     await b.goto(await a.getByLabel('Invite link').inputValue())
@@ -100,12 +120,14 @@ test('rotates the drawer, accepts touch ink and returns to lobby on departure', 
       a.getByRole('button', { name: 'Start game', exact: true }),
     ).toBeEnabled()
     await a.getByRole('button', { name: 'Start game', exact: true }).click()
+    await pick(a)
     const word = await a.getByTestId('drawing-word').innerText()
     await b.getByLabel('Your guess').fill(word)
     await b.getByRole('button', { name: 'Guess', exact: true }).click()
     await expect(
-      b.getByText('Your word. Keep it secret!', { exact: true }),
+      b.getByRole('group', { name: 'Choose your word', exact: true }),
     ).toBeVisible({ timeout: 10000 })
+    await pick(b)
     await b.getByLabel('Drawing board').scrollIntoViewIfNeeded()
     const box = await b.getByLabel('Drawing board').boundingBox()
     if (!box) throw Error('canvas')

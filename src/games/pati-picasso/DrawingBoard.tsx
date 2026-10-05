@@ -83,6 +83,7 @@ export function DrawingBoard({
       width={900}
       height={600}
       aria-label={label}
+      tabIndex={enabled ? 0 : -1}
       role="img"
       className={`pp-canvas ${enabled ? 'pp-canvas-active' : ''}`}
       onPointerDown={(e) => {
@@ -93,6 +94,7 @@ export function DrawingBoard({
         )
           return
         e.preventDefault()
+        e.currentTarget.focus({ preventScroll: true })
         e.currentTarget.setPointerCapture(e.pointerId)
         pointer.current = e.pointerId
         draft.current = { color, size, points: [point(e)] }

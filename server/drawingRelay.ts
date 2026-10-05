@@ -5,6 +5,11 @@ import type { Duplex } from 'node:stream'
 import { Buffer } from 'node:buffer'
 import { WebSocket, WebSocketServer } from 'ws'
 import { DrawingGame } from './drawingGame.ts'
+import {
+  DEFAULT_ROOM_SETTINGS,
+  isCategory,
+  type PublicDrawingRoom,
+} from './drawingSettings.ts'
 
 type Options = {
   origins: string[]
@@ -28,6 +33,7 @@ export function attachDrawingRelay(server: Server, options: Options) {
       count: number
       window: number
       guessAt: number
+      listAt: number
       timer: ReturnType<typeof setTimeout>
     }
   >()
@@ -103,6 +109,7 @@ export function attachDrawingRelay(server: Server, options: Options) {
       count: 0,
       window: Date.now(),
       guessAt: 0,
+      listAt: 0,
       timer: setTimeout(() => ws.close(1008, 'Join required'), 8000),
     }
     clients.set(ws, c)
@@ -149,6 +156,30 @@ export function attachDrawingRelay(server: Server, options: Options) {
         ws.close(1008, 'Invalid frame')
         return
       }
+      if (v.type === 'list' && !c.room) {
+        if (now - c.listAt < 2000) {
+          ws.close(1008, 'Rate limit')
+          return
+        }
+        c.listAt = now
+        const listings: PublicDrawingRoom[] = []
+        for (const [id, game] of rooms) {
+          const state = game.view('')
+          if (state.visibility === 'public' && state.players.length)
+            listings.push({
+              room: id,
+              host: state.players.find((p) => p.id === state.host)?.name ?? '',
+              players: state.players.length,
+              maxPlayers: state.maxPlayers,
+              target: state.target,
+              language: state.language,
+              category: state.category,
+              playing: !['lobby', 'finished'].includes(state.phase),
+            })
+        }
+        send(ws, { type: 'rooms', rooms: listings })
+        return
+      }
       if (!c.room && (v.type === 'join' || v.type === 'create')) {
         if (
           typeof v.room !== 'string' ||
@@ -162,6 +193,18 @@ export function attachDrawingRelay(server: Server, options: Options) {
           return
         }
         if (v.type === 'create') {
+          const maxPlayers =
+            v.maxPlayers === undefined
+              ? DEFAULT_ROOM_SETTINGS.maxPlayers
+              : v.maxPlayers
+          const visibility =
+            v.visibility === undefined
+              ? DEFAULT_ROOM_SETTINGS.visibility
+              : v.visibility
+          const category =
+            v.category === undefined
+              ? DEFAULT_ROOM_SETTINGS.category
+              : v.category
           if (
             rooms.has(v.room) ||
             rooms.size >= 128 ||
@@ -170,7 +213,13 @@ export function attachDrawingRelay(server: Server, options: Options) {
             !Number.isInteger(v.target) ||
             v.target < 100 ||
             v.target > 5000 ||
-            v.target % 100 !== 0
+            v.target % 100 !== 0 ||
+            typeof maxPlayers !== 'number' ||
+            !Number.isInteger(maxPlayers) ||
+            maxPlayers < 2 ||
+            maxPlayers > 8 ||
+            (visibility !== 'private' && visibility !== 'public') ||
+            !isCategory(category)
           ) {
             send(ws, { type: 'error', code: 'unavailable' })
             return
@@ -181,6 +230,7 @@ export function attachDrawingRelay(server: Server, options: Options) {
               v.language as 'en' | 'tr',
               v.target,
               options.choose,
+              { maxPlayers, visibility, category },
             ),
           )
         }
@@ -209,12 +259,18 @@ export function attachDrawingRelay(server: Server, options: Options) {
       if (game.tick(now)) broadcast(c.room, undefined, true)
       const before = game.view(c.id)
       if (
-        ['stroke', 'guess', 'clear'].includes(String(v.type)) &&
+        ['stroke', 'guess', 'clear', 'select'].includes(String(v.type)) &&
         v.round !== before.round
       )
         return
       if (v.type === 'start') {
         if (game.start(c.id, now)) broadcast(c.room, undefined, true)
+      } else if (
+        v.type === 'select' &&
+        typeof v.word === 'string' &&
+        v.word.length <= 80
+      ) {
+        if (game.select(c.id, v.word, now)) broadcast(c.room)
       } else if (
         v.type === 'guess' &&
         typeof v.text === 'string' &&

@@ -8,6 +8,7 @@ function game(target = 1000) {
   room.join('b', 'Whiskers')
   room.join('c', 'Karamel')
   room.start('a', 0)
+  room.select('a', 'cat', 0)
   return room
 }
 describe('authoritative drawing game', () => {
@@ -33,6 +34,7 @@ describe('authoritative drawing game', () => {
     room.leave('a', 1)
     expect(room.view('b').phase).toBe('reveal')
     room.tick(5001)
+    room.select('b', room.view('b').choices[0], 5001)
     expect(room.strokes).toEqual([])
     expect(room.view('b').drawer).toBe('b')
   })
@@ -41,6 +43,7 @@ describe('authoritative drawing game', () => {
     room.join('a', 'Çizen')
     for (let i = 0; i < 5; i++) room.join(`b${i}`, `Kedi ${i}`)
     room.start('a', 0)
+    room.select('a', 'balık', 0)
     expect(room.guess('b0', ' BALIK ', 1)).toBe(true)
     expect(room.view('a').players[1].score).toBe(100)
   })
@@ -48,11 +51,14 @@ describe('authoritative drawing game', () => {
     const room = new DrawingGame('en', 200, () => 'cat')
     for (const id of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) room.join(id, id)
     room.start('a', 0)
+    room.select('a', 'cat', 0)
     for (const [i, id] of ['b', 'c', 'd', 'e', 'f', 'g', 'h'].entries())
       room.guess(id, 'cat', i + 1)
     room.tick(5007)
+    const secondWord = room.view('b').choices[0]
+    room.select('b', secondWord, 5007)
     for (const [i, id] of ['c', 'd', 'e', 'f'].entries())
-      room.guess(id, 'cat', 5008 + i)
+      room.guess(id, secondWord, 5008 + i)
     expect(room.view('b').winner).toBe('b')
     expect(room.view('b').players[1].score).toBe(200)
   })

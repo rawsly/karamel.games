@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { DrawingState, Stroke } from '../../../server/drawingGame'
+import type { RoomSettings } from '../../../server/drawingSettings'
 
 export function useDrawingRoom() {
   const socket = useRef<WebSocket | null>(null)
@@ -33,13 +34,15 @@ export function useDrawingRoom() {
     setStatus('idle')
     setError('')
   }
-  function connect(frame: {
-    type: 'create' | 'join'
-    room: string
-    name: string
-    language?: 'en' | 'tr'
-    target?: number
-  }) {
+  function connect(
+    frame: {
+      type: 'create' | 'join'
+      room: string
+      name: string
+      language?: 'en' | 'tr'
+      target?: number
+    } & Partial<RoomSettings>,
+  ) {
     leave()
     setStatus('connecting')
     const url = new URL('/ws/drawing', window.location.href)

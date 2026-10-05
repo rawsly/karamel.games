@@ -1,5 +1,41 @@
 export const drawingCopy = {
   en: {
+    setupRoom: 'Room setup',
+    setupLanguage: 'Word language',
+    setupTheme: 'Word theme',
+    nextLanguage: 'Next: word language',
+    nextTheme: 'Next: word theme',
+    back: 'Back',
+    playerLimit: 'Player limit',
+    publicStudio: 'Public studio',
+    privateStudio: 'Invite-only studio',
+    visibilityHelp:
+      'Public studios appear in the room list with the host’s nickname. Anyone can join. Leave this off to share only by invite link.',
+    languageHelp:
+      'Pick the language of the words. Your site language stays the same.',
+    themeHelp:
+      'Pick a category for this match. Drawn words never repeat. Very long games end with final standings if the word bank runs out.',
+    chooseWord: 'Choose your word',
+    choosing: 'The drawer is choosing a word…',
+    choiceHelp:
+      'Pick one of these three words. After 15 seconds the first is chosen for you.',
+    wordBankDone: 'Word bank complete!',
+    wordBankHelp:
+      'No fresh three-word choices remain. Here are the final standings. Start a rematch for a fresh word bank.',
+    noWord: 'The drawer left before choosing.',
+    findPublic: 'Find public studios',
+    refreshPublic: 'Refresh studios',
+    publicTitle: 'Join a public studio',
+    publicEmpty:
+      'No public studios right now. Create one and invite the first cat!',
+    joinPublic: 'Join',
+    inProgress: 'In progress',
+    waitingRoom: 'Waiting for cats',
+    sounds: 'Sound effects',
+    soundOn: 'Sound on',
+    soundOff: 'Sound off',
+    shortcutHelp:
+      'Drawer shortcuts: 1–8 colors · Z / X (or [ / ]) brush size · E eraser. Click the board first. Typing fields keep their normal keys.',
     intro: 'A little sketch. A wild guess. A room full of clever cats.',
     tag: 'DRAW · GUESS · PURR',
     name: 'Your cat name',
@@ -13,7 +49,7 @@ export const drawingCopy = {
     start: 'Start game',
     rematch: 'Play again',
     lobby: 'The scratching-post studio',
-    waiting: 'Invite at least one friend to start. Up to 8 cats can play.',
+    waiting: 'Invite at least one friend to start.',
     hostWait: 'The host will start the game when everyone is ready.',
     roster: 'The cat crew',
     host: 'Host',
@@ -48,7 +84,7 @@ export const drawingCopy = {
     rules:
       'Take turns drawing a secret word. First correct guess: 100 points, then 80, 60, 40 and 20. The drawer earns 25 per correct guess. Reach the target first to win! Each round lasts 80 seconds.',
     privacy:
-      'A temporary room for friends. Anyone with the link can join. Nicknames, drawings and guesses are shared with the lobby and processed by our server; nothing is saved. Reloading joins as a new cat. Don’t share personal information.',
+      'A temporary room for friends. Anyone with the link can join. Nicknames, drawings and guesses are shared with the lobby and processed by our server; room contents are not saved. The sound preference stays in this browser. Reloading joins as a new cat. Don’t share personal information.',
     language: 'Words follow the lobby creator’s language.',
     spectators:
       'You joined mid-round. Watch this sketch; you can guess in the next round.',
@@ -57,7 +93,7 @@ export const drawingCopy = {
     unavailable: 'The studio is unavailable. Try again.',
     missing:
       'This lobby could not be found. It may have closed. Create a new lobby.',
-    full: 'This lobby is full (8 cats). Try another lobby.',
+    full: 'This lobby is full. Try another lobby.',
     slow: 'Give your paws a moment between guesses.',
     ink: 'This stroke could not be added. The board may be full; the drawer can clear it.',
     clipboard: 'Copy the invite link from the field below.',
@@ -67,6 +103,41 @@ export const drawingCopy = {
     blank: 'The sketch starts here',
   },
   tr: {
+    setupRoom: 'Oda ayarları',
+    setupLanguage: 'Kelime dili',
+    setupTheme: 'Kelime teması',
+    nextLanguage: 'Sonraki: kelime dili',
+    nextTheme: 'Sonraki: kelime teması',
+    back: 'Geri',
+    playerLimit: 'Oyuncu sınırı',
+    publicStudio: 'Herkese açık atölye',
+    privateStudio: 'Yalnızca davetle atölye',
+    visibilityHelp:
+      'Açık atölyeler ev sahibinin adıyla oda listesinde görünür. Herkes katılabilir. Yalnızca davet bağlantısıyla paylaşmak için kapalı bırak.',
+    languageHelp: 'Kelimelerin dilini seç. Site dilin değişmez.',
+    themeHelp:
+      'Bu maç için bir kategori seç. Çizilen kelimeler tekrarlanmaz. Çok uzun oyunlarda kelimeler biterse son puan tablosu gösterilir.',
+    chooseWord: 'Kelimeni seç',
+    choosing: 'Çizen kişi bir kelime seçiyor…',
+    choiceHelp:
+      'Bu üç kelimeden birini seç. 15 saniye sonra ilk kelime otomatik seçilir.',
+    wordBankDone: 'Kelime havuzu tamamlandı!',
+    wordBankHelp:
+      'Üç yeni seçenek kalmadı. Son puan tablosu burada. Yeni bir kelime havuzu için rövanş başlat.',
+    noWord: 'Çizen kişi kelime seçmeden ayrıldı.',
+    findPublic: 'Açık atölyeleri bul',
+    refreshPublic: 'Atölyeleri yenile',
+    publicTitle: 'Açık atölyeye katıl',
+    publicEmpty:
+      'Şu an açık atölye yok. Bir tane oluştur ve ilk kediyi davet et!',
+    joinPublic: 'Katıl',
+    inProgress: 'Oyun sürüyor',
+    waitingRoom: 'Kediler bekleniyor',
+    sounds: 'Ses efektleri',
+    soundOn: 'Ses açık',
+    soundOff: 'Ses kapalı',
+    shortcutHelp:
+      'Çizenin kısayolları: 1–8 renkler · Z / X (veya [ / ]) fırça kalınlığı · E silgi. Önce tahtaya tıkla. Yazı alanlarının normal tuşları korunur.',
     intro: 'Bir küçük çizim. Bir çılgın tahmin. Bir oda dolusu zeki kedi.',
     tag: 'ÇİZ · TAHMİN ET · MIRILDA',
     name: 'Kedi adın',
@@ -80,8 +151,7 @@ export const drawingCopy = {
     start: 'Oyunu başlat',
     rematch: 'Tekrar oyna',
     lobby: 'Tırmalama tahtası atölyesi',
-    waiting:
-      'Başlamak için en az bir arkadaşını davet et. En fazla 8 kedi oynayabilir.',
+    waiting: 'Başlamak için en az bir arkadaşını davet et.',
     hostWait: 'Herkes hazır olduğunda ev sahibi oyunu başlatacak.',
     roster: 'Kedi ekibi',
     host: 'Ev sahibi',
@@ -116,7 +186,7 @@ export const drawingCopy = {
     rules:
       'Sırayla gizli kelimeyi çizin. İlk doğru tahmin 100, sonrakiler 80, 60, 40 ve 20 puan kazandırır. Çizen kedi her doğru tahmin için 25 puan alır. Hedef puana ilk ulaşan kazanır! Her tur 80 saniye sürer.',
     privacy:
-      'Arkadaşlar için geçici bir oda. Bağlantısı olan herkes katılabilir. Kedi adları, çizimler ve tahminler lobiyle paylaşılır ve sunucumuzda işlenir; kaydedilmez. Sayfayı yenilemek yeni bir kedi olarak katılmanı sağlar. Kişisel bilgi paylaşma.',
+      'Arkadaşlar için geçici bir oda. Bağlantısı olan herkes katılabilir. Kedi adları, çizimler ve tahminler lobiyle paylaşılır ve sunucumuzda işlenir; oda içeriği kaydedilmez. Ses tercihi bu tarayıcıda saklanır. Sayfayı yenilemek yeni bir kedi olarak katılmanı sağlar. Kişisel bilgi paylaşma.',
     language: 'Kelimeler lobiyi oluşturan kişinin dilindedir.',
     spectators:
       'Tur başladıktan sonra katıldın. Bu çizimi izle; sonraki turda tahmin edebilirsin.',
@@ -125,7 +195,7 @@ export const drawingCopy = {
       'Bağlantı kesildi. Yeni bir kedi olarak yeniden katıl veya yeni bir lobi oluştur.',
     unavailable: 'Atölyeye ulaşılamıyor. Tekrar dene.',
     missing: 'Bu lobi bulunamadı. Kapanmış olabilir. Yeni bir lobi oluştur.',
-    full: 'Bu lobi dolu (8 kedi). Başka bir lobi dene.',
+    full: 'Bu lobi dolu. Başka bir lobi dene.',
     slow: 'Tahminler arasında patilerine biraz zaman ver.',
     ink: 'Bu çizgi eklenemedi. Tahta dolmuş olabilir; çizen kişi temizleyebilir.',
     clipboard: 'Davet bağlantısını aşağıdaki alandan kopyala.',
