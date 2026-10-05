@@ -58,6 +58,21 @@ function LocationProbe() {
 }
 
 describe('homepage', () => {
+  it.each([
+    ['en', 'Enter room'],
+    ['tr', 'Odaya gir'],
+  ] as const)('offers a localized Enigma action in %s', (language, label) => {
+    localStorage.setItem('karamel.games.language', language)
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText(label).closest('a')).toHaveAttribute(
+      'href',
+      '/enigma',
+    )
+  })
   it('illustrates the Enigma card without adding redundant accessible content', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
