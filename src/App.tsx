@@ -15,6 +15,8 @@ import { CloudAtlasPage } from './learning/cloud-atlas/CloudAtlasPage'
 import { logger } from './platform/browserLogger'
 import { getBrowserStorage } from './platform/browserStorage'
 import { Karamel } from './ui/Karamel'
+import { RecordPlayerPage } from './features/record-player/RecordPlayerPage'
+import { recordCopy } from './features/record-player/recordCopy'
 
 const WorldRadioPage = lazy(() =>
   import('./features/world-radio/WorldRadioPage').then((module) => ({
@@ -327,6 +329,32 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
             </div>
             <EnigmaIllustration />
           </Link>
+          <Link
+            to="/record-player"
+            className={`${focusRing} grid gap-4 rounded-[2rem] border-2 border-ink bg-[#242b26] p-8 text-cream shadow-[6px_7px_0_#2d1b29] sm:grid-cols-[1fr_auto]`}
+          >
+            <div>
+              <h3 className="text-3xl font-black">
+                {language === 'tr' ? 'Plak odası' : 'The record room'}
+              </h3>
+              <p className="mt-3">
+                {language === 'tr'
+                  ? 'Bir plak seç, iğneyi indir ve müziğin tadını çıkar.'
+                  : 'Pick a record, drop the needle, and stay a while.'}
+              </p>
+              <span className="mt-6 inline-block rounded-full bg-caramel px-5 py-3 font-black text-ink">
+                {language === 'tr'
+                  ? 'Koleksiyonu keşfet →'
+                  : 'Explore the collection →'}
+              </span>
+            </div>
+            <span
+              aria-hidden="true"
+              className="grid size-36 place-items-center rounded-full border-[12px] border-[#151515] bg-caramel text-5xl shadow-[0_0_0_12px_#333]"
+            >
+              ♫
+            </span>
+          </Link>
           <WorldRadioCard language={language} />
           <SudokuCard language={language} />
           <GameCard language={language} />
@@ -393,11 +421,16 @@ function App() {
   useEffect(() => {
     const copy = translations[language]
     const metadata =
-      location.pathname === '/cloud-cheatsheet'
-        ? copy.cloudAtlas.metadata
-        : location.pathname === '/world-radio'
-          ? copy.worldRadio.metadata
-          : copy.metadata
+      location.pathname === '/record-player'
+        ? {
+            title: `${recordCopy[language].title} | karamel.games`,
+            description: recordCopy[language].intro,
+          }
+        : location.pathname === '/cloud-cheatsheet'
+          ? copy.cloudAtlas.metadata
+          : location.pathname === '/world-radio'
+            ? copy.worldRadio.metadata
+            : copy.metadata
 
     document.documentElement.lang = language
     document.title = metadata.title
@@ -425,6 +458,10 @@ function App() {
         <Route
           path="/the-password-game"
           element={<PasswordGamePage language={language} />}
+        />
+        <Route
+          path="/record-player"
+          element={<RecordPlayerPage language={language} />}
         />
         <Route path="/enigma" element={<EnigmaPage language={language} />} />
         <Route path="/sudoku" element={<SudokuPage />} />
