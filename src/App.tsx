@@ -18,6 +18,8 @@ import { Karamel } from './ui/Karamel'
 import { RecordPlayerPage } from './features/record-player/RecordPlayerPage'
 import { RecordPlayerIllustration } from './features/record-player/RecordPlayerIllustration'
 import { recordCopy } from './features/record-player/recordCopy'
+import { PatiPicassoPage } from './games/pati-picasso/PatiPicassoPage'
+import { drawingCopy } from './games/pati-picasso/copy'
 
 const WorldRadioPage = lazy(() =>
   import('./features/world-radio/WorldRadioPage').then((module) => ({
@@ -352,6 +354,28 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
             <RecordPlayerIllustration />
           </Link>
           <WorldRadioCard language={language} />
+          <Link
+            to="/pati-picasso"
+            className={`${focusRing} grid items-center gap-6 rounded-[2rem] border-2 border-ink bg-[#e8e9fc] p-8 shadow-[6px_7px_0_#2d1b29] sm:grid-cols-[1fr_auto]`}
+          >
+            <div>
+              <p className="text-sm font-black tracking-widest">
+                {language === 'tr'
+                  ? 'ÇİZ · TAHMİN ET · MIRILDA'
+                  : 'DRAW · GUESS · PURR'}
+              </p>
+              <h3 className="mt-2 text-3xl font-black">Pati Picasso</h3>
+              <p className="mt-3">
+                {language === 'tr'
+                  ? 'Arkadaşlarını atölyeye çağır. Bir kedi çizsin, diğerleri bilsin!'
+                  : 'Invite your friends to the studio. One cat sketches, the others guess!'}
+              </p>
+              <span className="mt-6 inline-block rounded-full bg-caramel px-5 py-3 font-black">
+                {language === 'tr' ? 'Atölyeyi aç →' : 'Open the studio →'}
+              </span>
+            </div>
+            <Karamel className="mx-auto w-40" />
+          </Link>
           <SudokuCard language={language} />
           <GameCard language={language} />
         </div>
@@ -417,16 +441,21 @@ function App() {
   useEffect(() => {
     const copy = translations[language]
     const metadata =
-      location.pathname === '/record-player'
+      location.pathname === '/pati-picasso'
         ? {
-            title: `${recordCopy[language].title} | karamel.games`,
-            description: recordCopy[language].intro,
+            title: 'Pati Picasso | karamel.games',
+            description: drawingCopy[language].intro,
           }
-        : location.pathname === '/cloud-cheatsheet'
-          ? copy.cloudAtlas.metadata
-          : location.pathname === '/world-radio'
-            ? copy.worldRadio.metadata
-            : copy.metadata
+        : location.pathname === '/record-player'
+          ? {
+              title: `${recordCopy[language].title} | karamel.games`,
+              description: recordCopy[language].intro,
+            }
+          : location.pathname === '/cloud-cheatsheet'
+            ? copy.cloudAtlas.metadata
+            : location.pathname === '/world-radio'
+              ? copy.worldRadio.metadata
+              : copy.metadata
 
     document.documentElement.lang = language
     document.title = metadata.title
@@ -450,6 +479,10 @@ function App() {
     >
       <SiteHeader language={language} onLanguageChange={changeLanguage} />
       <Routes>
+        <Route
+          path="/pati-picasso"
+          element={<PatiPicassoPage language={language} />}
+        />
         <Route path="/" element={<HomePage language={language} />} />
         <Route
           path="/the-password-game"

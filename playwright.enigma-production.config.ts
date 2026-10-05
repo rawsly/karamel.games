@@ -2,7 +2,12 @@ import { defineConfig, devices } from '@playwright/test'
 process.env.ENIGMA_TEST_PROJECT ??= `karamel-enigma-test-${process.pid}`
 export default defineConfig({
   testDir: './e2e',
-  testMatch: 'enigma.spec.ts',
+  testMatch: [
+    'enigma.spec.ts',
+    'pati-picasso.spec.ts',
+    'pati-studio-upgrades.spec.ts',
+    'pati-bucket.spec.ts',
+  ],
   fullyParallel: false,
   globalTeardown: './e2e/enigma-server-teardown.ts',
   use: {

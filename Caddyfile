@@ -13,7 +13,8 @@
 	@immutable path /assets/*
 	header @immutable Cache-Control "public, max-age=31536000, immutable"
 
-	handle /ws/enigma {
+	@rooms path /ws/enigma /ws/drawing
+	handle @rooms {
 		reverse_proxy {
 			to {$CHAT_UPSTREAM:chat:3001}
 			trusted_proxies private_ranges
