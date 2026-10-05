@@ -725,3 +725,26 @@
 .pp-public-filters select {
   width: 100%;
 }
+
+.pp-configuration {
+  margin-bottom: 20px;
+}
+.pp-configuration h2 {
+  font-size: 1rem;
+  margin: 0 0 12px;
+}
+.pp-configuration dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 20px;
+  margin: 0;
+}
+.pp-configuration dt {
+  font-size: 0.8rem;
+  color: #8b5546;
+}
+.pp-configuration dd {
+  margin: 4px 0 0;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}

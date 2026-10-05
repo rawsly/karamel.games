@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Language } from '../../i18n/language'
 import {
   DRAWING_CATEGORIES,
@@ -24,18 +24,10 @@ export function PublicStudios({
       (languageFilter === 'all' || room.language === languageFilter) &&
       (categoryFilter === 'all' || room.category === categoryFilter),
   )
-  const [loading, setLoading] = useState(false),
+  const [loading, setLoading] = useState(true),
     [failed, setFailed] = useState(false)
-  useEffect(
-    () => () => {
-      clearTimeout(timeout.current)
-      socket.current?.close()
-    },
-    [],
-  )
-  function load() {
-    clearTimeout(timeout.current)
-    socket.current?.close()
+  const load = useCallback(() => {
+    if (socket.current) return
     setLoading(true)
     setFailed(false)
     const url = new URL('/ws/drawing', window.location.href)
@@ -86,7 +78,26 @@ export function PublicStudios({
       setFailed(true)
       setLoading(false)
     }
-  }
+  }, [])
+  useEffect(() => {
+    const initial = setTimeout(load, 0)
+    const refresh = () => {
+      if (document.visibilityState === 'visible') load()
+    }
+    const timer = setInterval(refresh, 15000)
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      clearTimeout(initial)
+      clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+      clearTimeout(timeout.current)
+      const ws = socket.current
+      socket.current = null
+      ws?.close()
+    }
+  }, [load])
   return (
     <section className="pp-panel pp-public">
       <div className="pp-public-heading">
@@ -143,7 +154,15 @@ export function PublicStudios({
           </button>
         )}
       </div>
+      <p className="pp-small">{c.discoveryHelp}</p>
       {failed && <p role="alert">{c.unavailable}</p>}
+      {rooms && (
+        <p className="pp-small" role="status">
+          {c.matchCount
+            .replace('{shown}', String(filteredRooms?.length ?? 0))
+            .replace('{total}', String(rooms.length))}
+        </p>
+      )}
       {rooms?.length === 0 && <p className="pp-small">{c.publicEmpty}</p>}
       {rooms && rooms.length > 0 && filteredRooms?.length === 0 && (
         <p className="pp-small" role="status">

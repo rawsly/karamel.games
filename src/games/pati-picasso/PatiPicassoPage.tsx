@@ -8,6 +8,7 @@ import { DrawingBoard } from './DrawingBoard'
 import { DrawingLobbyEntry, type StudioSettings } from './DrawingLobbyEntry'
 import { DEFAULT_ROOM_SETTINGS } from '../../../server/drawingSettings'
 import { DrawingRoundPanel } from './DrawingRoundPanel'
+import { RoomConfiguration } from './RoomConfiguration'
 import { BRUSH_SIZES, DRAWING_COLORS, drawingShortcut } from './drawingTools'
 import { DrawingSounds, drawingSoundEvents } from './drawingSounds'
 import type { DrawingState } from '../../../server/drawingGame'
@@ -213,6 +214,7 @@ export function PatiPicassoPage({ language }: { language: Language }) {
               {c.leave}
             </button>
           </section>
+          <RoomConfiguration state={state} language={language} />
           {!active && (
             <button
               className="pp-button"

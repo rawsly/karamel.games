@@ -58,6 +58,10 @@ Sınırlar: seçilen 2–8 oyuncu; 128 açık atölye; bu uç noktada 256 bağla
 
 Caddy routes the endpoint to the existing chat service. Update app and chat images together. No new service or host resource allocation is introduced. Use `corepack pnpm dev` for local multiplayer; normal Playwright runs exercise both Pati files. `corepack pnpm test:e2e:enigma-production` retains its existing script name but verifies Enigma and both Pati suites through actual production containers. Deploying or merging is separate.
 
-Public studios can be filtered by word language and category together. All languages and all categories are available; refreshing preserves the selected filters. An empty filtered list explains that no studios match, and Clear filters restores the full directory.
+Public studios load automatically and refresh every 15 seconds while the directory tab is visible, and when returning to the tab. The host must stay connected in another tab on the same site address; each local development server has its own rooms. A studio closes when its last player leaves. Filter by word language and category together; refresh preserves selections. A matching/total count explains when filters hide rooms, and Clear filters restores the directory. Manual refresh remains available.
 
-Açık atölyeler kelime dili ve kategoriye göre birlikte filtrelenebilir. Tüm diller ve tüm kategoriler seçilebilir; yenileme seçili filtreleri korur. Eşleşme yoksa açıklama gösterilir; Filtreleri temizle tüm atölyeleri yeniden gösterir.
+Inside a studio, **Studio settings** shows the shared server-confirmed visibility, word language, category, player limit, and winning score to every participant throughout the lobby and game. These settings are read-only; create a fresh studio to change them.
+
+Açık atölyeler otomatik yüklenir; liste sekmesi görünürken 15 saniyede bir ve sekmeye dönünce yenilenir. Ev sahibi aynı site adresindeki başka bir sekmede bağlı kalmalıdır; her yerel geliştirme sunucusunun odaları ayrıdır. Son oyuncu ayrılınca atölye kapanır. Kelime dili ve kategori birlikte filtrelenebilir; yenileme seçimleri korur. Eşleşen/toplam atölye sayısı filtrelerin odaları gizlediğini açıklar; Filtreleri temizle tüm listeyi gösterir. Elle yenileme de kullanılabilir.
+
+Odanın içindeki **Atölye ayarları**, sunucunun doğruladığı görünürlük, kelime dili, kategori, oyuncu sınırı ve kazandıran puanı lobi ve oyun boyunca herkese gösterir. Ayarlar salt okunurdur; değiştirmek için yeni atölye oluştur.

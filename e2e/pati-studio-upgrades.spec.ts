@@ -127,6 +127,10 @@ test('configures a public Turkish foods room, discovers it and enforces its two-
     b = await context.newPage(),
     c = await context.newPage()
   try {
+    await b.goto('/pati-picasso')
+    await expect(
+      b.getByRole('button', { name: 'Refresh studios', exact: true }),
+    ).toBeVisible()
     await a.goto('/pati-picasso')
     await a.getByLabel('Your cat name').fill('Public chef')
     await a.getByLabel('Player limit').selectOption('2')
@@ -145,13 +149,16 @@ test('configures a public Turkish foods room, discovers it and enforces its two-
     })
     await a.getByRole('button', { name: 'Create a lobby', exact: true }).click()
     await expect(a.getByLabel('Invite link')).toBeVisible()
-    await b.goto('/pati-picasso')
-    await b
-      .getByRole('button', { name: 'Find public studios', exact: true })
-      .click()
+    const settings = a.getByRole('region', { name: 'Studio settings' })
+    await expect(settings).toContainText('Public studio')
+    await expect(settings).toContainText('Türkçe')
+    await expect(settings).toContainText('Foods')
+    await expect(settings).toContainText('Player limit2')
+    await expect(settings).toContainText('Winning score1000')
+    await b.bringToFront()
     await expect(
       b.getByRole('button', { name: 'Join Public chef', exact: true }),
-    ).toBeVisible()
+    ).toBeVisible({ timeout: 20000 })
     await b.getByLabel('Filter by language').selectOption('en')
     await expect(b.getByText('No studios match these filters.')).toBeVisible()
     await b.getByLabel('Filter by language').selectOption('tr')
@@ -181,6 +188,17 @@ test('configures a public Turkish foods room, discovers it and enforces its two-
       .click()
     await b.getByLabel('Your cat name').fill('Guest chef')
     await b.getByRole('button', { name: 'Join lobby', exact: true }).click()
+    await expect(
+      b.getByRole('region', { name: 'Studio settings' }),
+    ).toContainText('Public studio')
+    expect(
+      await b.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true)
+    await b
+      .getByRole('region', { name: 'Studio settings' })
+      .screenshot({ path: testInfo.outputPath('studio-settings-mobile.png') })
     await expect(a.getByText('2/2', { exact: true })).toBeVisible()
     await c.goto(await a.getByLabel('Invite link').inputValue())
     await c.getByLabel('Your cat name').fill('Third chef')
@@ -196,6 +214,7 @@ test('configures a public Turkish foods room, discovers it and enforces its two-
       b.getByRole('group', { name: 'Choose your word', exact: true }),
     ).not.toBeVisible()
     await choices.getByRole('button').first().click()
+    await expect(settings).toBeVisible()
     await expect(a.getByText('Foods · Türkçe', { exact: true })).toBeVisible()
   } finally {
     await context.close()

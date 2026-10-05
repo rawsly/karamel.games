@@ -1,6 +1,11 @@
 export const drawingCopy = {
   en: {
     setupRoom: 'Room setup',
+    roomConfiguration: 'Studio settings',
+    visibility: 'Visibility',
+    discoveryHelp:
+      'Updates every 15 seconds and when you return to this tab. The host must stay connected; empty studios close.',
+    matchCount: '{shown} of {total} studios match',
     setupLanguage: 'Word language',
     setupTheme: 'Word theme',
     nextLanguage: 'Next: word language',
@@ -110,6 +115,11 @@ export const drawingCopy = {
   },
   tr: {
     setupRoom: 'Oda ayarları',
+    roomConfiguration: 'Atölye ayarları',
+    visibility: 'Görünürlük',
+    discoveryHelp:
+      '15 saniyede bir ve bu sekmeye dönünce yenilenir. Ev sahibi bağlı kalmalı; boş atölyeler kapanır.',
+    matchCount: '{total} atölyeden {shown} tanesi eşleşiyor',
     setupLanguage: 'Kelime dili',
     setupTheme: 'Kelime teması',
     nextLanguage: 'Sonraki: kelime dili',
