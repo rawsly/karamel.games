@@ -58,6 +58,17 @@ function LocationProbe() {
 }
 
 describe('homepage', () => {
+  it('illustrates the record room with a decorative turntable', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+    const art = screen.getByTestId('record-player-card-illustration')
+    expect(art).toHaveAttribute('aria-hidden', 'true')
+    expect(art).toHaveAttribute('focusable', 'false')
+    expect(art.closest('a')).toHaveAttribute('href', '/record-player')
+  })
   it.each([
     ['en', 'Enter room'],
     ['tr', 'Odaya gir'],

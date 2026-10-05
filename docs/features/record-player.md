@@ -4,6 +4,8 @@ Open **The record room** from the homepage, or visit `/record-player`. The twent
 
 ## English
 
+The homepage card features a decorative wooden turntable illustration with vinyl grooves, a tonearm, and an open dust cover. It scales for mobile screens and respects reduced-motion preferences.
+
 **Loop** repeats the current record until switched off. **Shuffle** chooses a different record for Next or automatic advance; it may revisit earlier records, rather than exhaust the whole collection before repeating. Previous returns through the most recent 100 selections, falling back to the preceding collection record when history is empty. Both toggles start off and last only while the player is open. Loop takes priority over Shuffle when a record ends; manual Next or queue selection still changes records. Local imports participate in Shuffle too.
 
 Choose a record to open a player that fills the viewport. Press Play, the platter, or the tonearm to begin. The vinyl rotates and the tonearm lowers only while audio is playing. Use previous/next, the seek slider, volume, or repeat. The right-hand collection is the listening queue: it wraps at the end, advances automatically after a record finishes, and keeps playing when you switch while playback is active. Selecting while paused loads the next record without autoplay. On mobile the collection appears below the deck. The curated collection contains 20 records. Search by title, artist, composer or genre in the gallery or queue. Search does not change playback order. The queue scrolls independently and keeps the selected record visible.
@@ -13,6 +15,8 @@ Back to collection or Escape stops audio and restores focus to the selected card
 Playback failures display a retry button; users can also choose another record. Metadata must load before seeking. Actual duration comes from the audio file. Media loading does not start playback. No accounts, server uploads, listening-history storage, analytics events, or third-party playback requests are added. Credits link to external websites only when opened. Browser/OS volume restrictions may apply, especially on mobile Safari; device volume remains available.
 
 ## Türkçe
+
+Ana sayfa kartında plak çizgileri, kol ve açık kapak içeren ahşap bir pikap çizimi bulunur. Çizim telefon ekranına uyum sağlar ve azaltılmış hareket tercihini dikkate alır.
 
 **Döngü** kapatılana kadar mevcut plağı tekrarlar. **Karıştır**, Sonraki düğmesinde veya plak bitince farklı bir plak seçer; tüm koleksiyonu tüketmeden daha önce çalınan bir plağa dönebilir. Önceki düğmesi son 100 seçim üzerinden geri gider; geçmiş yoksa koleksiyondaki önceki plağa geçer. İki düğme de başlangıçta kapalıdır ve yalnızca çalar açıkken geçerlidir. Plak bitince Döngü, Karıştır'dan önceliklidir; Sonraki veya listeden seçim plağı değiştirmeye devam eder. Yerel dosyalar da karıştırmaya dahildir.
 

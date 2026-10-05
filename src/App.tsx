@@ -16,6 +16,7 @@ import { logger } from './platform/browserLogger'
 import { getBrowserStorage } from './platform/browserStorage'
 import { Karamel } from './ui/Karamel'
 import { RecordPlayerPage } from './features/record-player/RecordPlayerPage'
+import { RecordPlayerIllustration } from './features/record-player/RecordPlayerIllustration'
 import { recordCopy } from './features/record-player/recordCopy'
 
 const WorldRadioPage = lazy(() =>
@@ -331,7 +332,7 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
           </Link>
           <Link
             to="/record-player"
-            className={`${focusRing} grid gap-4 rounded-[2rem] border-2 border-ink bg-[#242b26] p-8 text-cream shadow-[6px_7px_0_#2d1b29] sm:grid-cols-[1fr_auto]`}
+            className={`${focusRing} group grid items-center gap-6 overflow-hidden rounded-[2rem] border-2 border-ink bg-[#242b26] p-6 text-cream shadow-[6px_7px_0_#2d1b29] sm:grid-cols-[minmax(0,1fr)_18rem] sm:p-8`}
           >
             <div>
               <h3 className="text-3xl font-black">
@@ -348,12 +349,7 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
                   : 'Explore the collection →'}
               </span>
             </div>
-            <span
-              aria-hidden="true"
-              className="grid size-36 place-items-center rounded-full border-[12px] border-[#151515] bg-caramel text-5xl shadow-[0_0_0_12px_#333]"
-            >
-              ♫
-            </span>
+            <RecordPlayerIllustration />
           </Link>
           <WorldRadioCard language={language} />
           <SudokuCard language={language} />
