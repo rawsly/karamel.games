@@ -1,0 +1,3 @@
+# Loop and shuffle controls
+
+Continue on the existing dedicated record-player branch. Make the existing single-record repeat control an explicit bilingual Loop button with visible pressed state. Add an equally accessible Shuffle toggle. Shuffle picks another record on Next and automatic advance; Previous walks listening history. Loop takes priority on natural track endings. Manual record selection still works. Keep transport Play/Pause centered using balanced toggle columns, preserve SVG geometry and native-control shortcut exclusions. Add failing tests for loop labels/state, shuffled next/end/history and loop precedence, then implement. Update docs and verify formatter, tests, lint, type checking, build and desktop/mobile browser journeys.
