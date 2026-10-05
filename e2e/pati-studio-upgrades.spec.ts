@@ -149,6 +149,33 @@ test('configures a public Turkish foods room, discovers it and enforces its two-
     await b
       .getByRole('button', { name: 'Find public studios', exact: true })
       .click()
+    await expect(
+      b.getByRole('button', { name: 'Join Public chef', exact: true }),
+    ).toBeVisible()
+    await b.getByLabel('Filter by language').selectOption('en')
+    await expect(b.getByText('No studios match these filters.')).toBeVisible()
+    await b.getByLabel('Filter by language').selectOption('tr')
+    await b.getByLabel('Filter by category').selectOption('animals')
+    await expect(b.getByText('No studios match these filters.')).toBeVisible()
+    await b.getByLabel('Filter by category').selectOption('foods')
+    await b
+      .getByRole('button', { name: 'Refresh studios', exact: true })
+      .click()
+    await expect(b.getByLabel('Filter by language')).toHaveValue('tr')
+    await expect(b.getByLabel('Filter by category')).toHaveValue('foods')
+    await expect(
+      b.getByRole('button', { name: 'Join Public chef', exact: true }),
+    ).toBeVisible()
+    await b.setViewportSize({ width: 320, height: 800 })
+    expect(
+      await b.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true)
+    await b.screenshot({
+      path: testInfo.outputPath('public-room-filters.png'),
+      fullPage: true,
+    })
     await b
       .getByRole('button', { name: 'Join Public chef', exact: true })
       .click()

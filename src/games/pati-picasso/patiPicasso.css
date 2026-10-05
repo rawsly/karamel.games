@@ -707,3 +707,21 @@
     transform: none;
   }
 }
+
+.pp-public-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.pp-public-filters label {
+  display: flex;
+  flex: 1 1 180px;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+.pp-public-filters select {
+  width: 100%;
+}

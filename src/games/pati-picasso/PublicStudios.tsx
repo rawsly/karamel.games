@@ -17,6 +17,13 @@ export function PublicStudios({
     socket = useRef<WebSocket | null>(null),
     timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [rooms, setRooms] = useState<PublicDrawingRoom[] | null>(null)
+  const [languageFilter, setLanguageFilter] = useState('all')
+  const [categoryFilter, setCategoryFilter] = useState('all')
+  const filteredRooms = rooms?.filter(
+    (room) =>
+      (languageFilter === 'all' || room.language === languageFilter) &&
+      (categoryFilter === 'all' || room.category === categoryFilter),
+  )
   const [loading, setLoading] = useState(false),
     [failed, setFailed] = useState(false)
   useEffect(
@@ -97,11 +104,55 @@ export function PublicStudios({
               : c.refreshPublic}
         </button>
       </div>
+      <div className="pp-public-filters">
+        <label>
+          {c.filterLanguage}
+          <select
+            value={languageFilter}
+            onChange={(event) => setLanguageFilter(event.target.value)}
+          >
+            <option value="all">{c.allLanguages}</option>
+            <option value="en">English</option>
+            <option value="tr">Türkçe</option>
+          </select>
+        </label>
+        <label>
+          {c.filterCategory}
+          <select
+            value={categoryFilter}
+            onChange={(event) => setCategoryFilter(event.target.value)}
+          >
+            <option value="all">{c.allCategories}</option>
+            {DRAWING_CATEGORIES.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category[language]}
+              </option>
+            ))}
+          </select>
+        </label>
+        {(languageFilter !== 'all' || categoryFilter !== 'all') && (
+          <button
+            type="button"
+            className="pp-button pp-secondary"
+            onClick={() => {
+              setLanguageFilter('all')
+              setCategoryFilter('all')
+            }}
+          >
+            {c.clearFilters}
+          </button>
+        )}
+      </div>
       {failed && <p role="alert">{c.unavailable}</p>}
       {rooms?.length === 0 && <p className="pp-small">{c.publicEmpty}</p>}
+      {rooms && rooms.length > 0 && filteredRooms?.length === 0 && (
+        <p className="pp-small" role="status">
+          {c.noMatching}
+        </p>
+      )}
       {rooms && (
         <ul className="pp-public-list">
-          {rooms.map((room) => (
+          {filteredRooms?.map((room) => (
             <li key={room.room}>
               <div>
                 <strong>{room.host}</strong>
