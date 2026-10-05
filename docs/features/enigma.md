@@ -55,3 +55,5 @@ Historical wiring: [Enigma Museum](https://enigmamuseum.com/rotwirg.htm), [Codes
 Developer note: machine and workspace CSS is imported by the main stylesheet entry. Browser coverage checks actual rendered styling on navigation and reload, alongside chat and layout behavior.
 
 The always-visible What is Enigma? / Enigma nedir? link opens Crypto Museum's illustrated English explanation in a new tab, keeping the current machine and chat session open. It covers rotors, the plugboard, the electrical path and weaknesses: https://www.cryptomuseum.com/crypto/enigma/working.htm
+
+The homepage card includes a decorative vector illustration of the wooden machine, three rotor windows, lampboard, keyboard and plugboard. It scales to narrow screens, stays hidden from screen readers, and keeps the whole card as the Enigma entry link.

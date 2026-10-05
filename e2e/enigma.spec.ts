@@ -1,5 +1,27 @@
 import { expect, test, type Page, type WebSocketRoute } from '@playwright/test'
 
+test('homepage machine artwork fits desktop and mobile and opens Enigma', async ({
+  page,
+}) => {
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/')
+    const art = page.getByTestId('enigma-card-illustration')
+    await art.scrollIntoViewIfNeeded()
+    await expect(art).toBeVisible()
+    const box = await art.boundingBox()
+    expect(box!.width).toBeGreaterThan(150)
+    expect(box!.x).toBeGreaterThanOrEqual(0)
+    expect(box!.x + box!.width).toBeLessThanOrEqual(width)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width)
+    await page.screenshot({ path: `test-results/enigma-homepage-${width}.png` })
+    await page.locator('a[href="/enigma"]').click()
+    await expect(page).toHaveURL(/\/enigma$/)
+  }
+})
+
 test('machine styles load on initial navigation and reload', async ({
   page,
 }) => {
