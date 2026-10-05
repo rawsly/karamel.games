@@ -300,3 +300,15 @@ that a newer deployment is healthy.
 [godaddy-a-record]: https://www.godaddy.com/help/add-or-edit-an-a-record-42546
 [lightsail-firewall]: https://docs.aws.amazon.com/lightsail/latest/userguide/understanding-firewall-and-port-mappings-in-amazon-lightsail.html
 [lightsail-static-ip]: https://docs.aws.amazon.com/lightsail/latest/userguide/lightsail-create-static-ip.html
+
+## Enigma WebSocket relay
+
+The Enigma room needs the `chat` service in `compose.production.yml`, built from the Dockerfile's `chat` target. Caddy proxies `/ws/enigma` to `chat:3001`; no chat port is published on the host. The existing host Caddy HTTPS reverse proxy supports WebSocket upgrades automatically. Browser connections use WSS on HTTPS. The production default `CHAT_ORIGINS=https://karamel.games` rejects other origins; set a comma-separated list when deliberately hosting another hostname. Include matching WSS origins in the Content Security Policy if using a different production domain.
+
+The relay is a new long-running process, limited to 128 MiB and half a CPU in Compose. It has no database, volume or message history. The web service waits for the relay health check. Inspect resource availability before deploying to an existing host. This change does not deploy itself from a feature branch; the established main-branch CI/deployment gate still applies. A restart/deploy disconnects all rooms. Public site `/healthz` checks the static server; relay health is checked separately by Compose and is not implied by a static health response.
+
+Compose enables `CHAT_TRUST_PROXY=1` because only the private Caddy service should reach the relay. Caddy accepts forwarded addresses from private upstream proxies (the existing host Caddy) and forwards the sanitized chain. Do not publish the Node port or enable trusted-proxy mode on a directly accessible server: client-supplied forwarded addresses could defeat the per-address limits. Keep the Docker network restricted to this application's services. Direct Node development defaults to trusting only its socket peer address. Origin checking limits browser use; it is not user authentication.
+
+For a production-shaped local check run `pnpm test:e2e:enigma-production`. It builds both images, binds the isolated test web container to `127.0.0.1:4181`, exercises rooms under the real Caddy policy, then removes that test project's containers/network. Images remain cached. For manual local Compose use set `CHAT_ORIGINS` to the actual local browser origin; keep `SITE_ADDRESS=http://:80`. No host Caddy, production deployment, or existing application's containers are changed by the test.
+
+The test override compose.enigma-test.yml allocates 10.251.7.0/24 explicitly so an exhausted automatic Docker address pool does not require removing unrelated networks. Set ENIGMA_TEST_SUBNET to another unused private subnet if it overlaps your environment. Docker rejects overlapping network allocations.

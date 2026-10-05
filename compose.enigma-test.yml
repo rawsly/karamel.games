@@ -1,0 +1,6 @@
+# Only the isolated Enigma production test uses this explicit network.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${ENIGMA_TEST_SUBNET:-10.251.7.0/24}

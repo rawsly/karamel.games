@@ -4,6 +4,6 @@ import { afterEach, vi } from 'vitest'
 
 afterEach(() => {
   cleanup()
-  localStorage.clear()
+  if (typeof localStorage !== 'undefined') localStorage.clear()
   vi.restoreAllMocks()
 })
