@@ -1,0 +1,100 @@
+// @vitest-environment node
+import { createServer } from 'node:http'
+import { once } from 'node:events'
+import WebSocket from 'ws'
+import { afterEach, expect, it } from 'vitest'
+import { attachDrawingRelay } from './drawingRelay.ts'
+import { Buffer } from 'node:buffer'
+import type { DrawingState } from './drawingGame.ts'
+
+const cleanup: (() => Promise<void>)[] = []
+afterEach(async () => {
+  for (const close of cleanup.splice(0)) await close()
+})
+it('isolates lobbies, hides words, rejects guest starts, synchronizes ink and blocks foreign origins', async () => {
+  const server = createServer()
+  const relay = attachDrawingRelay(server, {
+    origins: ['http://test.local'],
+    choose: () => 'cat',
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const address = server.address()
+  if (!address || typeof address === 'string') throw Error('address')
+  const sockets: WebSocket[] = []
+  cleanup.push(async () => {
+    sockets.forEach((s) => s.terminate())
+    await relay.close()
+    await new Promise<void>((r) => server.close(() => r()))
+  })
+  const connect = async () => {
+    const ws = new WebSocket(`ws://127.0.0.1:${address.port}/ws/drawing`, {
+      origin: 'http://test.local',
+    })
+    sockets.push(ws)
+    const frames: { type: string; state?: DrawingState }[] = []
+    ws.on('message', (data) =>
+      frames.push(
+        JSON.parse(
+          (Array.isArray(data)
+            ? Buffer.concat(data)
+            : Buffer.isBuffer(data)
+              ? data
+              : Buffer.from(data)
+          ).toString('utf8'),
+        ) as { type: string; state?: DrawingState },
+      ),
+    )
+    await once(ws, 'open')
+    return { ws, frames, send: (v: object) => ws.send(JSON.stringify(v)) }
+  }
+  const a = await connect(),
+    b = await connect(),
+    c = await connect()
+  a.send({
+    type: 'create',
+    room: 'a'.repeat(32),
+    name: 'Host',
+    language: 'en',
+    target: 100,
+  })
+  await expect.poll(() => a.frames.some((f) => f.type === 'state')).toBe(true)
+  b.send({ type: 'join', room: 'a'.repeat(32), name: 'Guest' })
+  c.send({
+    type: 'create',
+    room: 'c'.repeat(32),
+    name: 'Other',
+    language: 'en',
+    target: 100,
+  })
+  await expect.poll(() => a.frames.at(-1)?.state?.players.length).toBe(2)
+  b.send({ type: 'start' })
+  await new Promise((r) => setTimeout(r, 30))
+  expect(a.frames.at(-1)?.state?.phase).toBe('lobby')
+  a.send({ type: 'start' })
+  await expect.poll(() => b.frames.at(-1)?.state?.phase).toBe('drawing')
+  expect(b.frames.at(-1)?.state?.word).toBeNull()
+  expect(a.frames.at(-1)?.state?.word).toBe('cat')
+  a.send({
+    type: 'stroke',
+    round: 1,
+    stroke: {
+      color: '#222222',
+      size: 4,
+      points: [
+        [0, 0],
+        [1, 1],
+      ],
+    },
+  })
+  await expect.poll(() => b.frames.some((f) => f.type === 'stroke')).toBe(true)
+  expect(c.frames.some((f) => f.type === 'stroke')).toBe(false)
+  b.send({ type: 'guess', text: 'cat', round: 1 })
+  await expect.poll(() => b.frames.at(-1)?.state?.phase).toBe('finished')
+  const foreign = new WebSocket(`ws://127.0.0.1:${address.port}/ws/drawing`, {
+    origin: 'http://evil.local',
+  })
+  sockets.push(foreign)
+  const [error] = (await once(foreign, 'error')) as [Error]
+  expect(String(error)).toContain('403')
+})

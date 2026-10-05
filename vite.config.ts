@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { attachEnigmaRelay } from './server/enigmaRelay.ts'
+import { attachDrawingRelay } from './server/drawingRelay.ts'
 
 function enigmaRelay(): Plugin {
   function attach(
@@ -24,8 +25,10 @@ function enigmaRelay(): Plugin {
     updateOrigins()
     httpServer.once('listening', updateOrigins)
     const relay = attachEnigmaRelay(httpServer, { origins })
+    const drawing = attachDrawingRelay(httpServer, { origins })
     httpServer.once('close', () => {
       void relay.close()
+      void drawing.close()
     })
   }
   return {

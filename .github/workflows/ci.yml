@@ -50,7 +50,7 @@ jobs:
       - name: Run browser journey
         run: pnpm test:e2e
 
-      - name: Test Enigma rooms through production Caddy and relay
+      - name: Test multiplayer rooms through production Caddy and relay
         run: pnpm test:e2e:enigma-production
 
       - name: Build production radio test image
