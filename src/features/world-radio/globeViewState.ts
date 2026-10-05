@@ -9,7 +9,11 @@ export function createInitialGlobeViewState(
   initialCameraDistance: number,
 ): GlobeViewState {
   return {
-    cameraPosition: [0, 0.15, initialCameraDistance],
+    cameraPosition: [
+      0,
+      initialCameraDistance * 0.6,
+      initialCameraDistance * 0.8,
+    ],
     orbitTarget: [0, 0, 0],
   }
 }
