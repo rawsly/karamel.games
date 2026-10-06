@@ -1,5 +1,7 @@
 export const tacticsCopy = {
   en: {
+    fullscreen: 'Fullscreen',
+    exitFullscreen: 'Exit fullscreen',
     title: 'Football tactics',
     kicker: 'Your touchline. Your game plan.',
     intro: 'Build your shape, move the players, and find the space.',
@@ -39,6 +41,8 @@ export const tacticsCopy = {
       'Two teams, thirteen formations, and a pitch full of possibilities.',
   },
   tr: {
+    fullscreen: 'Tam ekran',
+    exitFullscreen: 'Tam ekrandan çık',
     title: 'Futbol taktikleri',
     kicker: 'Saha kenarı senin. Oyun planı senin.',
     intro: 'Dizilişini kur, oyuncuları taşı ve boş alanları bul.',

@@ -13,6 +13,20 @@ function setup() {
 }
 
 describe('football tactics board', () => {
+  it('toggles fullscreen with Alt+Enter and exits with Escape', async () => {
+    setup()
+    await userEvent.keyboard('{Alt>}{Enter}{/Alt}')
+    expect(
+      screen.getByRole('button', { name: 'Exit fullscreen' }),
+    ).toBeInTheDocument()
+    expect(document.querySelector('.tactics-layout')).toHaveClass(
+      'tactics-layout--fullscreen',
+    )
+    await userEvent.keyboard('{Escape}')
+    expect(
+      screen.getByRole('button', { name: 'Fullscreen' }),
+    ).toBeInTheDocument()
+  })
   it('translates feedback when the language changes without resetting the board', async () => {
     const view = render(
       <MemoryRouter>

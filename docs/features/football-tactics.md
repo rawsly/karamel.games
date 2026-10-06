@@ -306,6 +306,18 @@ See [the plan](../plans/football-board-identity.md) for scope and verification.
 
 ## Tactical arrows / Taktik okları
 
+**Fullscreen** or **Alt+Enter** shows only the board and sidebar. Use
+**Exit fullscreen**, Alt+Enter again, or Escape to leave. The board keeps its
+players, arrows and edits. Browsers without fullscreen permission use the same
+workspace over the viewport. Player/team dialogs remain usable. The toggle
+shortcut is inactive while typing or when a dialog is open.
+
+**Tam ekran** veya **Alt+Enter** yalnızca tahta ve yan paneli gösterir.
+**Tam ekrandan çık**, tekrar Alt+Enter veya Escape ile çıkabilirsin. Oyuncular,
+oklar ve değişiklikler korunur. Tarayıcı tam ekranı desteklemiyorsa aynı alan
+ekranı kaplar. Oyuncu/takım pencereleri kullanılabilir. Yazı yazarken veya pencere
+açıkken açma/kapatma kısayolu çalışmaz.
+
 Instructions below the arrow buttons are collapsed by default. Expand **How to
 use** to read drawing, editing and shortcut guidance. Arrows are created by
 dragging on the pitch; there is no coordinate-entry form.

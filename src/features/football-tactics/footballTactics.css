@@ -35,6 +35,33 @@
   gap: 28px;
   align-items: start;
 }
+.tactics-layout--fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: 100%;
+  height: 100dvh;
+  padding: 20px;
+  overflow: auto;
+  background: #fff9ed;
+}
+.tactics-layout--fullscreen .tactics-controls {
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 0 8px 12px 0;
+}
+.tactics-fullscreen-toggle {
+  width: 100%;
+  min-height: 44px;
+}
+@media (min-width: 900px) {
+  .tactics-layout--fullscreen {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+  .tactics-layout--fullscreen .tactics-pitch {
+    max-width: min(460px, max(230px, calc((100dvh - 260px) * 68 / 105)));
+  }
+}
 .tactics-board {
   background: #153c30;
   color: #fff9ed;

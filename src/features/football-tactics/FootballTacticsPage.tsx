@@ -25,6 +25,7 @@ import { assignSquadPlayer, prefillSquad, assignCustomPlayer } from './roster'
 import { markerForeground } from './teamColors'
 import { PlayerPicker } from './PlayerPicker'
 import { TacticalPitch } from './TacticalPitch'
+import { useBoardFullscreen } from './useBoardFullscreen'
 
 type Announcement =
   | { kind: 'reset' }
@@ -62,6 +63,9 @@ export function FootballTacticsPage({
   const [showAway, setShowAway] = useState(true)
   const [status, setStatus] = useState<Announcement | null>(null)
   const pitchRef = useRef<HTMLDivElement>(null)
+  const workspaceRef = useRef<HTMLDivElement>(null)
+  const { fullscreen, toggle: toggleFullscreen } =
+    useBoardFullscreen(workspaceRef)
   const drag = useRef<{
     id: string
     pointer: number
@@ -207,7 +211,15 @@ export function FootballTacticsPage({
         <h1>{copy.title}</h1>
         <p>{copy.intro}</p>
       </header>
-      <div className="tactics-layout">
+      <div
+        ref={workspaceRef}
+        className={[
+          'tactics-layout',
+          fullscreen && 'tactics-layout--fullscreen',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
         <section className="tactics-board" aria-label={copy.pitch}>
           <div className="tactics-scoreboard">
             {(['away', 'home'] as const)
@@ -301,6 +313,16 @@ export function FootballTacticsPage({
           </p>
         </section>
         <aside className="tactics-controls" aria-label={copy.kicker}>
+          <button
+            type="button"
+            className="tactics-reset tactics-fullscreen-toggle"
+            aria-pressed={fullscreen}
+            aria-keyshortcuts="Alt+Enter"
+            onClick={() => void toggleFullscreen()}
+          >
+            {fullscreen ? copy.exitFullscreen : copy.fullscreen}{' '}
+            <span aria-hidden="true">· Alt + Enter</span>
+          </button>
           <section className="tactics-panel">
             <h2>{copy.kicker}</h2>
             {(['home', 'away'] as const).map((team) => (
@@ -470,24 +492,24 @@ export function FootballTacticsPage({
           <p className="tactics-hint">{copy.manual}</p>
           <p className="tactics-hint">{copy.session}</p>
         </aside>
+        {pickerPlayer && (
+          <PlayerPicker
+            language={language}
+            label={`${teamName(pickerPlayer.team)} ${copy.player} ${pickerPlayer.number}`}
+            player={pickerPlayer}
+            formation={formations[pickerPlayer.team]}
+            squad={squads[pickerPlayer.team]}
+            players={players}
+            onCustomSelect={(member) =>
+              setPlayers((current) =>
+                assignCustomPlayer(current, pickerPlayer.id, member),
+              )
+            }
+            onSelect={(id) => assignPlayer(pickerPlayer.id, id)}
+            onClose={() => setPickerId(null)}
+          />
+        )}
       </div>
-      {pickerPlayer && (
-        <PlayerPicker
-          language={language}
-          label={`${teamName(pickerPlayer.team)} ${copy.player} ${pickerPlayer.number}`}
-          player={pickerPlayer}
-          formation={formations[pickerPlayer.team]}
-          squad={squads[pickerPlayer.team]}
-          players={players}
-          onCustomSelect={(member) =>
-            setPlayers((current) =>
-              assignCustomPlayer(current, pickerPlayer.id, member),
-            )
-          }
-          onSelect={(id) => assignPlayer(pickerPlayer.id, id)}
-          onClose={() => setPickerId(null)}
-        />
-      )}
       <p role="status" className="tactics-status" aria-live="polite">
         {statusText}
       </p>
