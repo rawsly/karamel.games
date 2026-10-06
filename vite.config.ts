@@ -1,8 +1,45 @@
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { attachEnigmaRelay } from './server/enigmaRelay.ts'
 import { attachDrawingRelay } from './server/drawingRelay.ts'
+import { createFootballService } from './server/footballSquads.ts'
+
+function footballSquads(key: string | undefined, mode: string): Plugin {
+  const config = loadEnv(mode, process.cwd(), 'API_FOOTBALL_')
+  const hours =
+    process.env.API_FOOTBALL_SQUAD_TTL_HOURS ??
+    config.API_FOOTBALL_SQUAD_TTL_HOURS
+  function attach(
+    server: import('vite').ViteDevServer | import('vite').PreviewServer,
+  ) {
+    const football = createFootballService({
+      key,
+      databasePath:
+        process.env.API_FOOTBALL_DATABASE ??
+        config.API_FOOTBALL_DATABASE ??
+        '.data/football.sqlite',
+      squadTtlMs: hours ? Number(hours) * 3600000 : undefined,
+    })
+    server.httpServer?.once('close', () => football.close())
+    server.middlewares.use((request, response, next) => {
+      void football
+        .handle(request, response)
+        .then((handled) => {
+          if (!handled) next()
+        })
+        .catch(() => {
+          response.writeHead(500)
+          response.end('request failed')
+        })
+    })
+  }
+  return {
+    name: 'football-squads',
+    configureServer: attach,
+    configurePreviewServer: attach,
+  }
+}
 
 function enigmaRelay(): Plugin {
   function attach(
@@ -37,6 +74,15 @@ function enigmaRelay(): Plugin {
     configurePreviewServer: attach,
   }
 }
-export default defineConfig({
-  plugins: [react(), tailwindcss(), enigmaRelay()],
-})
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    react(),
+    tailwindcss(),
+    enigmaRelay(),
+    footballSquads(
+      process.env.API_FOOTBALL_KEY ??
+        loadEnv(mode, process.cwd(), 'API_FOOTBALL_').API_FOOTBALL_KEY,
+      mode,
+    ),
+  ],
+}))

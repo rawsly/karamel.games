@@ -1,0 +1,118 @@
+.home-feature-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 28px;
+  align-items: start;
+}
+
+.home-feature-item {
+  min-width: 0;
+  padding-bottom: 28px;
+}
+
+.home-feature-grid[data-masonry='true'] {
+  grid-auto-rows: 8px;
+}
+
+.home-feature-item > a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 28px;
+  transition:
+    transform 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.home-feature-item h3 {
+  font-size: clamp(1.875rem, 3.5vw, 2.75rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.home-feature-item p {
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.home-feature-item > a > div:first-child > span:first-child {
+  margin-bottom: 20px;
+}
+
+.home-feature-art {
+  position: relative;
+  width: min(100%, 244px);
+  height: 200px;
+  margin: 0;
+  transition: transform 320ms ease;
+}
+
+.home-feature-art > svg {
+  width: 100%;
+  height: 200px;
+  max-width: none;
+  margin: 0;
+  transform: none;
+}
+
+.home-feature-art--password > svg {
+  left: 0;
+  right: auto;
+  width: 218px;
+  max-width: 100%;
+}
+
+.home-feature-art--password > div {
+  left: 4px;
+  right: auto;
+  width: 184px;
+  height: 184px;
+}
+
+.home-feature-art--password > span {
+  left: 88px;
+  right: auto;
+}
+
+.home-feature-art--sudoku > div,
+.home-feature-art--radio > div {
+  left: 0;
+  right: auto;
+  bottom: 0;
+  width: 200px;
+  height: 200px;
+}
+
+.home-feature-art--sudoku > span,
+.home-feature-art--radio > span {
+  left: 174px;
+  right: auto;
+}
+
+.home-feature-item > a:is(:hover, :focus-visible) {
+  transform: translateY(-5px);
+  box-shadow: 8px 12px 0 #2d1b29;
+}
+
+.home-feature-item > a:is(:hover, :focus-visible) > .home-feature-art {
+  transform: rotate(2deg) scale(1.03);
+}
+
+.home-feature-item > a:active {
+  transform: translateY(-1px);
+  box-shadow: 3px 4px 0 #2d1b29;
+}
+
+@media (min-width: 768px) {
+  .home-feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-feature-item > a,
+  .home-feature-item > a * {
+    transform: none !important;
+    transition: none !important;
+  }
+}

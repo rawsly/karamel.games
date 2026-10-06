@@ -16,6 +16,8 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --prod --frozen-lockfile
 COPY server ./server
+COPY src/shared ./src/shared
+RUN mkdir -p /app/data && chown node:node /app/data
 USER node
 EXPOSE 3001
 CMD ["node", "server/index.ts"]
