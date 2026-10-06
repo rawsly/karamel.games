@@ -114,6 +114,20 @@
   color: #a8ebcf;
   font-size: 0.8rem;
   font-weight: 800;
+  cursor: pointer;
+  background: transparent;
+}
+.tactics-mode-indicator:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+.tactics-mode-shortcut {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 7px;
+  border: 1px solid #cfe3d7;
+  border-radius: 5px;
+  font-size: 0.75rem;
 }
 .tactics-mode-indicator[data-mode='draw'] {
   color: #ffe76a;

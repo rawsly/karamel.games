@@ -7,7 +7,7 @@ test('keeps attached heads on the outline when resizing to mobile and fullscreen
   await page.setViewportSize({ width: 1440, height: 1400 })
   await page.goto('/football-tactics')
   await page.getByRole('combobox').first().selectOption('en')
-  await page.getByRole('button', { name: 'Draw arrows', exact: true }).click()
+  await page.locator('.tactics-mode-indicator').click()
   const start = await page.locator('[data-slot="home-2"]').boundingBox()
   const end = await page.locator('[data-slot="home-3"]').boundingBox()
   await page.mouse.move(
@@ -56,7 +56,7 @@ test('anchors to players, follows movement and supports detaching and undo', asy
   await page.getByRole('combobox').first().selectOption('en')
   const start = page.locator('[data-slot="home-2"]'),
     end = page.locator('[data-slot="home-3"]')
-  await page.getByRole('button', { name: 'Draw arrows', exact: true }).click()
+  await page.locator('.tactics-mode-indicator').click()
   const a = await start.boundingBox(),
     b = await end.boundingBox()
   if (!a || !b) throw Error('Missing players')
@@ -64,7 +64,7 @@ test('anchors to players, follows movement and supports detaching and undo', asy
   await page.mouse.down()
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 5 })
   await page.mouse.up()
-  await page.getByRole('button', { name: 'Move players', exact: true }).click()
+  await page.locator('.tactics-mode-indicator').click()
   const line = page.locator('.tactics-arrow-line')
   const head = page.locator('.tactics-arrowhead')
   await expect(head).toBeVisible()

@@ -308,48 +308,50 @@ export function TacticalPitch({
         }
       }}
     >
-      <div className="tactics-arrow-actions">
-        <button
-          type="button"
-          aria-pressed={!drawing}
-          onClick={() => {
-            cancel()
-            setDrawing(false)
-          }}
-        >
-          {c.move}
-        </button>
-        <button
-          type="button"
-          aria-pressed={drawing}
-          aria-keyshortcuts="A"
-          onClick={toggle}
-        >
-          {c.draw}
-        </button>
-        <button type="button" disabled={selected === null} onClick={remove}>
-          {c.delete}
-        </button>
-        <button
-          type="button"
-          disabled={!history.length}
-          aria-keyshortcuts="Control+Z Meta+Z"
-          onClick={undo}
-        >
-          {c.undo}
-        </button>
-        <button
-          type="button"
-          disabled={!arrows.length}
-          onClick={() => {
-            cancel()
-            commit([], null)
-            setAnnouncement('cleared')
-          }}
-        >
-          {c.clear}
-        </button>
-      </div>
+      {!modeIndicator && (
+        <div className="tactics-arrow-actions">
+          <button
+            type="button"
+            aria-pressed={!drawing}
+            onClick={() => {
+              cancel()
+              setDrawing(false)
+            }}
+          >
+            {c.move}
+          </button>
+          <button
+            type="button"
+            aria-pressed={drawing}
+            aria-keyshortcuts="A"
+            onClick={toggle}
+          >
+            {c.draw}
+          </button>
+          <button type="button" disabled={selected === null} onClick={remove}>
+            {c.delete}
+          </button>
+          <button
+            type="button"
+            disabled={!history.length}
+            aria-keyshortcuts="Control+Z Meta+Z"
+            onClick={undo}
+          >
+            {c.undo}
+          </button>
+          <button
+            type="button"
+            disabled={!arrows.length}
+            onClick={() => {
+              cancel()
+              commit([], null)
+              setAnnouncement('cleared')
+            }}
+          >
+            {c.clear}
+          </button>
+        </div>
+      )}
       <details className="tactics-arrow-help">
         <summary>{c.help}</summary>
         <p>{c.shortcuts}</p>
@@ -367,31 +369,37 @@ export function TacticalPitch({
     <>
       {modeIndicator &&
         createPortal(
-          <span
-            className="tactics-mode-indicator"
-            data-mode={drawing ? 'draw' : 'move'}
-            role="status"
-            aria-live="polite"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+          <>
+            <button
+              type="button"
+              className="tactics-mode-indicator"
+              data-mode={drawing ? 'draw' : 'move'}
+              aria-pressed={drawing}
+              aria-keyshortcuts="A"
+              onClick={toggle}
+              aria-live="polite"
             >
-              {drawing ? (
-                <path d="M4 20L20 4M11 4H20V13" />
-              ) : (
-                <path d="M12 3V21M3 12H21M8 7L12 3L16 7M8 17L12 21L16 17M7 8L3 12L7 16M17 8L21 12L17 16" />
-              )}
-            </svg>
-            {drawing ? c.draw : c.move}
-          </span>,
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {drawing ? (
+                  <path d="M4 20L20 4M11 4H20V13" />
+                ) : (
+                  <path d="M12 3V21M3 12H21M8 7L12 3L16 7M8 17L12 21L16 17M7 8L3 12L7 16M17 8L21 12L17 16" />
+                )}
+              </svg>
+              {drawing ? c.draw : c.move}
+            </button>
+            <kbd className="tactics-mode-shortcut">A</kbd>
+          </>,
           modeIndicator,
         )}
       {toolbar ? createPortal(tools, toolbar) : tools}

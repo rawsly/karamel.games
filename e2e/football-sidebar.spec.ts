@@ -16,7 +16,7 @@ test('keeps desktop controls sticky and scrollable with board settings outside t
     page
       .locator('.tactics-controls')
       .getByRole('button', { name: 'Draw arrows', exact: true }),
-  ).toBeVisible()
+  ).toHaveCount(0)
   const fullscreen = await page
     .locator('.tactics-board-tools .tactics-fullscreen-toggle')
     .boundingBox()

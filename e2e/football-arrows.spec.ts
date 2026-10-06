@@ -10,9 +10,9 @@ test('moves and reshapes arrows, cancels touch edits and deletes with Delete', a
   await expect(
     page.getByRole('combobox', { name: 'Selected arrow' }),
   ).toHaveCount(0)
-  await page.getByRole('button', { name: 'Draw arrows', exact: true }).click()
+  await page.locator('.tactics-mode-indicator').click()
   await drawArrow(page)
-  await page.getByRole('button', { name: 'Move players', exact: true }).click()
+  await page.locator('.tactics-mode-indicator').click()
   const line = page.locator('.tactics-arrow-line'),
     bounds = await page.locator('.tactics-pitch').boundingBox()
   if (!bounds) throw Error('Missing pitch')
@@ -81,14 +81,16 @@ test('toggles with A and undoes arrow edits without intercepting name entry', as
   await page.getByRole('combobox').first().selectOption('en')
   await page.locator('body').click({ position: { x: 5, y: 150 } })
   await page.keyboard.press('a')
-  await expect(
-    page.getByRole('button', { name: 'Draw arrows', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.tactics-mode-indicator')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   await drawArrow(page)
   await drawArrow(page)
   await page.keyboard.press('Control+z')
   await expect(page.locator('.tactics-arrow-hit')).toHaveCount(1)
-  await page.getByRole('button', { name: 'Clear arrows', exact: true }).click()
+  await page.getByRole('button', { name: 'Arrow 1', exact: true }).focus()
+  await page.keyboard.press('Delete')
   await page.keyboard.press('Control+z')
   await expect(page.locator('.tactics-arrow-hit')).toHaveCount(1)
   await page
@@ -97,17 +99,20 @@ test('toggles with A and undoes arrow edits without intercepting name entry', as
   await page.keyboard.press('a')
   await page.keyboard.press('Control+z')
   await expect(page.locator('.tactics-arrow-hit')).toHaveCount(1)
-  await expect(
-    page.getByRole('button', { name: 'Draw arrows', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('button', { name: 'Draw arrows', exact: true }).click()
-  await expect(
-    page.getByRole('button', { name: 'Move players', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.tactics-mode-indicator')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await page.locator('.tactics-mode-indicator').click()
+  await expect(page.locator('.tactics-mode-indicator')).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
   await page.keyboard.press('a')
-  await expect(
-    page.getByRole('button', { name: 'Draw arrows', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.tactics-mode-indicator')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   await page.keyboard.press('Meta+z')
   await expect(page.locator('.tactics-arrow-hit')).toHaveCount(0)
 })
@@ -120,7 +125,7 @@ test('draws from a player without moving it and preserves arrows across formatio
   await page.getByRole('combobox').first().selectOption('en')
   const player = page.locator('.tactics-player--home').first()
   const before = await player.getAttribute('style')
-  await page.getByRole('button', { name: 'Draw arrows', exact: true }).click()
+  await page.locator('.tactics-mode-indicator').click()
   const start = await player.boundingBox(),
     bounds = await page.locator('.tactics-pitch').boundingBox()
   if (!start || !bounds) throw Error('Missing pitch')
@@ -144,14 +149,13 @@ test('draws from a player without moving it and preserves arrows across formatio
     .getByRole('button', { name: 'Reset positions', exact: true })
     .click()
   await expect(page.locator('.tactics-arrow-hit')).toHaveCount(1)
-  await page.getByRole('button', { name: 'Move players', exact: true }).click()
+  await page.locator('.tactics-mode-indicator').click()
   await player.focus()
   await page.keyboard.press('ArrowLeft')
-  await expect(
-    page.getByRole('button', { name: 'Delete arrow', exact: true }),
-  ).toBeDisabled()
+  await page.keyboard.press('Delete')
+  await expect(page.locator('.tactics-arrow-hit')).toHaveCount(1)
   await page.getByRole('button', { name: 'Arrow 1', exact: true }).focus()
-  await page.getByRole('button', { name: 'Delete arrow', exact: true }).click()
+  await page.keyboard.press('Delete')
   await expect(page.locator('.tactics-arrow-hit')).toHaveCount(0)
 })
 
@@ -161,7 +165,7 @@ test('supports Turkish touch drawing, cancellation, expandable help and clearing
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/football-tactics')
   await page.getByRole('combobox').first().selectOption('tr')
-  await page.getByRole('button', { name: 'Ok çiz', exact: true }).click()
+  await page.locator('.tactics-mode-indicator').click()
   const svg = page.locator('.tactics-arrows')
   const bounds = await svg.boundingBox()
   if (!bounds) throw Error('Missing pitch')
@@ -199,12 +203,14 @@ test('supports Turkish touch drawing, cancellation, expandable help and clearing
   await expect(page.locator('.tactics-arrow-hit')).toHaveCount(2)
   await svg.focus()
   await page.keyboard.press('Escape')
-  await expect(
-    page.getByRole('button', { name: 'Oyuncuları taşı', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true')
-  await page
-    .getByRole('button', { name: 'Okları temizle', exact: true })
-    .click()
+  await expect(page.locator('.tactics-mode-indicator')).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
+  while (await page.locator('.tactics-arrow-hit').count()) {
+    await page.locator('.tactics-arrows [role="button"]').first().focus()
+    await page.keyboard.press('Delete')
+  }
   await expect(page.locator('.tactics-arrow-hit')).toHaveCount(0)
 })
 
