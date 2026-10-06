@@ -73,6 +73,9 @@ export function FootballTacticsPage({
   const [showAway, setShowAway] = useState(true)
   const [showPhotos, setShowPhotos] = useState(true)
   const [arrowToolbar, setArrowToolbar] = useState<HTMLDivElement | null>(null)
+  const [modeIndicator, setModeIndicator] = useState<HTMLSpanElement | null>(
+    null,
+  )
   const [railSelection, setRailSelection] = useState<RailSelection | null>(null)
   const [dropTarget, setDropTarget] = useState<string | null>(null)
   const [returnTarget, setReturnTarget] = useState<Team | null>(null)
@@ -333,12 +336,14 @@ export function FootballTacticsPage({
       >
         <section className="tactics-board" aria-label={copy.pitch}>
           <div className="tactics-scoreboard">
+            <span className="tactics-mode-slot" ref={setModeIndicator} />
             {(['home', 'away'] as const)
               .filter((team) => showAway || team === 'home')
               .map((team) => (
                 <span
                   key={team}
                   className="tactics-board-team"
+                  data-team={team}
                   style={teamStyle(team)}
                 >
                   <i
@@ -467,6 +472,7 @@ export function FootballTacticsPage({
               <div className="tactics-rail-pitch">
                 <TacticalPitch
                   toolbar={arrowToolbar}
+                  modeIndicator={modeIndicator}
                   language={language}
                   pitchRef={pitchRef}
                   players={players}

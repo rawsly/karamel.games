@@ -41,9 +41,9 @@ describe('football tactics board', () => {
         <FootballTacticsPage language="tr" />
       </MemoryRouter>,
     )
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'İki takım da dizilişine döndü.',
-    )
+    expect(
+      screen.getByText('İki takım da dizilişine döndü.'),
+    ).toBeInTheDocument()
   })
   it('renders both eleven-player teams and independently editable formations', async () => {
     setup()

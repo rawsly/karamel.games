@@ -82,12 +82,14 @@ export function TacticalPitch({
   children,
   players = [],
   toolbar,
+  modeIndicator,
 }: Readonly<{
   language: Language
   pitchRef: RefObject<HTMLDivElement | null>
   children: ReactNode
   players?: readonly ArrowPlayer[]
   toolbar?: HTMLElement | null
+  modeIndicator?: HTMLElement | null
 }>) {
   const c = copy[language],
     hintId = useId()
@@ -163,6 +165,10 @@ export function TacticalPitch({
     ) {
       event.preventDefault()
       toggle()
+    }
+    if (event.key === 'Escape' && drawing) {
+      cancel()
+      setDrawing(false)
     }
     if (
       event.key.toLowerCase() === 'z' &&
@@ -359,6 +365,35 @@ export function TacticalPitch({
   )
   return (
     <>
+      {modeIndicator &&
+        createPortal(
+          <span
+            className="tactics-mode-indicator"
+            data-mode={drawing ? 'draw' : 'move'}
+            role="status"
+            aria-live="polite"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              {drawing ? (
+                <path d="M4 20L20 4M11 4H20V13" />
+              ) : (
+                <path d="M12 3V21M3 12H21M8 7L12 3L16 7M8 17L12 21L16 17M7 8L3 12L7 16M17 8L21 12L17 16" />
+              )}
+            </svg>
+            {drawing ? c.draw : c.move}
+          </span>,
+          modeIndicator,
+        )}
       {toolbar ? createPortal(tools, toolbar) : tools}
       <div
         className="tactics-pitch"

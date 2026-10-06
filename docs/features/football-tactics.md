@@ -375,6 +375,11 @@ listeden ad seçip ardından daireye basarak atama yapmak da mümkündür.
 
 ## Tactical arrows / Taktik okları
 
+A compact icon and text label in the board header shows the active Move players
+or Draw arrows mode. It follows button and keyboard changes, including fullscreen.
+Saha başlığındaki küçük simge ve metin, Oyuncuları taşı veya Ok çiz modunun etkin
+olduğunu gösterir. Düğme ve klavye değişikliklerini tam ekranda da takip eder.
+
 Attached tails also stop at the starting player's outline, keeping numbers and
 portraits unobstructed. Arrow actions and help live in the sidebar formation panel, outside
 the central pitch column; the field stays centered between squad lists.
