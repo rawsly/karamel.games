@@ -11,8 +11,7 @@ test('moves and reshapes arrows, cancels touch edits and deletes with Delete', a
     page.getByRole('combobox', { name: 'Selected arrow' }),
   ).toHaveCount(0)
   await page.getByRole('button', { name: 'Draw arrows', exact: true }).click()
-  await page.getByText('Draw with coordinates', { exact: true }).click()
-  await page.getByRole('button', { name: 'Add arrow', exact: true }).click()
+  await drawArrow(page)
   await page.getByRole('button', { name: 'Move players', exact: true }).click()
   const line = page.locator('.tactics-arrow-line'),
     bounds = await page.locator('.tactics-pitch').boundingBox()
@@ -85,9 +84,8 @@ test('toggles with A and undoes arrow edits without intercepting name entry', as
   await expect(
     page.getByRole('button', { name: 'Draw arrows', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true')
-  await page.getByText('Draw with coordinates', { exact: true }).click()
-  await page.getByRole('button', { name: 'Add arrow', exact: true }).click()
-  await page.getByRole('button', { name: 'Add arrow', exact: true }).click()
+  await drawArrow(page)
+  await drawArrow(page)
   await page.keyboard.press('Control+z')
   await expect(page.locator('.tactics-arrow-hit')).toHaveCount(1)
   await page.getByRole('button', { name: 'Clear arrows', exact: true }).click()
@@ -157,7 +155,7 @@ test('draws from a player without moving it and preserves arrows across formatio
   await expect(page.locator('.tactics-arrow-hit')).toHaveCount(0)
 })
 
-test('supports Turkish touch drawing, cancellation, coordinate entry and clearing', async ({
+test('supports Turkish touch drawing, cancellation, expandable help and clearing', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -188,9 +186,16 @@ test('supports Turkish touch drawing, cancellation, coordinate entry and clearin
     clientX: bounds.x + bounds.width * 0.7,
   })
   await expect(page.locator('.tactics-arrow-hit')).toHaveCount(1)
-  await page.getByText('Konumlarla çiz', { exact: true }).click()
-  await page.getByLabel('Başlangıç yatay %').fill('10')
-  await page.getByRole('button', { name: 'Ok ekle', exact: true }).click()
+  const help = page.getByText('Nasıl kullanılır?', { exact: true })
+  await expect(page.locator('.tactics-arrow-help')).not.toHaveAttribute(
+    'open',
+    '',
+  )
+  await help.click()
+  await expect(page.locator('.tactics-arrow-help')).toHaveAttribute('open', '')
+  await expect(page.getByText('Konumlarla çiz', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('spinbutton')).toHaveCount(0)
+  await drawArrow(page)
   await expect(page.locator('.tactics-arrow-hit')).toHaveCount(2)
   await svg.focus()
   await page.keyboard.press('Escape')
@@ -202,3 +207,23 @@ test('supports Turkish touch drawing, cancellation, coordinate entry and clearin
     .click()
   await expect(page.locator('.tactics-arrow-hit')).toHaveCount(0)
 })
+
+async function drawArrow(page: import('@playwright/test').Page) {
+  const svg = page.locator('.tactics-arrows')
+  const bounds = await svg.boundingBox()
+  if (!bounds) throw Error('Missing pitch')
+  const start = {
+    pointerId: 1,
+    pointerType: 'touch',
+    isPrimary: true,
+    button: 0,
+    clientX: bounds.x + bounds.width * 0.3,
+    clientY: bounds.y + bounds.height * 0.65,
+  }
+  await svg.dispatchEvent('pointerdown', start)
+  await svg.dispatchEvent('pointerup', {
+    ...start,
+    clientX: bounds.x + bounds.width * 0.6,
+    clientY: bounds.y + bounds.height * 0.35,
+  })
+}

@@ -1,8 +1,24 @@
 import { createRef } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { TacticalPitch } from './TacticalPitch'
+
+it('collapses guidance and removes coordinate entry', async () => {
+  const user = userEvent.setup()
+  render(
+    <TacticalPitch language="tr" pitchRef={createRef<HTMLDivElement>()}>
+      Player
+    </TacticalPitch>,
+  )
+  const help = screen.getByText('Nasıl kullanılır?')
+  expect(help.closest('details')).not.toHaveAttribute('open')
+  await user.click(help)
+  expect(help.closest('details')).toHaveAttribute('open')
+  await user.click(screen.getByRole('button', { name: 'Ok çiz' }))
+  expect(screen.queryByText('Konumlarla çiz')).not.toBeInTheDocument()
+  expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument()
+})
 
 it('selects arrows directly, moves them with keys and deletes the selected arrow', async () => {
   const user = userEvent.setup()
@@ -15,8 +31,7 @@ it('selects arrows directly, moves them with keys and deletes the selected arrow
     screen.queryByRole('combobox', { name: 'Selected arrow' }),
   ).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Draw arrows' }))
-  await user.click(screen.getByText('Draw with coordinates'))
-  await user.click(screen.getByRole('button', { name: 'Add arrow' }))
+  await drawArrow(user)
   await user.click(screen.getByRole('button', { name: 'Move players' }))
   const arrow = screen.getByRole('button', { name: 'Arrow 1' })
   await user.click(arrow)
@@ -46,8 +61,7 @@ it('toggles drawing with A and undoes additions, deletions and clearing in order
     'aria-pressed',
     'true',
   )
-  await user.click(screen.getByText('Draw with coordinates'))
-  await user.click(screen.getByRole('button', { name: 'Add arrow' }))
+  await drawArrow(user)
   await user.click(screen.getByRole('button', { name: 'Clear arrows' }))
   await user.keyboard('{Control>}z{/Control}')
   expect(screen.getByRole('button', { name: 'Arrow 1' })).toBeInTheDocument()
@@ -82,7 +96,7 @@ it('leaves typing shortcuts alone', async () => {
   )
 })
 
-it('creates, selects and deletes arrows with a keyboard alternative', async () => {
+it('creates arrows by dragging and deletes them', async () => {
   const user = userEvent.setup()
   render(
     <TacticalPitch language="en" pitchRef={createRef<HTMLDivElement>()}>
@@ -90,8 +104,7 @@ it('creates, selects and deletes arrows with a keyboard alternative', async () =
     </TacticalPitch>,
   )
   await user.click(screen.getByRole('button', { name: 'Draw arrows' }))
-  await user.click(screen.getByText('Draw with coordinates'))
-  await user.click(screen.getByRole('button', { name: 'Add arrow' }))
+  await drawArrow(user)
   expect(screen.getByRole('button', { name: 'Arrow 1' })).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Delete arrow' }))
   expect(
@@ -100,7 +113,7 @@ it('creates, selects and deletes arrows with a keyboard alternative', async () =
   expect(screen.getByRole('button', { name: 'Delete arrow' })).toBeDisabled()
 })
 
-it('rejects incomplete coordinates and caps the board at thirty arrows', async () => {
+it('caps drawing at thirty arrows and allows drawing again after clearing', async () => {
   const user = userEvent.setup()
   render(
     <TacticalPitch language="en" pitchRef={createRef<HTMLDivElement>()}>
@@ -108,20 +121,31 @@ it('rejects incomplete coordinates and caps the board at thirty arrows', async (
     </TacticalPitch>,
   )
   await user.click(screen.getByRole('button', { name: 'Draw arrows' }))
-  await user.click(screen.getByText('Draw with coordinates'))
-  const start = screen.getByRole('spinbutton', { name: 'Start horizontal %' })
-  await user.clear(start)
-  expect(screen.getByRole('button', { name: 'Add arrow' })).toBeDisabled()
-  await user.type(start, '30')
-  for (let i = 0; i < 30; i++)
-    await user.click(screen.getByRole('button', { name: 'Add arrow' }))
-  expect(screen.getByRole('button', { name: 'Add arrow' })).toBeDisabled()
+  for (let i = 0; i < 31; i++) await drawArrow(user)
   expect(screen.getAllByRole('button', { name: /^Arrow \d+$/ })).toHaveLength(
     30,
   )
   await user.click(screen.getByRole('button', { name: 'Clear arrows' }))
-  expect(
-    screen.queryByRole('button', { name: 'Arrow 1' }),
-  ).not.toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Add arrow' })).toBeEnabled()
+  await drawArrow(user)
+  expect(screen.getAllByRole('button', { name: /^Arrow \d+$/ })).toHaveLength(1)
 })
+
+async function drawArrow(user: ReturnType<typeof userEvent.setup>) {
+  const svg = document.querySelector('.tactics-arrows')!
+  vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
+    x: 0,
+    y: 0,
+    left: 0,
+    top: 0,
+    width: 100,
+    height: 100,
+    right: 100,
+    bottom: 100,
+    toJSON: () => ({}),
+  })
+  await user.pointer([
+    { target: svg, keys: '[MouseLeft>]', coords: { clientX: 30, clientY: 65 } },
+    { target: svg, coords: { clientX: 60, clientY: 35 } },
+    { target: svg, keys: '[/MouseLeft]', coords: { clientX: 60, clientY: 35 } },
+  ])
+}

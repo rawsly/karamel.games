@@ -125,9 +125,7 @@
   gap: 8px;
   margin-bottom: 12px;
 }
-.tactics-arrow-tools button,
-.tactics-arrow-tools select,
-.tactics-arrow-tools input {
+.tactics-arrow-tools button {
   min-height: 44px;
   border: 2px solid #fff9ed;
   border-radius: 8px;
@@ -143,27 +141,13 @@
 .tactics-arrow-tools button:disabled {
   opacity: 0.45;
 }
-.tactics-arrow-tools select {
-  width: 100%;
-  margin-top: 6px;
-}
 .tactics-arrow-tools p {
   margin-top: 12px;
 }
 .tactics-arrow-tools summary {
   cursor: pointer;
   padding: 12px 0;
-}
-.tactics-arrow-coordinates {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.tactics-arrow-coordinates input {
-  display: block;
-  width: 100%;
-  margin-top: 4px;
+  min-height: 44px;
 }
 .tactics-arrows {
   position: absolute;

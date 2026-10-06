@@ -22,19 +22,14 @@ const copy = {
   en: {
     move: 'Move players',
     draw: 'Draw arrows',
-    add: 'Add arrow',
     delete: 'Delete arrow',
     clear: 'Clear arrows',
-    select: 'Selected arrow',
-    none: 'Choose an arrow',
     arrow: 'Arrow',
     start: 'Start',
     end: 'End',
-    x: 'horizontal %',
-    y: 'vertical %',
-    hint: 'Drag from start to end. Escape cancels and returns to moving players. Or enter coordinates below.',
+    hint: 'Drag from start to end. Escape cancels and returns to moving players.',
     limit: 'Up to 30 arrows. Arrows stay until cleared or you leave this page.',
-    coordinates: 'Draw with coordinates',
+    help: 'How to use',
     added: 'Arrow added.',
     removed: 'Arrow deleted.',
     cleared: 'Arrows cleared.',
@@ -48,20 +43,15 @@ const copy = {
   tr: {
     move: 'Oyuncuları taşı',
     draw: 'Ok çiz',
-    add: 'Ok ekle',
     delete: 'Oku sil',
     clear: 'Okları temizle',
-    select: 'Seçili ok',
-    none: 'Bir ok seç',
     arrow: 'Ok',
     start: 'Başlangıç',
     end: 'Bitiş',
-    x: 'yatay %',
-    y: 'dikey %',
-    hint: 'Başlangıçtan bitişe sürükle. Escape çizimi iptal eder ve oyuncu taşımaya döner. Aşağıdan konum da girebilirsin.',
+    hint: 'Başlangıçtan bitişe sürükle. Escape çizimi iptal eder ve oyuncu taşımaya döner.',
     limit:
       'En fazla 30 ok. Oklar temizlenene veya sayfadan çıkılana kadar kalır.',
-    coordinates: 'Konumlarla çiz',
+    help: 'Nasıl kullanılır?',
     added: 'Ok eklendi.',
     removed: 'Ok silindi.',
     cleared: 'Oklar temizlendi.',
@@ -105,10 +95,6 @@ export function TacticalPitch({
     before: Arrow
     endpoint: 'start' | 'end' | null
   } | null>(null)
-  const [coords, setCoords] = useState<Arrow>({
-    start: { x: 30, y: 65 },
-    end: { x: 60, y: 35 },
-  })
   const [announcement, setAnnouncement] = useState<
     'added' | 'removed' | 'cleared' | 'undone' | 'edited' | null
   >(null)
@@ -327,59 +313,13 @@ export function TacticalPitch({
             {c.clear}
           </button>
         </div>
-        <p>{c.shortcuts}</p>
-        <p>{c.editHint}</p>
-        {drawing && (
-          <>
-            <p id={hintId}>{c.hint}</p>
-            <details>
-              <summary>{c.coordinates}</summary>
-              <div className="tactics-arrow-coordinates">
-                {(['start', 'end'] as const).flatMap((end) =>
-                  (['x', 'y'] as const).map((axis) => (
-                    <label key={end + axis}>
-                      {c[end]} {c[axis]}
-                      <input
-                        type="number"
-                        min="0"
-                        max="100"
-                        step="1"
-                        value={
-                          Number.isFinite(coords[end][axis])
-                            ? coords[end][axis]
-                            : ''
-                        }
-                        onChange={(event) =>
-                          setCoords((current) => ({
-                            ...current,
-                            [end]: {
-                              ...current[end],
-                              [axis]:
-                                event.target.value === ''
-                                  ? NaN
-                                  : Number(event.target.value),
-                            },
-                          }))
-                        }
-                      />
-                    </label>
-                  )),
-                )}
-              </div>
-              <button
-                type="button"
-                disabled={
-                  arrows.length >= MAX_ARROWS ||
-                  !createArrow(coords.start, coords.end)
-                }
-                onClick={() => add(createArrow(coords.start, coords.end))}
-              >
-                {c.add}
-              </button>
-            </details>
-            <p>{c.limit}</p>
-          </>
-        )}
+        <details className="tactics-arrow-help">
+          <summary>{c.help}</summary>
+          <p>{c.shortcuts}</p>
+          <p>{c.editHint}</p>
+          <p id={hintId}>{c.hint}</p>
+          <p>{c.limit}</p>
+        </details>
         <p className="sr-only" aria-live="polite">
           {announcement ? c[announcement] : ''}
         </p>
@@ -432,7 +372,7 @@ export function TacticalPitch({
             event.currentTarget.focus()
             const p = point(event)
             gesture.current = { pointer: event.pointerId, start: p, end: p }
-            event.currentTarget.setPointerCapture(event.pointerId)
+            event.currentTarget.setPointerCapture?.(event.pointerId)
             setDraft({ start: p, end: p })
           }}
           onPointerMove={(event) => {
