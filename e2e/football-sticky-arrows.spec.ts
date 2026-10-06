@@ -80,6 +80,10 @@ test('anchors to players, follows movement and supports detaching and undo', asy
     }),
   ).toBe(true)
   const originalHead = await head.getAttribute('transform')
+  expect(Number(await line.getAttribute('x2'))).toBeCloseTo(
+    Number(originalHead!.match(/translate\(([^ ]+)/)![1]),
+    4,
+  )
   const tip = await head.evaluate((element) => {
     const point = (element as SVGGraphicsElement).getCTM()!
     return { x: point.e, y: point.f }
@@ -106,7 +110,14 @@ test('anchors to players, follows movement and supports detaching and undo', asy
   )
   await end.focus()
   await page.keyboard.press('Shift+ArrowUp')
-  expect(Number(await line.getAttribute('y2'))).toBeCloseTo(73 * 1.05, 1)
+  const movedHead = (await head.getAttribute('transform'))!.match(
+    /translate\([^ ]+ ([^)]+)/,
+  )!
+  expect(Number(await line.getAttribute('y2'))).toBeCloseTo(
+    Number(movedHead[1]),
+    4,
+  )
+  await expect(page.locator('.tactics-arrow-anchor-link')).toHaveCount(0)
   expect(await head.getAttribute('transform')).not.toBe(originalHead)
   await page.getByRole('button', { name: 'Arrow 1', exact: true }).focus()
   const handle = page.getByRole('button', { name: 'Arrow 1 End', exact: true }),

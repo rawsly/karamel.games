@@ -11,6 +11,8 @@ import {
 } from 'react'
 import type { Language } from '../../i18n/language'
 import { ArrowHeads } from './ArrowHeads'
+import { useArrowMetrics } from './useArrowMetrics'
+import { attachedEnd } from './arrowOutline'
 import {
   createArrow,
   translateArrow,
@@ -87,6 +89,7 @@ export function TacticalPitch({
   const c = copy[language],
     hintId = useId()
   const [drawing, setDrawing] = useState(false)
+  const metrics = useArrowMetrics(pitchRef)
   const [arrows, setArrows] = useState<(Arrow & { id: number })[]>([])
   const [selected, setSelected] = useState<number | null>(null)
   const [history, setHistory] = useState<
@@ -455,6 +458,7 @@ export function TacticalPitch({
               editPreview?.id === saved.id
                 ? { ...editPreview.arrow, id: saved.id }
                 : { ...resolveArrow(saved, players), id: saved.id }
+            const end = attachedEnd(arrow, metrics)
             return (
               <g
                 key={arrow.id}
@@ -524,8 +528,8 @@ export function TacticalPitch({
                     .join(' ')}
                   x1={arrow.start.x * 0.68}
                   y1={arrow.start.y * 1.05}
-                  x2={arrow.end.x * 0.68}
-                  y2={arrow.end.y * 1.05}
+                  x2={end.x * 0.68}
+                  y2={end.y * 1.05}
                 />
                 {!drawing &&
                   selected === arrow.id &&
@@ -537,15 +541,6 @@ export function TacticalPitch({
                       (attached ? (arrow[endpoint].x > 85 ? -6 : 6) : 0)
                     return (
                       <g key={endpoint}>
-                        {attached && (
-                          <line
-                            className="tactics-arrow-anchor-link"
-                            x1={arrow[endpoint].x * 0.68}
-                            y1={arrow[endpoint].y * 1.05}
-                            x2={x}
-                            y2={arrow[endpoint].y * 1.05}
-                          />
-                        )}
                         <circle
                           key={endpoint}
                           className="tactics-arrow-handle"
@@ -572,13 +567,13 @@ export function TacticalPitch({
               className="tactics-arrow-line tactics-arrow-draft"
               x1={draft.start.x * 0.68}
               y1={draft.start.y * 1.05}
-              x2={draft.end.x * 0.68}
-              y2={draft.end.y * 1.05}
+              x2={attachedEnd(draft, metrics).x * 0.68}
+              y2={attachedEnd(draft, metrics).y * 1.05}
             />
           )}
         </svg>
         <ArrowHeads
-          pitchRef={pitchRef}
+          metrics={metrics}
           arrows={arrows.map((saved) => ({
             ...(editPreview?.id === saved.id
               ? editPreview.arrow

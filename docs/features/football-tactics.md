@@ -362,6 +362,11 @@ listeden ad seçip ardından daireye basarak atama yapmak da mümkündür.
 
 ## Tactical arrows / Taktik okları
 
+Visible arrow lines stop at the attached head's outline position. Editing uses
+offset handles without extra connector lines across player markers.
+Görünür ok çizgileri bağlı ok ucunun dış kenardaki konumunda biter. Düzenleme
+tutamaçları oyuncu işaretlerinin üzerinden geçen ek bağlantı çizgileri göstermez.
+
 Attached arrowheads stop at the player's outline along the incoming direction,
 using the rendered marker size on desktop, mobile and fullscreen.
 Oyuncuya bağlı ok uçları geliş yönünde oyuncunun dış kenarında durur; masaüstü,

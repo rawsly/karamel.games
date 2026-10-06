@@ -1,4 +1,17 @@
-import type { Point } from './arrows'
+import type { Arrow, Point } from './arrows'
+export function attachedEnd(
+  arrow: Arrow,
+  metrics: { width: number; height: number; diameters: Record<string, number> },
+): Point {
+  return arrow.endPlayer
+    ? outlineEnd(
+        arrow.start,
+        arrow.end,
+        metrics.diameters[arrow.endPlayer] ?? 0,
+        metrics,
+      )
+    : arrow.end
+}
 export function outlineEnd(
   start: Point,
   end: Point,
