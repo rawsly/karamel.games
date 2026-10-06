@@ -26,6 +26,9 @@ import { markerForeground } from './teamColors'
 import { PlayerPicker } from './PlayerPicker'
 import { TacticalPitch } from './TacticalPitch'
 import { useBoardFullscreen } from './useBoardFullscreen'
+import { SquadRail } from './SquadRail'
+import { railCopy } from './railCopy'
+import { assignRailPlayer, type RailSelection } from './railAssignment'
 
 type Announcement =
   | { kind: 'reset' }
@@ -61,6 +64,40 @@ export function FootballTacticsPage({
   const [selectedId, setSelectedId] = useState('home-1')
   const [pickerId, setPickerId] = useState<string | null>(null)
   const [showAway, setShowAway] = useState(true)
+  const [railSelection, setRailSelection] = useState<RailSelection | null>(null)
+  const [dropTarget, setDropTarget] = useState<string | null>(null)
+  const [railAssigned, setRailAssigned] = useState(false)
+  function dropRail(target: string, selection: RailSelection) {
+    if (
+      !players.some(
+        (player) => player.id === target && player.team === selection.team,
+      ) ||
+      players.some(
+        (player) =>
+          player.team === selection.team && player.squadId === selection.id,
+      )
+    )
+      return
+    if (
+      !squads[selection.team]?.players.some(
+        (member) => member.id === selection.id,
+      )
+    )
+      return
+    setPlayers((current) =>
+      assignRailPlayer(
+        current,
+        target,
+        selection.team,
+        selection.id,
+        squads[selection.team]?.players ?? [],
+      ),
+    )
+    setRailSelection(null)
+    setDropTarget(null)
+    setSelectedId(target)
+    setRailAssigned(true)
+  }
   const [status, setStatus] = useState<Announcement | null>(null)
   const pitchRef = useRef<HTMLDivElement>(null)
   const workspaceRef = useRef<HTMLDivElement>(null)
@@ -77,6 +114,7 @@ export function FootballTacticsPage({
   const selectedSquad = squads[selected.team]
   const pickerPlayer = players.find((player) => player.id === pickerId)
   function openPlayer(player: Player) {
+    setRailSelection(null)
     setSelectedId(player.id)
     setPickerId(player.id)
   }
@@ -117,6 +155,11 @@ export function FootballTacticsPage({
     event: KeyboardEvent<HTMLButtonElement>,
     player: Player,
   ) {
+    if (railSelection && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault()
+      dropRail(player.id, railSelection)
+      return
+    }
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       openPlayer(player)
@@ -147,6 +190,7 @@ export function FootballTacticsPage({
   }
 
   function startDrag(event: PointerEvent<HTMLButtonElement>, player: Player) {
+    if (railSelection) return
     if (!event.isPrimary || event.button !== 0) return
     event.preventDefault()
     event.currentTarget.focus({ preventScroll: true })
@@ -245,68 +289,131 @@ export function FootballTacticsPage({
               ))}
           </div>
           <div className="tactics-field-frame">
-            <TacticalPitch language={language} pitchRef={pitchRef}>
-              <svg
-                className="tactics-field-lines"
-                viewBox="0 0 68 105"
-                aria-hidden="true"
-                focusable="false"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth=".45"
-              >
-                <path d="M1 1h66v103H1ZM1 52.5h66M13.8 1v16.5h40.4V1M24.8 1v5.5h18.4V1M13.8 104V87.5h40.4V104M24.8 104v-5.5h18.4v5.5" />
-                <circle cx="34" cy="52.5" r="9.15" />
-                <circle cx="34" cy="52.5" r=".6" fill="currentColor" />
-                <circle cx="34" cy="12" r=".6" fill="currentColor" />
-                <circle cx="34" cy="93" r=".6" fill="currentColor" />
-                <path d="M26 17.5q8 8 16 0M26 87.5q8-8 16 0M30.3 1v-1h7.4v1M30.3 104v1h7.4v-1" />
-              </svg>
-              {players
-                .filter((player) => showAway || player.team === 'home')
-                .map((player) => (
-                  <button
-                    key={player.id}
-                    type="button"
-                    className={`tactics-player tactics-player--${player.team}`}
-                    style={{
-                      ...teamStyle(player.team),
-                      left: `${player.x}%`,
-                      top: `${player.y}%`,
+            <div
+              className="tactics-pitch-roster"
+              onPointerDownCapture={(event) => {
+                if (
+                  !railSelection ||
+                  !(event.target instanceof Element) ||
+                  !event.target.closest('.tactics-arrows')
+                )
+                  return
+                event.preventDefault()
+                event.stopPropagation()
+                const target = document
+                  .elementsFromPoint(event.clientX, event.clientY)
+                  .map((element) =>
+                    element.closest<HTMLElement>('.tactics-player'),
+                  )
+                  .find(
+                    (element) => element?.dataset.team === railSelection.team,
+                  )?.dataset.slot
+                if (target) dropRail(target, railSelection)
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  setRailSelection(null)
+                  setDropTarget(null)
+                }
+              }}
+            >
+              {(['home', 'away'] as const)
+                .filter((team) => showAway || team === 'home')
+                .map((team) => (
+                  <SquadRail
+                    key={team}
+                    language={language}
+                    team={team}
+                    label={squads[team]?.team?.name ?? teamName(team)}
+                    members={squads[team]?.players ?? null}
+                    used={players
+                      .filter((player) => player.team === team)
+                      .flatMap((player) =>
+                        player.squadId === undefined ? [] : [player.squadId],
+                      )}
+                    selected={railSelection}
+                    onChoose={(selection) => {
+                      setRailSelection(selection)
+                      setRailAssigned(false)
                     }}
-                    aria-label={playerLabel(player)}
-                    aria-pressed={player.id === selectedId}
-                    onClick={() => setSelectedId(player.id)}
-                    onDoubleClick={() => openPlayer(player)}
-                    aria-haspopup="dialog"
-                    onFocus={() => setSelectedId(player.id)}
-                    onKeyDown={(event) => moveWithKeyboard(event, player)}
-                    onPointerDown={(event) => startDrag(event, player)}
-                    onPointerMove={continueDrag}
-                    onPointerUp={(event) => finishDrag(event, false)}
-                    onPointerCancel={(event) => finishDrag(event, true)}
-                  >
-                    <span aria-hidden="true">{player.number}</span>
-                    {player.name.trim() && (
-                      <span
-                        className="tactics-player-name"
-                        data-align={
-                          player.x < 18
-                            ? 'left'
-                            : player.x > 82
-                              ? 'right'
-                              : 'center'
-                        }
-                        data-above={player.y > 90 || undefined}
-                        title={player.name}
-                        aria-hidden="true"
-                      >
-                        {player.name}
-                      </span>
-                    )}
-                  </button>
+                    onDrop={dropRail}
+                    onHover={setDropTarget}
+                  />
                 ))}
-            </TacticalPitch>
+              <div className="tactics-rail-pitch">
+                <TacticalPitch language={language} pitchRef={pitchRef}>
+                  <svg
+                    className="tactics-field-lines"
+                    viewBox="0 0 68 105"
+                    aria-hidden="true"
+                    focusable="false"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth=".45"
+                  >
+                    <path d="M1 1h66v103H1ZM1 52.5h66M13.8 1v16.5h40.4V1M24.8 1v5.5h18.4V1M13.8 104V87.5h40.4V104M24.8 104v-5.5h18.4v5.5" />
+                    <circle cx="34" cy="52.5" r="9.15" />
+                    <circle cx="34" cy="52.5" r=".6" fill="currentColor" />
+                    <circle cx="34" cy="12" r=".6" fill="currentColor" />
+                    <circle cx="34" cy="93" r=".6" fill="currentColor" />
+                    <path d="M26 17.5q8 8 16 0M26 87.5q8-8 16 0M30.3 1v-1h7.4v1M30.3 104v1h7.4v-1" />
+                  </svg>
+                  {players
+                    .filter((player) => showAway || player.team === 'home')
+                    .map((player) => (
+                      <button
+                        key={player.id}
+                        type="button"
+                        className={`tactics-player tactics-player--${player.team}`}
+                        style={{
+                          ...teamStyle(player.team),
+                          left: `${player.x}%`,
+                          top: `${player.y}%`,
+                        }}
+                        aria-label={playerLabel(player)}
+                        aria-pressed={player.id === selectedId}
+                        data-slot={player.id}
+                        data-team={player.team}
+                        data-drop-target={dropTarget === player.id || undefined}
+                        onClick={() => {
+                          if (railSelection) dropRail(player.id, railSelection)
+                          else setSelectedId(player.id)
+                        }}
+                        onDoubleClick={() => openPlayer(player)}
+                        aria-haspopup="dialog"
+                        onFocus={() => setSelectedId(player.id)}
+                        onKeyDown={(event) => moveWithKeyboard(event, player)}
+                        onPointerDown={(event) => startDrag(event, player)}
+                        onPointerMove={continueDrag}
+                        onPointerUp={(event) => finishDrag(event, false)}
+                        onPointerCancel={(event) => finishDrag(event, true)}
+                      >
+                        <span aria-hidden="true">{player.number}</span>
+                        {player.name.trim() && (
+                          <span
+                            className="tactics-player-name"
+                            data-align={
+                              player.x < 18
+                                ? 'left'
+                                : player.x > 82
+                                  ? 'right'
+                                  : 'center'
+                            }
+                            data-above={player.y > 90 || undefined}
+                            title={player.name}
+                            aria-hidden="true"
+                          >
+                            {player.name}
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                </TacticalPitch>
+              </div>
+            </div>
+            <p className="sr-only" aria-live="polite">
+              {railAssigned ? railCopy[language].assigned : ''}
+            </p>
           </div>
           <p id="tactics-instructions" className="tactics-instructions">
             {copy.instructions}
@@ -367,6 +474,10 @@ export function FootballTacticsPage({
                 checked={showAway}
                 onChange={(event) => {
                   setShowAway(event.target.checked)
+                  if (!event.target.checked) {
+                    setRailSelection(null)
+                    setDropTarget(null)
+                  }
                   if (!event.target.checked && selected.team === 'away')
                     setSelectedId('home-1')
                 }}
@@ -482,6 +593,7 @@ export function FootballTacticsPage({
               label={teamName(team)}
               squad={squads[team]}
               onLoad={(squad) => {
+                setRailSelection(null)
                 setSquads((current) => ({ ...current, [team]: squad }))
                 setPlayers((current) =>
                   prefillSquad(current, team, formations[team], squad.players),

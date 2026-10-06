@@ -306,6 +306,21 @@ See [the plan](../plans/football-board-identity.md) for scope and verification.
 
 ## Tactical arrows / Taktik okları
 
+Unassigned Home squad players appear to the left of the pitch and Away players
+to the right on wide screens. On smaller screens the lists sit below the pitch.
+Drag a name onto a same-team circle to assign it, or select the name and then
+click a circle (keyboard: Enter/Space). A highlighted circle shows a valid drop.
+The previous squad player returns to the list; positions stay unchanged. Drops
+outside a marker, onto the other team, or cancelled gestures do nothing. Escape
+cancels a selection. These lists use the loaded squad without additional API calls.
+
+Geniş ekranlarda atanmamış ev sahibi oyuncuları sahanın solunda, deplasman
+oyuncuları sağında görünür; küçük ekranlarda listeler sahanın altına geçer.
+Oyuncu adını aynı takımın dairesine sürükle veya önce adı, sonra daireyi seç
+(klavye: Enter/Boşluk). Uygun hedef vurgulanır. Önceki kadro oyuncusu listeye döner;
+konum değişmez. Daire dışına, diğer takıma bırakmak veya hareketi iptal etmek tahtayı
+değiştirmez. Escape seçimi iptal eder. Listeler yüklenen kadroyu kullanır; ek API isteği yapmaz.
+
 **Fullscreen** or **Alt+Enter** shows only the board and sidebar. Use
 **Exit fullscreen**, Alt+Enter again, or Escape to leave. The board keeps its
 players, arrows and edits. Browsers without fullscreen permission use the same

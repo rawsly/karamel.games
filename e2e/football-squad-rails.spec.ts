@@ -1,0 +1,116 @@
+/// <reference lib="dom" />
+import { expect, test, type Page } from '@playwright/test'
+
+async function loadSquad(page: Page) {
+  await page.route('**/api/football/teams?*', (route) =>
+    route.fulfill({
+      json: { teams: [{ id: 645, name: 'Fixture FC', country: 'Turkey' }] },
+    }),
+  )
+  await page.route('**/api/football/squad?*', (route) =>
+    route.fulfill({
+      json: {
+        provider: 'API-Football',
+        fetchedAt: '2026-10-06T10:00:00Z',
+        cached: true,
+        team: { id: 645, name: 'Fixture FC' },
+        players: [
+          { id: 1, name: 'Keeper A', number: 1, position: 'Goalkeeper' },
+          { id: 2, name: 'Defender A', number: 2, position: 'Defender' },
+          { id: 3, name: 'Reserve B', number: 18, position: 'Defender' },
+        ],
+      },
+    }),
+  )
+  await page.goto('/football-tactics')
+  await page.getByRole('combobox').first().selectOption('en')
+  await page
+    .getByRole('region', { name: 'Home squad', exact: true })
+    .getByRole('button', { name: 'Choose team' })
+    .click()
+  await page.getByRole('dialog').getByRole('searchbox').fill('Fixture')
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Fixture FC · Turkey' })
+    .click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  // The automatic fill assigns both defenders; free the reserve through manual naming.
+  await page.getByRole('button', { name: /^Home player 3/ }).click()
+  await page.getByRole('textbox', { name: 'Player name' }).fill('Manual')
+  await page.evaluate(() => window.scrollTo(0, 0))
+}
+
+test('drags an unassigned player onto a same-team circle without moving it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1400 })
+  await loadSquad(page)
+  const rail = page.locator('.tactics-squad-rail--home')
+  await expect(rail.getByRole('button', { name: /Defender A/ })).toHaveCount(0)
+  const reserve = rail.getByRole('button', { name: /Reserve B/ }),
+    target = page.locator('[data-slot="home-2"]')
+  const before = await target.getAttribute('style')
+  const source = await reserve.boundingBox(),
+    destination = await target.boundingBox()
+  if (!source || !destination) throw Error('Missing drag targets')
+  await page.mouse.move(
+    source.x + source.width / 2,
+    source.y + source.height / 2,
+  )
+  await page.mouse.down()
+  await page.mouse.move(
+    destination.x + destination.width / 2,
+    destination.y + destination.height / 2,
+    { steps: 8 },
+  )
+  await expect(target).toHaveAttribute('data-drop-target', 'true')
+  await page.mouse.up()
+  await expect(target).toHaveAttribute('aria-label', /Reserve B/)
+  await expect(target).toHaveAttribute('style', before!)
+  await expect(rail.getByRole('button', { name: /Reserve B/ })).toHaveCount(0)
+  await expect(rail.getByRole('button', { name: /Defender A/ })).toBeVisible()
+  await rail.getByRole('button', { name: /Defender A/ }).click()
+  await page.locator('[data-slot="away-2"]').click()
+  await expect(page.locator('[data-slot="away-2"]')).not.toHaveAttribute(
+    'aria-label',
+    /Defender A/,
+  )
+  await target.focus()
+  await page.keyboard.press('Enter')
+  await expect(target).toHaveAttribute('aria-label', /Defender A/)
+})
+
+test('touch drop cancellation preserves the roster and mobile selection works', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await loadSquad(page)
+  const rail = page.locator('.tactics-squad-rail--home'),
+    reserve = rail.getByRole('button', { name: /Reserve B/ }),
+    target = page.locator('[data-slot="home-2"]')
+  await target.scrollIntoViewIfNeeded()
+  const box = await target.boundingBox()
+  if (!box) throw Error('Missing target')
+  const start = {
+    pointerId: 1,
+    pointerType: 'touch',
+    isPrimary: true,
+    button: 0,
+    clientX: 10,
+    clientY: 10,
+  }
+  await reserve.dispatchEvent('pointerdown', start)
+  await reserve.dispatchEvent('pointermove', {
+    ...start,
+    clientX: box.x + box.width / 2,
+    clientY: box.y + box.height / 2,
+  })
+  await reserve.dispatchEvent('pointercancel', start)
+  await expect(target).not.toHaveAttribute('aria-label', /Reserve B/)
+  await reserve.click()
+  // Cancellation suppresses a synthetic click; a second tap selects normally.
+  if ((await reserve.getAttribute('aria-pressed')) === 'false')
+    await reserve.click()
+  await target.click()
+  await expect(target).toHaveAttribute('aria-label', /Reserve B/)
+})
