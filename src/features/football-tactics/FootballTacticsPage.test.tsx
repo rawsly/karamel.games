@@ -84,6 +84,7 @@ describe('football tactics board', () => {
   })
   it('hides the opposition and selects a visible player', async () => {
     setup()
+    await userEvent.click(screen.getByText('Board settings'))
     await userEvent.click(screen.getByRole('button', { name: 'Away player 1' }))
     await userEvent.click(
       screen.getByRole('checkbox', { name: 'Show opposition' }),

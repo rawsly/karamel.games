@@ -40,6 +40,7 @@ test('opens from home, moves both teams and preserves names through formation ch
   await expect(away).not.toHaveAttribute('style', /left: 20%/)
   await page.getByRole('button', { name: 'Reset positions' }).click()
   await expect(away).toHaveAttribute('style', /left: 20%/)
+  await page.getByText('Board settings', { exact: true }).click()
   await page.getByRole('checkbox', { name: 'Show opposition' }).uncheck()
   await expect(page.locator('.tactics-player')).toHaveCount(11)
   await page.getByRole('checkbox', { name: 'Show opposition' }).check()
