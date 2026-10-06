@@ -338,12 +338,14 @@ almak fotoğrafı kaldırır. Saha düzenlemeleri bellekte tutulur.
 On desktop the sidebar sticks to the viewport and scrolls independently in normal
 and fullscreen modes. It contains formations, the selected player and squads.
 Board settings above the pitch contains team colors and visibility toggles; expand
-it to adjust them. Fullscreen controls are also above the pitch. On small screens
+it to adjust them. The fullscreen and collapsed settings controls share aligned
+top edges and heights. Fullscreen controls are also above the pitch. On small screens
 the sidebar stays in the natural page flow.
 Masaüstünde yan panel normal ve tam ekran modlarında sabitlenir ve bağımsız kayar.
 Panelde dizilişler, seçili oyuncu ve kadrolar bulunur. Sahanın üstündeki Saha ayarları
 bölümünü açarak takım renklerini ve görünürlük seçeneklerini değiştirebilirsin.
-Tam ekran düğmesi de sahanın üstündedir. Küçük ekranlarda yan panel sayfanın normal
+Tam ekran düğmesi de sahanın üstündedir. Tam ekran ve kapalı ayar düğmelerinin üst
+kenarları ve yükseklikleri hizalıdır. Küçük ekranlarda yan panel sayfanın normal
 akışında kalır.
 
 The board header matches the squad lists: Home on the left, Away on the right.
