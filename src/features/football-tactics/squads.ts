@@ -1,9 +1,11 @@
 import { normalizeFootballNames } from '../../shared/footballText'
+import { footballPhoto } from '../../shared/footballPhoto'
 export type SquadPlayer = Readonly<{
   id: number
   name: string
   number: number | null
   position: string
+  photo?: string
 }>
 export type Club = Readonly<{ id: number; name: string; country: string }>
 export type Squad = Readonly<{
@@ -113,6 +115,7 @@ function parsePlayers(values: unknown[]): SquadPlayer[] {
     return {
       id: player.id,
       name: player.name,
+      photo: footballPhoto(player.photo),
       number: player.number,
       position: player.position,
     }

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { createFootballService } from './footballSquads.ts'
 const directories: string[] = []
 afterEach(() => {
@@ -19,7 +20,15 @@ const payload = {
   response: [
     {
       team: { id: 645, name: 'Galatasaray' },
-      players: [{ id: 1, name: 'Keeper', number: 1, position: 'Goalkeeper' }],
+      players: [
+        {
+          id: 1,
+          name: 'Keeper',
+          number: 1,
+          position: 'Goalkeeper',
+          photo: 'https://media.api-sports.io/football/players/1.png',
+        },
+      ],
     },
   ],
 }
@@ -27,6 +36,50 @@ const reply = (body: unknown = payload) => new Response(JSON.stringify(body))
 const week = 7 * 86400000
 
 describe('persistent football cache', () => {
+  it('migrates old quota records and preserves failure categories across restart', async () => {
+    const databasePath = database()
+    const db = new DatabaseSync(databasePath)
+    db.exec(`CREATE TABLE quota (id INTEGER PRIMARY KEY, day INTEGER, used INTEGER, minute INTEGER, minute_used INTEGER, blocked_until INTEGER);
+      INSERT INTO quota VALUES (1, 0, 5, 0, 1, 0)`)
+    db.close()
+    let time = 1000
+    const fetcher = vi
+      .fn()
+      .mockImplementation(() =>
+        Promise.resolve(new Response('{}', { status: 401 })),
+      )
+    const first = createFootballService({
+      key: 'key',
+      databasePath,
+      fetcher,
+      now: () => time,
+    })
+    expect((await first.get('/api/football/teams?search=arsenal')).status).toBe(
+      503,
+    )
+    first.close()
+    const second = createFootballService({
+      key: 'key',
+      databasePath,
+      fetcher,
+      now: () => time,
+    })
+    expect(
+      (await second.get('/api/football/teams?search=chelsea')).status,
+    ).toBe(503)
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    time += 300001
+    fetcher.mockResolvedValue(reply({ errors: [], response: [] }))
+    expect(
+      (await second.get('/api/football/teams?search=chelsea')).status,
+    ).toBe(200)
+    second.close()
+    const saved = new DatabaseSync(databasePath, { readOnly: true })
+    expect(saved.prepare('SELECT used FROM quota WHERE id=1').get()?.used).toBe(
+      7,
+    )
+    saved.close()
+  })
   it('serves saved squads after restart without credentials and preserves retrieval time', async () => {
     const databasePath = database()
     const fetcher = vi.fn().mockImplementation(() => Promise.resolve(reply()))
@@ -50,6 +103,9 @@ describe('persistent football cache', () => {
         cached: true,
         stale: false,
         fetchedAt: '1970-01-01T00:00:00.000Z',
+        players: [
+          { photo: 'https://media.api-sports.io/football/players/1.png' },
+        ],
       })
       expect(fetcher).toHaveBeenCalledTimes(1)
     } finally {

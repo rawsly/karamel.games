@@ -1,4 +1,5 @@
 import { normalizeFootballNames } from '../src/shared/footballText.ts'
+import { footballPhoto } from '../src/shared/footballPhoto.ts'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { createFootballStore } from './footballStore.ts'
 
@@ -66,6 +67,7 @@ export function createFootballService(options: Options = {}) {
   const fetcher = options.fetcher ?? fetch
   const store = createFootballStore(options.databasePath)
   const pending = new Map<string, Promise<Result>>()
+  const failures = new Map<string, { until: number; result: Result }>()
   const squadTtl = options.squadTtlMs ?? 7 * 86400000
   const budget = options.dailyBudget ?? 80
   if (
@@ -136,7 +138,13 @@ export function createFootballService(options: Options = {}) {
     )
     target.searchParams.set(
       parameter,
-      searches ? value.toLocaleLowerCase('en-US') : value,
+      searches
+        ? value
+            .toLocaleLowerCase('en-US')
+            .normalize('NFD')
+            .replace(/\p{M}/gu, '')
+            .replace(/ı/g, 'i')
+        : value,
     )
     if (isPlayerSearch) target.searchParams.set('page', page)
     const key = target.toString()
@@ -153,10 +161,25 @@ export function createFootballService(options: Options = {}) {
         body: { ...saved.body, cached: true, stale: false },
       }
     if (!options.key) return fallback(error(503, 'unavailable'))
+    const recentFailure = failures.get(key)
+    if (recentFailure && recentFailure.until > time)
+      return fallback(recentFailure.result)
+    failures.delete(key)
     const existing = pending.get(key)
     if (existing) return existing
-    if (!store.reserve(time, budget))
-      return fallback(error(429, 'rate_limited'))
+    if (!store.reserve(time, budget)) {
+      const status = store.blockedStatus(time) ?? 429
+      return fallback(
+        error(
+          status,
+          status === 429
+            ? 'rate_limited'
+            : status === 503
+              ? 'unavailable'
+              : 'upstream_failed',
+        ),
+      )
+    }
     const operation = (async (): Promise<Result> => {
       try {
         const response = await fetcher(key, {
@@ -169,7 +192,7 @@ export function createFootballService(options: Options = {}) {
           return fallback(error(429, 'rate_limited'))
         }
         if (response.status === 401 || response.status === 403) {
-          store.block(now() + 300000)
+          store.block(now() + 300000, 503)
           return fallback(error(503, 'unavailable'))
         }
         if (!response.ok) throw new Error('Upstream failed')
@@ -178,11 +201,12 @@ export function createFootballService(options: Options = {}) {
           throw new Error('Invalid errors')
         if (Object.keys(data.errors).length) {
           const values = Object.values(data.errors as Record<string, unknown>)
-          store.block(now() + 300000)
+          const limited = values.some(
+            (v) => typeof v === 'string' && /limit|quota|requests/i.test(v),
+          )
+          if (limited) store.block(now() + 300000, 429)
           return fallback(
-            values.some(
-              (v) => typeof v === 'string' && /limit|quota|requests/i.test(v),
-            )
+            limited
               ? error(429, 'rate_limited')
               : error(502, 'upstream_failed'),
           )
@@ -231,6 +255,7 @@ export function createFootballService(options: Options = {}) {
               return {
                 id: playerId,
                 name: text(player.name),
+                photo: footballPhoto(player.photo),
                 number: null,
                 position: '',
               }
@@ -257,6 +282,7 @@ export function createFootballService(options: Options = {}) {
             return {
               id: playerId,
               name: text(player.name),
+              photo: footballPhoto(player.photo),
               number:
                 typeof player.number === 'number' &&
                 Number.isInteger(player.number) &&
@@ -289,20 +315,29 @@ export function createFootballService(options: Options = {}) {
           saved &&
           (saved.body.players as unknown[]).length
         ) {
-          store.block(now() + 300000)
           return fallback(error(502, 'upstream_failed'))
         }
         body = normalizeFootballNames(body) as Record<string, unknown>
         store.save(key, body, now(), now() + (empty ? 3600000 : ttl))
         return result
       } catch {
-        store.block(now() + 300000)
         return fallback(error(502, 'upstream_failed'))
       }
     })()
     pending.set(key, operation)
     try {
-      return await operation
+      const result = await operation
+      if (result.status === 502 || result.body.stale === true) {
+        for (const [failedKey, failure] of failures)
+          if (failure.until <= now()) failures.delete(failedKey)
+        if (failures.size >= 1000)
+          failures.delete(failures.keys().next().value!)
+        failures.set(key, {
+          until: now() + 300000,
+          result: error(502, 'upstream_failed'),
+        })
+      }
+      return result
     } finally {
       pending.delete(key)
     }

@@ -304,8 +304,195 @@ isteği veya veritabanı değişikliği yapılmaz.
 There are thirteen presets, including narrow midfield and three-back shapes.
 See [the plan](../plans/football-board-identity.md) for scope and verification.
 
+## Player portraits / Oyuncu fotoğrafları
+
+Uncheck Show player photos in board controls to use numbered circles and
+rectangles. Squad lists and the picker keep their portraits. The toggle preserves
+lineups and arrows, works in fullscreen and lasts until you leave the page.
+Saha kontrollerinde Oyuncu fotoğraflarını göster seçeneğini kapatarak numaralı
+daire ve dikdörtgenleri kullanabilirsin. Kadro listeleri ve seçici fotoğrafları
+göstermeye devam eder. Seçenek kadroları ve okları korur, tam ekranda çalışır ve
+sayfadan ayrılana kadar geçerlidir.
+
+Provider player photos appear in the squad lists, player picker (including wider
+player search), and board markers. Numbers or initials appear when a photo is
+missing or cannot load. Photo URLs are saved with the existing squad cache; images
+load directly from API-Sports with no referrer. Image requests go to the provider's
+media host and do not require an additional squad API call. Only HTTPS player-image
+URLs on media.api-sports.io are accepted. Existing cached squads without photos
+keep working; photos appear after the normal squad refresh. Replacing a name
+manually or returning a player removes its portrait. Board edits remain in memory.
+
+Sağlayıcının oyuncu fotoğrafları kadro listelerinde, oyuncu seçicide (geniş oyuncu
+araması dahil) ve saha işaretlerinde gösterilir. Fotoğraf yoksa veya yüklenemezse
+numara ya da baş harfler gösterilir. Fotoğraf adresleri mevcut kadro önbelleğine
+kaydedilir; görseller yönlendiren sayfa bilgisi gönderilmeden doğrudan API-Sports'tan
+yüklenir. Görsel istekleri sağlayıcının medya sunucusuna gider ve ek kadro API
+çağrısı gerektirmez. Yalnızca media.api-sports.io üzerindeki HTTPS oyuncu görseli
+adresleri kabul edilir. Fotoğrafsız eski kadrolar çalışmaya devam eder; fotoğraflar
+normal kadro yenilemesinde gelir. Adı elle değiştirmek veya oyuncuyu kadroya geri
+almak fotoğrafı kaldırır. Saha düzenlemeleri bellekte tutulur.
+
+## Squad list layout and returning players / Kadro düzeni ve oyuncuları geri alma
+
+The board header matches the squad lists: Home on the left, Away on the right.
+Saha başlığı kadro listeleriyle aynı sıradadır: solda Ev sahibi, sağda Deplasman.
+
+The tactics page uses the full available width. Side lists are at least 260px wide
+and share extra desktop space, so longer player names have room beside portraits.
+Names wrap without clipping. At widths below 1320px, both lists
+move beneath the pitch. Drag an unassigned squad member onto a circle, or drag an
+assigned member back to its own squad list. A floating name card and highlighted
+targets show where the drop will go. Returning a player clears the assignment and
+preserves the circle's original position; the player becomes available in the list.
+Drops onto the other team's list are cancelled. Only members of the currently
+loaded squad can be returned. The selected-player panel also provides a Return
+player to squad button, and selecting a list name then a circle still works.
+
+Taktik sayfası mevcut ekran genişliğinin tamamını kullanır. Yan listeler en az 260px
+genişliktedir ve masaüstündeki ek alanı paylaşır; uzun oyuncu adları fotoğrafların
+yanında daha rahat gösterilir. Adlar kesilmeden alt satıra geçer. 1320px altındaki
+ekranlarda iki liste sahanın altına taşınır. Atanmamış oyuncuyu bir daireye veya
+sahadaki oyuncuyu kendi kadro listesine sürükleyebilirsin. Sürüklenen ad kartı ve
+vurgulanan hedefler bırakılacak yeri gösterir. Geri alınan oyuncunun ataması
+temizlenir, dairenin önceki konumu korunur ve oyuncu listede yeniden görünür.
+Rakip takımın listesine bırakma iptal edilir. Yalnızca yüklü kadronun oyuncuları
+geri alınabilir. Seçili oyuncu panelindeki kadroya geri alma düğmesi de kullanılabilir;
+listeden ad seçip ardından daireye basarak atama yapmak da mümkündür.
+
+## Tactical arrows / Taktik okları
+
+Visible arrow lines stop at the attached head's outline position. Editing uses
+offset handles without extra connector lines across player markers.
+Görünür ok çizgileri bağlı ok ucunun dış kenardaki konumunda biter. Düzenleme
+tutamaçları oyuncu işaretlerinin üzerinden geçen ek bağlantı çizgileri göstermez.
+
+Attached arrowheads stop at the player's outline along the incoming direction,
+using the rendered marker size on desktop, mobile and fullscreen.
+Oyuncuya bağlı ok uçları geliş yönünde oyuncunun dış kenarında durur; masaüstü,
+mobil ve tam ekrandaki işaret boyutu dikkate alınır.
+
+Arrowheads remain visible above player markers, including portraits and attached
+endpoints. Their visual layer does not intercept pointer input, so players can
+still be dragged normally. Heads follow live player movement and arrow edits.
+
+Ok uçları fotoğraflar ve oyuncuya bağlı uçlar dahil olmak üzere oyuncu işaretlerinin
+üstünde görünür. Görsel katman dokunma veya fare girişini engellemez; oyuncular
+normal şekilde sürüklenebilir. Ok uçları oyuncu hareketlerini ve ok düzenlemelerini
+anında takip eder.
+
+Arrow endpoints are sticky: start or finish a stroke on a player marker to attach
+that end to its center. It follows mouse/keyboard player movement, formation
+changes and position resets. Each end attaches independently; a free end stays
+where you drew it. Attachments follow the board slot even if its player name is
+replaced. Selected attached handles are green and offset so the player remains
+draggable. Drag a handle away to detach it, or onto another player to attach it.
+Moving the whole arrow detaches both ends; Ctrl+Z restores the previous bindings.
+
+Ok uçları yapışkandır: çizimi oyuncu işaretinin üzerinde başlat veya bitir; o uç
+oyuncunun merkezine bağlanır. Fare/klavye hareketlerini, diziliş değişikliklerini ve
+konum sıfırlamayı takip eder. İki uç bağımsız bağlanır; boşta kalan uç yerinde kalır.
+Bağlantı, adı değiştirilse de aynı tahta işaretini takip eder. Bağlı tutamaçlar yeşil
+ve oyuncunun yanında gösterilir; oyuncu sürüklenebilir. Ucu dışarı sürüklemek ayırır,
+başka oyuncuya bırakmak yeniden bağlar. Tüm oku taşımak iki bağlantıyı kaldırır;
+Ctrl+Z önceki bağlantıları geri getirir.
+
+Unassigned Home squad players appear to the left of the pitch and Away players
+to the right on wide screens. On smaller screens the lists sit below the pitch.
+Drag a name onto a same-team circle to assign it, or select the name and then
+click a circle (keyboard: Enter/Space). A highlighted circle shows a valid drop.
+The previous squad player returns to the list; positions stay unchanged. Drops
+outside a marker, onto the other team, or cancelled gestures do nothing. Escape
+cancels a selection. These lists use the loaded squad without additional API calls.
+
+Geniş ekranlarda atanmamış ev sahibi oyuncuları sahanın solunda, deplasman
+oyuncuları sağında görünür; küçük ekranlarda listeler sahanın altına geçer.
+Oyuncu adını aynı takımın dairesine sürükle veya önce adı, sonra daireyi seç
+(klavye: Enter/Boşluk). Uygun hedef vurgulanır. Önceki kadro oyuncusu listeye döner;
+konum değişmez. Daire dışına, diğer takıma bırakmak veya hareketi iptal etmek tahtayı
+değiştirmez. Escape seçimi iptal eder. Listeler yüklenen kadroyu kullanır; ek API isteği yapmaz.
+
+**Fullscreen** or **Alt+Enter** shows only the board and sidebar. Use
+**Exit fullscreen**, Alt+Enter again, or Escape to leave. The board keeps its
+players, arrows and edits. Browsers without fullscreen permission use the same
+workspace over the viewport. Player/team dialogs remain usable. The toggle
+shortcut is inactive while typing or when a dialog is open.
+
+**Tam ekran** veya **Alt+Enter** yalnızca tahta ve yan paneli gösterir.
+**Tam ekrandan çık**, tekrar Alt+Enter veya Escape ile çıkabilirsin. Oyuncular,
+oklar ve değişiklikler korunur. Tarayıcı tam ekranı desteklemiyorsa aynı alan
+ekranı kaplar. Oyuncu/takım pencereleri kullanılabilir. Yazı yazarken veya pencere
+açıkken açma/kapatma kısayolu çalışmaz.
+
+Instructions below the arrow buttons are collapsed by default. Expand **How to
+use** to read drawing, editing and shortcut guidance. Arrows are created by
+dragging on the pitch; there is no coordinate-entry form.
+
+Ok düğmelerinin altındaki açıklamalar başlangıçta kapalıdır. Çizim, düzenleme ve
+kısayol bilgilerini görmek için **Nasıl kullanılır?** bölümünü aç. Oklar sahada
+sürükleyerek çizilir; konum girme formu bulunmaz.
+
+In **Move players** mode, drag an arrow's line to move the whole arrow. Selected
+arrows have two endpoint handles: drag one to change direction or length.
+Tab focuses arrows and handles; arrow keys adjust them (Shift takes bigger steps).
+Completed edits undo with Ctrl+Z. Cancelled gestures leave the original unchanged.
+Selecting a player clears arrow selection. A highlighted line and handles replace
+the rectangular focus outline; there is no arrow dropdown.
+
+**Oyuncuları taşı** modunda okun çizgisini sürükleyerek tüm oku taşı. Seçili okun
+iki ucundaki tutamaçları sürükleyerek yönünü veya uzunluğunu değiştir. Tab ile ok
+ve uçlarına odaklan; ok tuşlarıyla taşı (Shift daha büyük adım atar). Düzenlemeler
+Ctrl+Z ile geri alınır. İptal edilen hareketler oku değiştirmez. Oyuncu seçmek ok
+seçimini kaldırır. Odak, dikdörtgen yerine çizgi ve uçlarla gösterilir; açılır liste yoktur.
+
+Press **A** to toggle arrow drawing, or click **Draw arrows** again to switch it
+off. **Ctrl+Z** (Mac: **Cmd+Z**) and **Undo arrow change** undo the latest arrow
+addition, deletion or clear-all, up to 100 changes. During a stroke, undo cancels
+the draft first. Shortcuts leave typing fields and open dialogs alone. Arrow undo
+does not change players or formations; leaving the page resets the history.
+
+**A** ile ok çizimini aç/kapat; **Ok çiz** düğmesine tekrar basmak da kapatır.
+**Ctrl+Z** (Mac: **Cmd+Z**) veya **Ok değişikliğini geri al**, en son ok ekleme,
+silme veya tümünü temizleme işlemini geri alır (en fazla 100 değişiklik).
+Çizim sırasında önce taslak iptal edilir. Yazı alanlarında ve açık pencerelerde
+kısayollar devreye girmez. Oyuncular ve dizilişler değişmez; sayfadan çıkmak geçmişi sıfırlar.
+
+Choose **Draw arrows** and drag from start to end with a mouse, pen or touch.
+Drawing over a player creates an arrow without moving the player. Switch to
+**Move players** to move markers again. Escape cancels a draft and returns to
+movement; cancelled gestures and very short strokes create no arrow.
+Select an arrow directly on the pitch, then **Delete arrow** or press **Delete**;
+**Clear arrows** removes all. Focused arrows support Enter/Space selection and
+Delete/Backspace removal. Up to 30 arrows scale with the pitch and remain through
+formation, color and roster changes or position resets. They last only while this
+page stays open, are independent of players, and do not use the API or database.
+
+**Ok çiz** seçip fare, kalem veya dokunmayla başlangıçtan bitişe sürükle. Oyuncunun
+üzerinden çizmek oyuncuyu taşımaz; tekrar taşımak için **Oyuncuları taşı** seç.
+Escape taslağı iptal eder ve taşımaya döner. İptal edilen veya çok kısa hareketler
+ok oluşturmaz. Oku doğrudan sahadan seçip **Oku sil** veya **Delete** kullan;
+**Okları temizle** tümünü kaldırır. Odaklanan ok Enter/Boşluk ile seçilebilir,
+Delete/Backspace ile silinebilir. En fazla 30 ok saha boyutuna uyum sağlar;
+diziliş, renk, kadro ve konum sıfırlamalarında korunur. Oklar oyunculardan
+bağımsızdır, yalnızca sayfa açıkken kalır; API veya veritabanını kullanmaz.
+
 Provider names with valid UTF-8 bytes misread as Latin-1/Windows-1252 are repaired
 on ingestion, cached reads and client parsing (for example, O. Mimović). Correct
 accented names are preserved, and no provider refresh is needed for saved squads.
 Sağlayıcıdan bozuk kodlamayla gelen adlar yeni veri alınırken ve önbellekten okunurken
 düzeltilir; doğru aksanlı adlar korunur. Kayıtlı kadrolar için ek API isteği gerekmez.
+
+Search terms sent to the provider have accents removed (Beşi becomes besi); team
+and player names keep their accents. Service/data failures pause only the failed
+query for five minutes. Authentication failures pause provider requests with 503;
+only rate limits return 429. Cached results remain available. The local safety
+budget and minute limit are separate from the provider dashboard. Previously
+recorded 502 cooldowns no longer block other queries. Older cooldowns without a
+recorded cause retain their existing 429 status until they expire.
+
+Sağlayıcıya gönderilen aramalarda aksanlar kaldırılır (Beşi → besi); takım ve
+oyuncu adları korunur. Servis/veri hataları yalnızca başarısız sorguyu beş dakika
+bekletir. Kimlik doğrulama hataları sağlayıcı isteklerini 503 ile durdurur; yalnızca
+hız veya kota sınırları 429 döndürür. Önbellek kullanılmaya devam eder. Yerel günlük
+ve dakikalık sınırlar sağlayıcı panelinden ayrıdır. Kayıtlı 502 beklemeleri diğer
+sorguları engellemez. Nedeni kaydedilmemiş eski beklemeler sona erene kadar 429 kalır.

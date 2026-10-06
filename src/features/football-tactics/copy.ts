@@ -1,5 +1,10 @@
 export const tacticsCopy = {
   en: {
+    fullscreen: 'Fullscreen',
+    returnPlayer: 'Return player to squad',
+    returned: (name: string) =>
+      `${name} returned to the unassigned squad list.`,
+    exitFullscreen: 'Exit fullscreen',
     title: 'Football tactics',
     kicker: 'Your touchline. Your game plan.',
     intro: 'Build your shape, move the players, and find the space.',
@@ -13,6 +18,7 @@ export const tacticsCopy = {
     instructions:
       'Drag a player, or focus one and use arrow keys. Hold Shift for bigger steps. Double-click a player to choose a squad member.',
     showAway: 'Show opposition',
+    showPhotos: 'Show player photos',
     reset: 'Reset positions',
     name: 'Player name',
     nameHint: 'Optional · up to 30 characters',
@@ -39,6 +45,10 @@ export const tacticsCopy = {
       'Two teams, thirteen formations, and a pitch full of possibilities.',
   },
   tr: {
+    fullscreen: 'Tam ekran',
+    returnPlayer: 'Oyuncuyu kadroya geri al',
+    returned: (name: string) => `${name}, atanmamış kadro listesine döndü.`,
+    exitFullscreen: 'Tam ekrandan çık',
     title: 'Futbol taktikleri',
     kicker: 'Saha kenarı senin. Oyun planı senin.',
     intro: 'Dizilişini kur, oyuncuları taşı ve boş alanları bul.',
@@ -52,6 +62,7 @@ export const tacticsCopy = {
     instructions:
       'Oyuncuyu sürükle veya odaklayıp ok tuşlarıyla taşı. Shift ile daha büyük adımlar at. Kadrodan seçim yapmak için oyuncuya çift tıkla.',
     showAway: 'Rakibi göster',
+    showPhotos: 'Oyuncu fotoğraflarını göster',
     reset: 'Konumları sıfırla',
     name: 'Oyuncu adı',
     nameHint: 'İsteğe bağlı · en fazla 30 karakter',

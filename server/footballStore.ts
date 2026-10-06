@@ -34,8 +34,18 @@ export function createFootballStore(path = ':memory:') {
       id INTEGER PRIMARY KEY CHECK(id = 1), day INTEGER NOT NULL, used INTEGER NOT NULL,
       minute INTEGER NOT NULL, minute_used INTEGER NOT NULL, blocked_until INTEGER NOT NULL
     );
-    INSERT OR IGNORE INTO quota VALUES (1, -1, 0, -1, 0, 0);
+    INSERT OR IGNORE INTO quota (id, day, used, minute, minute_used, blocked_until) VALUES (1, -1, 0, -1, 0, 0);
   `)
+  if (
+    !db
+      .prepare('PRAGMA table_info(quota)')
+      .all()
+      .some((column) => column.name === 'blocked_status')
+  ) {
+    db.exec(
+      'ALTER TABLE quota ADD COLUMN blocked_status INTEGER NOT NULL DEFAULT 429',
+    )
+  }
   function read(key: string): SavedFootballResult | undefined {
     const row = db
       .prepare('SELECT body, fetched, expires FROM responses WHERE key = ?')
@@ -117,7 +127,7 @@ export function createFootballStore(path = ':memory:') {
       const used = row.day === day ? (row.used as number) : 0
       const minuteUsed = row.minute === minute ? (row.minute_used as number) : 0
       if (
-        time < (row.blocked_until as number) ||
+        (time < (row.blocked_until as number) && row.blocked_status !== 502) ||
         used >= budget ||
         minuteUsed >= 10
       ) {
@@ -134,10 +144,26 @@ export function createFootballStore(path = ':memory:') {
       throw failure
     }
   }
-  function block(until: number) {
-    db.prepare(
-      'UPDATE quota SET blocked_until=MAX(blocked_until, ?) WHERE id=1',
-    ).run(until)
+  function blockedStatus(time: number): number | undefined {
+    const row = db
+      .prepare('SELECT blocked_until, blocked_status FROM quota WHERE id=1')
+      .get()!
+    return time < (row.blocked_until as number)
+      ? (row.blocked_status as number)
+      : undefined
   }
-  return { read, save, search, reserve, block, close: () => db.close() }
+  function block(until: number, status = 429) {
+    db.prepare(
+      'UPDATE quota SET blocked_until=?, blocked_status=? WHERE id=1 AND blocked_until <= ?',
+    ).run(until, status, until)
+  }
+  return {
+    read,
+    save,
+    search,
+    reserve,
+    block,
+    blockedStatus,
+    close: () => db.close(),
+  }
 }

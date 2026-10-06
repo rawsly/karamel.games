@@ -1,6 +1,5 @@
 .tactics-page {
   width: 100%;
-  max-width: 1180px;
   margin: 0 auto;
   padding: 32px 20px 48px;
 }
@@ -34,6 +33,33 @@
   display: grid;
   gap: 28px;
   align-items: start;
+}
+.tactics-layout--fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: 100%;
+  height: 100dvh;
+  padding: 20px;
+  overflow: auto;
+  background: #fff9ed;
+}
+.tactics-layout--fullscreen .tactics-controls {
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 0 8px 12px 0;
+}
+.tactics-fullscreen-toggle {
+  width: 100%;
+  min-height: 44px;
+}
+@media (min-width: 900px) {
+  .tactics-layout--fullscreen {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+  .tactics-layout--fullscreen .tactics-pitch {
+    max-width: min(460px, max(230px, calc((100dvh - 260px) * 68 / 105)));
+  }
 }
 .tactics-board {
   background: #153c30;
@@ -97,6 +123,148 @@
 .tactics-field-frame {
   padding: 24px;
 }
+.tactics-pitch-roster {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.tactics-rail-pitch {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+}
+.tactics-squad-rail {
+  min-width: 0;
+  border: 1px solid rgb(255 249 237 / 30%);
+  border-radius: 12px;
+  padding: 14px;
+}
+.tactics-squad-rail h3 {
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+.tactics-rail-hint {
+  font-size: 0.75rem;
+  margin: 6px 0;
+  line-height: 1.5;
+}
+.tactics-rail-list {
+  display: grid;
+  gap: 8px;
+  max-height: 350px;
+  overflow-y: auto;
+  padding: 4px;
+}
+.tactics-rail-list button {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  padding: 12px 10px;
+  min-height: 44px;
+  text-align: left;
+  border: 1px solid #fff9ed;
+  border-radius: 8px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  width: 100%;
+}
+.tactics-rail-list button > span:not(.tactics-portrait) {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+.tactics-rail-list button small {
+  display: block;
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+.tactics-rail-list button[aria-pressed='true'] {
+  background: #ffe76a;
+  color: #153c30;
+}
+.tactics-player[data-drop-target='true'] {
+  outline: 5px solid #78e4d5;
+  outline-offset: 5px;
+}
+.tactics-portrait {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: rgb(255 249 237 / 15%);
+  font-weight: 900;
+  pointer-events: none;
+}
+.tactics-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #fff9ed;
+}
+.tactics-portrait--marker {
+  position: absolute;
+  inset: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  border-radius: inherit;
+  background: transparent;
+}
+.tactics-player-dialog .tactics-club-results button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+@media (min-width: 1320px) {
+  .tactics-pitch-roster {
+    grid-template-columns: minmax(260px, 1fr) minmax(280px, 460px) minmax(
+        260px,
+        1fr
+      );
+    gap: 12px;
+  }
+  .tactics-rail-pitch {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .tactics-squad-rail--home {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .tactics-squad-rail--away {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .tactics-rail-list {
+    max-height: 600px;
+  }
+}
+.tactics-squad-rail[data-return-target='true'] {
+  outline: 4px solid #78e4d5;
+  outline-offset: 4px;
+  background: #205b43;
+}
+.tactics-roster-drag-preview {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  max-width: 200px;
+  padding: 10px 14px;
+  border: 2px solid #153c30;
+  border-radius: 10px;
+  background: #ffe76a;
+  color: #153c30;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 25%);
+  font-weight: 800;
+  font-size: 0.9rem;
+}
 .tactics-pitch {
   position: relative;
   width: 100%;
@@ -113,6 +281,121 @@
   height: 100%;
   color: #d5eddb;
   pointer-events: none;
+}
+.tactics-arrow-tools {
+  margin: 0 auto 20px;
+  max-width: 460px;
+  font-size: 0.85rem;
+}
+.tactics-arrow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tactics-arrow-tools button {
+  min-height: 44px;
+  border: 2px solid #fff9ed;
+  border-radius: 8px;
+  padding: 8px;
+  background: #153c30;
+  color: #fff9ed;
+}
+.tactics-arrow-tools button[aria-pressed='true'] {
+  background: #ffe76a;
+  color: #2d1b29;
+  border-color: #ffe76a;
+}
+.tactics-arrow-tools button:disabled {
+  opacity: 0.45;
+}
+.tactics-arrow-tools p {
+  margin-top: 12px;
+}
+.tactics-arrow-tools summary {
+  cursor: pointer;
+  padding: 12px 0;
+  min-height: 44px;
+}
+.tactics-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.tactics-arrowheads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+.tactics-arrowhead {
+  stroke: #153c30;
+  stroke-width: 0.15;
+  pointer-events: none;
+}
+.tactics-arrows--drawing {
+  z-index: 3;
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+.tactics-arrow-line {
+  stroke: #fff9ed;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #153c30);
+}
+.tactics-arrow-line--selected {
+  stroke: #ffe76a;
+}
+.tactics-arrow-hit {
+  stroke: transparent;
+  stroke-width: 4;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.tactics-arrows--drawing .tactics-arrow-hit {
+  pointer-events: none;
+}
+.tactics-arrows g:focus .tactics-arrow-line {
+  stroke: #ffe76a;
+  stroke-width: 1.2;
+}
+.tactics-arrows:focus,
+.tactics-arrows g:focus,
+.tactics-arrows circle:focus {
+  outline: none;
+}
+.tactics-arrow-handle {
+  fill: #fff9ed;
+  stroke: #153c30;
+  stroke-width: 0.5;
+  pointer-events: all;
+  cursor: grab;
+  touch-action: none;
+}
+.tactics-arrow-handle:focus {
+  fill: #ffe76a;
+  stroke: #fff9ed;
+  stroke-width: 0.8;
+}
+.tactics-arrow-handle[data-attached='true'] {
+  fill: #78e4d5;
+}
+.tactics-arrow-hit {
+  touch-action: none;
+}
+.tactics-arrow-draft {
+  opacity: 0.7;
+  stroke-dasharray: 2 1;
 }
 .tactics-player {
   position: absolute;
