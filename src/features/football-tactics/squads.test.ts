@@ -8,6 +8,20 @@ const body = {
   team: { id: 645, name: 'Team' },
   players: [{ id: 1, name: 'Keeper', number: null, position: 'Goalkeeper' }],
 }
+it('retains safe provider photos and ignores arbitrary image URLs', () => {
+  const photo = 'https://media.api-sports.io/football/players/1.png'
+  for (const [input, expected] of [
+    [photo, photo],
+    ['https://evil.example/1.png', undefined],
+    ['javascript:alert(1)', undefined],
+  ]) {
+    const result = parseSquad({
+      ...body,
+      players: [{ ...body.players[0], photo: input }],
+    })
+    expect(result.players[0]).toHaveProperty('photo', expected)
+  }
+})
 it('accepts missing jersey numbers and strips unrelated response data', () => {
   expect(parseSquad({ ...body, token: 'never keep' })).toEqual(body)
   expect(

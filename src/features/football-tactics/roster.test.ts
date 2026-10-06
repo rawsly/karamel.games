@@ -15,6 +15,19 @@ const roster = [
   ...[12, 13, 14].map((id) => member(id, 'Attacker')),
 ]
 describe('formation roster suggestions', () => {
+  it('carries portraits through assignment and prefill', () => {
+    const keeper = {
+      ...member(1, 'Goalkeeper'),
+      photo: 'https://media.api-sports.io/football/players/1.png',
+    }
+    const players = createTeam('home', '4-3-3')
+    expect(assignSquadPlayer(players, 'home-1', 1, [keeper])[0].photo).toBe(
+      keeper.photo,
+    )
+    expect(prefillSquad(players, 'home', '4-3-3', [keeper])[0].photo).toBe(
+      keeper.photo,
+    )
+  })
   it.each(FORMATIONS)(
     'fills %s with matching positions and unique players without changing coordinates',
     (formation) => {

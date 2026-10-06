@@ -20,7 +20,15 @@ const payload = {
   response: [
     {
       team: { id: 645, name: 'Galatasaray' },
-      players: [{ id: 1, name: 'Keeper', number: 1, position: 'Goalkeeper' }],
+      players: [
+        {
+          id: 1,
+          name: 'Keeper',
+          number: 1,
+          position: 'Goalkeeper',
+          photo: 'https://media.api-sports.io/football/players/1.png',
+        },
+      ],
     },
   ],
 }
@@ -95,6 +103,9 @@ describe('persistent football cache', () => {
         cached: true,
         stale: false,
         fetchedAt: '1970-01-01T00:00:00.000Z',
+        players: [
+          { photo: 'https://media.api-sports.io/football/players/1.png' },
+        ],
       })
       expect(fetcher).toHaveBeenCalledTimes(1)
     } finally {

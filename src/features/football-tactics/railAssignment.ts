@@ -26,7 +26,13 @@ export function returnRailPlayer(
     return [...players]
   return players.map((slot) =>
     slot.id === target
-      ? { ...slot, name: '', squadId: undefined, custom: undefined }
+      ? {
+          ...slot,
+          name: '',
+          squadId: undefined,
+          custom: undefined,
+          photo: undefined,
+        }
       : slot,
   )
 }

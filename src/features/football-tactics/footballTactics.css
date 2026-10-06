@@ -171,7 +171,7 @@
   user-select: none;
   width: 100%;
 }
-.tactics-rail-list button span {
+.tactics-rail-list button > span:not(.tactics-portrait) {
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: 0.9rem;
@@ -188,6 +188,39 @@
 .tactics-player[data-drop-target='true'] {
   outline: 5px solid #78e4d5;
   outline-offset: 5px;
+}
+.tactics-portrait {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: rgb(255 249 237 / 15%);
+  font-weight: 900;
+  pointer-events: none;
+}
+.tactics-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #fff9ed;
+}
+.tactics-portrait--marker {
+  position: absolute;
+  inset: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  border-radius: inherit;
+  background: transparent;
+}
+.tactics-player-dialog .tactics-club-results button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 @media (min-width: 1280px) {
   .tactics-pitch-roster {

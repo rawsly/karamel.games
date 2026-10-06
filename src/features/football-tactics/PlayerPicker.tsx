@@ -3,6 +3,7 @@ import type { Language } from '../../i18n/language'
 import type { Player, Formation } from './tactics'
 import type { Squad, SquadPlayer } from './squads'
 import { PlayerSearch } from './PlayerSearch'
+import { PlayerPortrait } from './PlayerPortrait'
 import { squadCopy } from './squadCopy'
 import { slotRole, squadRole, sortedSquad } from './roster'
 export function PlayerPicker({
@@ -57,10 +58,17 @@ export function PlayerPicker({
                   onClose()
                 }}
               >
-                {member.name}
-                {member.position ? ' · ' + member.position : ''}
-                {member.number ? ' · #' + member.number : ''}
-                {used ? ' · ' + copy.used : ''}
+                <PlayerPortrait
+                  photo={member.photo}
+                  name={member.name}
+                  number={member.number}
+                />
+                <span>
+                  {member.name}
+                  {member.position ? ' · ' + member.position : ''}
+                  {member.number ? ' · #' + member.number : ''}
+                  {used ? ' · ' + copy.used : ''}
+                </span>
               </button>
             </li>
           )

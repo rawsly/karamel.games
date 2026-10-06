@@ -1,4 +1,5 @@
 import { normalizeFootballNames } from '../src/shared/footballText.ts'
+import { footballPhoto } from '../src/shared/footballPhoto.ts'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { createFootballStore } from './footballStore.ts'
 
@@ -254,6 +255,7 @@ export function createFootballService(options: Options = {}) {
               return {
                 id: playerId,
                 name: text(player.name),
+                photo: footballPhoto(player.photo),
                 number: null,
                 position: '',
               }
@@ -280,6 +282,7 @@ export function createFootballService(options: Options = {}) {
             return {
               id: playerId,
               name: text(player.name),
+              photo: footballPhoto(player.photo),
               number:
                 typeof player.number === 'number' &&
                 Number.isInteger(player.number) &&

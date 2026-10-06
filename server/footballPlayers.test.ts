@@ -12,7 +12,7 @@ const reply = () =>
             id: 77,
             name: 'Alex Example',
             nationality: 'Turkey',
-            photo: 'private-extra',
+            photo: 'https://media.api-sports.io/football/players/77.png',
           },
         },
       ],
@@ -30,7 +30,15 @@ describe('player profile search', () => {
       const result = await service.get('/api/football/players?search=Example')
       expect(result.status).toBe(200)
       expect(result.body).toMatchObject({
-        players: [{ id: 77, name: 'Alex Example', number: null, position: '' }],
+        players: [
+          {
+            id: 77,
+            name: 'Alex Example',
+            number: null,
+            position: '',
+            photo: 'https://media.api-sports.io/football/players/77.png',
+          },
+        ],
         page: 1,
         hasMore: true,
       })

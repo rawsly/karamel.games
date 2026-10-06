@@ -55,6 +55,7 @@ export function assignSquadPlayer(
           ...player,
           name: member ? member.name.slice(0, 30) : player.name,
           squadId: member?.id,
+          photo: member?.photo,
           custom: undefined,
         }
       : player,
@@ -78,7 +79,7 @@ export function prefillSquad(
       used.add(player.squadId)
       return player
     }
-    return { ...player, name: '', squadId: undefined }
+    return { ...player, name: '', squadId: undefined, photo: undefined }
   })
   const candidates = sortedSquad(members)
   const assignments = new Map<string, SquadPlayer>()
@@ -102,7 +103,12 @@ export function prefillSquad(
   return prepared.map((player) => {
     const member = assignments.get(player.id)
     return member
-      ? { ...player, name: member.name.slice(0, 30), squadId: member.id }
+      ? {
+          ...player,
+          name: member.name.slice(0, 30),
+          squadId: member.id,
+          photo: member.photo,
+        }
       : player
   })
 }

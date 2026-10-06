@@ -34,6 +34,7 @@ import {
   type RailSelection,
 } from './railAssignment'
 import { DragPlayerPreview } from './DragPlayerPreview'
+import { PlayerPortrait } from './PlayerPortrait'
 
 type Announcement =
   | { kind: 'returned'; name: string }
@@ -457,7 +458,12 @@ export function FootballTacticsPage({
                         onPointerUp={(event) => finishDrag(event, false)}
                         onPointerCancel={(event) => finishDrag(event, true)}
                       >
-                        <span aria-hidden="true">{player.number}</span>
+                        <PlayerPortrait
+                          photo={player.photo}
+                          name={player.name}
+                          number={player.number}
+                          marker
+                        />
                         {player.name.trim() && (
                           <span
                             className="tactics-player-name"
@@ -652,6 +658,7 @@ export function FootballTacticsPage({
                             ...player,
                             name,
                             squadId: undefined,
+                            photo: undefined,
                             custom: undefined,
                           }
                         : player,

@@ -23,6 +23,7 @@ export type Player = Position &
     number: number
     name: string
     squadId?: number
+    photo?: string
     custom?: boolean
   }>
 

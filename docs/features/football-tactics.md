@@ -304,6 +304,27 @@ isteği veya veritabanı değişikliği yapılmaz.
 There are thirteen presets, including narrow midfield and three-back shapes.
 See [the plan](../plans/football-board-identity.md) for scope and verification.
 
+## Player portraits / Oyuncu fotoğrafları
+
+Provider player photos appear in the squad lists, player picker (including wider
+player search), and board markers. Numbers or initials appear when a photo is
+missing or cannot load. Photo URLs are saved with the existing squad cache; images
+load directly from API-Sports with no referrer. Image requests go to the provider's
+media host and do not require an additional squad API call. Only HTTPS player-image
+URLs on media.api-sports.io are accepted. Existing cached squads without photos
+keep working; photos appear after the normal squad refresh. Replacing a name
+manually or returning a player removes its portrait. Board edits remain in memory.
+
+Sağlayıcının oyuncu fotoğrafları kadro listelerinde, oyuncu seçicide (geniş oyuncu
+araması dahil) ve saha işaretlerinde gösterilir. Fotoğraf yoksa veya yüklenemezse
+numara ya da baş harfler gösterilir. Fotoğraf adresleri mevcut kadro önbelleğine
+kaydedilir; görseller yönlendiren sayfa bilgisi gönderilmeden doğrudan API-Sports'tan
+yüklenir. Görsel istekleri sağlayıcının medya sunucusuna gider ve ek kadro API
+çağrısı gerektirmez. Yalnızca media.api-sports.io üzerindeki HTTPS oyuncu görseli
+adresleri kabul edilir. Fotoğrafsız eski kadrolar çalışmaya devam eder; fotoğraflar
+normal kadro yenilemesinde gelir. Adı elle değiştirmek veya oyuncuyu kadroya geri
+almak fotoğrafı kaldırır. Saha düzenlemeleri bellekte tutulur.
+
 ## Squad list layout and returning players / Kadro düzeni ve oyuncuları geri alma
 
 Squad cards have more room and larger names. At widths below 1280px, both lists

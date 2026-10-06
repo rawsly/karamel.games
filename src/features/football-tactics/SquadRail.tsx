@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent } from 'react'
 import { DragPlayerPreview } from './DragPlayerPreview'
+import { PlayerPortrait } from './PlayerPortrait'
 import type { Language } from '../../i18n/language'
 import type { SquadPlayer } from './squads'
 import type { Team } from './tactics'
@@ -145,7 +146,11 @@ export function SquadRail({
               onPointerCancel={(event) => finish(event, true)}
               onLostPointerCapture={(event) => finish(event, true)}
             >
-              <b>{member.number ?? '–'}</b>
+              <PlayerPortrait
+                photo={member.photo}
+                name={member.name}
+                number={member.number}
+              />
               <span>
                 {member.name}
                 <small>{member.position}</small>

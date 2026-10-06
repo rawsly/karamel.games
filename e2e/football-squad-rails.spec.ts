@@ -17,6 +17,15 @@ test('gives wide side lists enough space and stacks them when the board would be
 })
 
 async function loadSquad(page: Page) {
+  await page.route('https://media.api-sports.io/**', (route) =>
+    route.fulfill({
+      contentType: 'image/png',
+      body: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aWQAAAABJRU5ErkJggg==',
+        'base64',
+      ),
+    }),
+  )
   await page.route('**/api/football/teams?*', (route) =>
     route.fulfill({
       json: { teams: [{ id: 645, name: 'Fixture FC', country: 'Turkey' }] },
@@ -30,9 +39,27 @@ async function loadSquad(page: Page) {
         cached: true,
         team: { id: 645, name: 'Fixture FC' },
         players: [
-          { id: 1, name: 'Keeper A', number: 1, position: 'Goalkeeper' },
-          { id: 2, name: 'Defender A', number: 2, position: 'Defender' },
-          { id: 3, name: 'Reserve B', number: 18, position: 'Defender' },
+          {
+            id: 1,
+            name: 'Keeper A',
+            number: 1,
+            position: 'Goalkeeper',
+            photo: 'https://media.api-sports.io/football/players/1.png',
+          },
+          {
+            id: 2,
+            name: 'Defender A',
+            number: 2,
+            position: 'Defender',
+            photo: 'https://media.api-sports.io/football/players/2.png',
+          },
+          {
+            id: 3,
+            name: 'Reserve B',
+            number: 18,
+            position: 'Defender',
+            photo: 'https://media.api-sports.io/football/players/3.png',
+          },
         ],
       },
     }),
@@ -54,6 +81,42 @@ async function loadSquad(page: Page) {
   await page.getByRole('textbox', { name: 'Player name' }).fill('Manual')
   await page.evaluate(() => window.scrollTo(0, 0))
 }
+
+test('shows portraits in rails, picker and board with a failed-image fallback', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1400 })
+  await loadSquad(page)
+  const keeper = page.getByRole('button', { name: /^Home player 1,/ })
+  await expect(keeper.locator('img')).toHaveAttribute(
+    'src',
+    'https://media.api-sports.io/football/players/1.png',
+  )
+  const reserve = page
+    .locator('.tactics-squad-rail--home')
+    .getByRole('button', { name: /Reserve B/ })
+  await expect(reserve.locator('img')).toBeVisible()
+  await keeper.dblclick()
+  await expect(
+    page
+      .getByRole('dialog')
+      .getByRole('button', { name: /Reserve B/ })
+      .locator('img'),
+  ).toBeVisible()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Reserve B/ })
+    .click()
+  await expect(keeper.locator('img')).toHaveAttribute(
+    'src',
+    'https://media.api-sports.io/football/players/3.png',
+  )
+  await keeper.locator('img').dispatchEvent('error')
+  await expect(keeper.locator('img')).toHaveCount(0)
+  await expect(keeper.locator('.tactics-portrait')).toHaveText('1')
+  await page.getByRole('textbox', { name: 'Player name' }).fill('Manual')
+  await expect(keeper.locator('img')).toHaveCount(0)
+})
 
 test('drags an unassigned player onto a same-team circle without moving it', async ({
   page,

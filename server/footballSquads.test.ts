@@ -15,7 +15,7 @@ const squad = {
           name: 'Keeper',
           number: 1,
           position: 'Goalkeeper',
-          photo: 'https://example.com/photo',
+          photo: 'https://media.api-sports.io/football/players/1.png',
         },
         { id: 2, name: 'Defender', number: null, position: 'Defender' },
       ],
@@ -188,11 +188,15 @@ describe('server football squad service', () => {
       fetchedAt: '1970-01-01T00:00:00.000Z',
       team: { id: 645 },
       players: [
-        { id: 1, name: 'Keeper' },
+        {
+          id: 1,
+          name: 'Keeper',
+          photo: 'https://media.api-sports.io/football/players/1.png',
+        },
         { id: 2, number: null },
       ],
     })
-    expect(JSON.stringify(one.body)).not.toMatch(/test-secret|photo/)
+    expect(JSON.stringify(one.body)).not.toMatch(/test-secret/)
     expect(two.body).toEqual(one.body)
     expect(upstream).toHaveBeenCalledTimes(1)
     expect(upstream.mock.calls[0][0]).toBe(
