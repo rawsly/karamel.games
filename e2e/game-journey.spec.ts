@@ -108,6 +108,9 @@ test('radio search supports slash, keyboard focus, and Escape', async ({
 })
 
 test('a visitor opens and explores Worldwide Radio', async ({ page }) => {
+  await page.route('https://*.api.radio-browser.info/**', (route) =>
+    route.abort(),
+  )
   await page.goto('/')
 
   await page.getByRole('link', { name: /explore worldwide radio/i }).click()
@@ -140,6 +143,9 @@ test('a visitor opens and explores Worldwide Radio', async ({ page }) => {
 test('Worldwide Radio player controls do not overlap on a narrow screen', async ({
   page,
 }) => {
+  await page.route('https://*.api.radio-browser.info/**', (route) =>
+    route.abort(),
+  )
   await page.setViewportSize({ width: 320, height: 720 })
   await page.goto('/world-radio')
   await page.getByRole('button', { name: /play radio paradise/i }).click()
