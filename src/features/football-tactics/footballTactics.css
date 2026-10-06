@@ -326,6 +326,20 @@
   pointer-events: none;
   overflow: hidden;
 }
+.tactics-arrowheads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+.tactics-arrowhead {
+  stroke: #153c30;
+  stroke-width: 0.15;
+  pointer-events: none;
+}
 .tactics-arrows--drawing {
   z-index: 3;
   pointer-events: auto;

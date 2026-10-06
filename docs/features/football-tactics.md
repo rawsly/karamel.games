@@ -351,6 +351,15 @@ listeden ad seçip ardından daireye basarak atama yapmak da mümkündür.
 
 ## Tactical arrows / Taktik okları
 
+Arrowheads remain visible above player markers, including portraits and attached
+endpoints. Their visual layer does not intercept pointer input, so players can
+still be dragged normally. Heads follow live player movement and arrow edits.
+
+Ok uçları fotoğraflar ve oyuncuya bağlı uçlar dahil olmak üzere oyuncu işaretlerinin
+üstünde görünür. Görsel katman dokunma veya fare girişini engellemez; oyuncular
+normal şekilde sürüklenebilir. Ok uçları oyuncu hareketlerini ve ok düzenlemelerini
+anında takip eder.
+
 Arrow endpoints are sticky: start or finish a stroke on a player marker to attach
 that end to its center. It follows mouse/keyboard player movement, formation
 changes and position resets. Each end attaches independently; a free end stays

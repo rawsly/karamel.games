@@ -19,6 +19,20 @@ test('anchors to players, follows movement and supports detaching and undo', asy
   await page.mouse.up()
   await page.getByRole('button', { name: 'Move players', exact: true }).click()
   const line = page.locator('.tactics-arrow-line')
+  const head = page.locator('.tactics-arrowhead')
+  await expect(head).toBeVisible()
+  expect(
+    await head.evaluate((element) => {
+      const layer = element.closest('svg')!
+      const player = document.querySelector('.tactics-player')!
+      return (
+        Number(getComputedStyle(layer).zIndex) >
+          Number(getComputedStyle(player).zIndex) &&
+        getComputedStyle(layer).pointerEvents === 'none'
+      )
+    }),
+  ).toBe(true)
+  const originalHead = await head.getAttribute('transform')
   const original = await line.getAttribute('x1')
   // Attached handles are offset so the player's center remains draggable.
   const marker = await start.boundingBox()
@@ -40,6 +54,7 @@ test('anchors to players, follows movement and supports detaching and undo', asy
   await end.focus()
   await page.keyboard.press('Shift+ArrowUp')
   expect(Number(await line.getAttribute('y2'))).toBeCloseTo(73 * 1.05, 1)
+  expect(await head.getAttribute('transform')).not.toBe(originalHead)
   await page.getByRole('button', { name: 'Arrow 1', exact: true }).focus()
   const handle = page.getByRole('button', { name: 'Arrow 1 End', exact: true }),
     h = await handle.boundingBox(),

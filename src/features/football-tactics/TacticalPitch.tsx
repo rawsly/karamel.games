@@ -10,6 +10,7 @@ import {
   type KeyboardEvent,
 } from 'react'
 import type { Language } from '../../i18n/language'
+import { ArrowHeads } from './ArrowHeads'
 import {
   createArrow,
   translateArrow,
@@ -84,7 +85,6 @@ export function TacticalPitch({
   players?: readonly ArrowPlayer[]
 }>) {
   const c = copy[language],
-    marker = useId(),
     hintId = useId()
   const [drawing, setDrawing] = useState(false)
   const [arrows, setArrows] = useState<(Arrow & { id: number })[]>([])
@@ -450,19 +450,6 @@ export function TacticalPitch({
           onPointerCancel={cancel}
           onLostPointerCapture={cancel}
         >
-          <defs>
-            <marker
-              id={marker}
-              viewBox="0 0 10 10"
-              refX="9"
-              refY="5"
-              markerWidth="5"
-              markerHeight="5"
-              orient="auto-start-reverse"
-            >
-              <path d="M0 0L10 5L0 10Z" fill="#fff9ed" />
-            </marker>
-          </defs>
           {arrows.map((saved, index) => {
             const arrow =
               editPreview?.id === saved.id
@@ -539,7 +526,6 @@ export function TacticalPitch({
                   y1={arrow.start.y * 1.05}
                   x2={arrow.end.x * 0.68}
                   y2={arrow.end.y * 1.05}
-                  markerEnd={`url(#${marker})`}
                 />
                 {!drawing &&
                   selected === arrow.id &&
@@ -588,10 +574,19 @@ export function TacticalPitch({
               y1={draft.start.y * 1.05}
               x2={draft.end.x * 0.68}
               y2={draft.end.y * 1.05}
-              markerEnd={`url(#${marker})`}
             />
           )}
         </svg>
+        <ArrowHeads
+          arrows={arrows.map((saved) => ({
+            ...(editPreview?.id === saved.id
+              ? editPreview.arrow
+              : resolveArrow(saved, players)),
+            id: saved.id,
+          }))}
+          draft={draft}
+          selected={selected}
+        />
       </div>
     </>
   )
