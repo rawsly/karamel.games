@@ -375,6 +375,11 @@ listeden ad seçip ardından daireye basarak atama yapmak da mümkündür.
 
 ## Tactical arrows / Taktik okları
 
+The mode button and its A shortcut badge stay vertically centered together on
+desktop and mobile.
+
+Mod düğmesi ve A kısayol etiketi masaüstünde ve mobilde aynı hizada ortalanır.
+
 Click the header mode control or press A to switch between moving and drawing.
 The shortcut is shown beside the control. Sidebar action buttons are removed;
 Delete removes the selected arrow, Ctrl/Cmd+Z undoes changes, and Escape exits drawing.

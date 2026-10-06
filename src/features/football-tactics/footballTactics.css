@@ -85,6 +85,10 @@
   max-width: 100%;
 }
 .tactics-mode-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   order: 1;
   margin-inline: auto;
 }
@@ -123,7 +127,6 @@
 }
 .tactics-mode-shortcut {
   display: inline-block;
-  margin-left: 8px;
   padding: 3px 7px;
   border: 1px solid #cfe3d7;
   border-radius: 5px;
