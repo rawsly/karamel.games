@@ -306,6 +306,19 @@ See [the plan](../plans/football-board-identity.md) for scope and verification.
 
 ## Tactical arrows / Taktik okları
 
+In **Move players** mode, drag an arrow's line to move the whole arrow. Selected
+arrows have two endpoint handles: drag one to change direction or length.
+Tab focuses arrows and handles; arrow keys adjust them (Shift takes bigger steps).
+Completed edits undo with Ctrl+Z. Cancelled gestures leave the original unchanged.
+Selecting a player clears arrow selection. A highlighted line and handles replace
+the rectangular focus outline; there is no arrow dropdown.
+
+**Oyuncuları taşı** modunda okun çizgisini sürükleyerek tüm oku taşı. Seçili okun
+iki ucundaki tutamaçları sürükleyerek yönünü veya uzunluğunu değiştir. Tab ile ok
+ve uçlarına odaklan; ok tuşlarıyla taşı (Shift daha büyük adım atar). Düzenlemeler
+Ctrl+Z ile geri alınır. İptal edilen hareketler oku değiştirmez. Oyuncu seçmek ok
+seçimini kaldırır. Odak, dikdörtgen yerine çizgi ve uçlarla gösterilir; açılır liste yoktur.
+
 Press **A** to toggle arrow drawing, or click **Draw arrows** again to switch it
 off. **Ctrl+Z** (Mac: **Cmd+Z**) and **Undo arrow change** undo the latest arrow
 addition, deletion or clear-all, up to 100 changes. During a stroke, undo cancels
@@ -323,7 +336,7 @@ Drawing over a player creates an arrow without moving the player. Switch to
 **Move players** to move markers again. Escape cancels a draft and returns to
 movement; cancelled gestures and very short strokes create no arrow. Use
 **Draw with coordinates** for keyboard entry of start/end percentages (0–100).
-Select an arrow on the pitch or in **Selected arrow**, then **Delete arrow**;
+Select an arrow directly on the pitch, then **Delete arrow** or press **Delete**;
 **Clear arrows** removes all. Focused arrows support Enter/Space selection and
 Delete/Backspace removal. Up to 30 arrows scale with the pitch and remain through
 formation, color and roster changes or position resets. They last only while this
@@ -333,7 +346,7 @@ page stays open, are independent of players, and do not use the API or database.
 üzerinden çizmek oyuncuyu taşımaz; tekrar taşımak için **Oyuncuları taşı** seç.
 Escape taslağı iptal eder ve taşımaya döner. İptal edilen veya çok kısa hareketler
 ok oluşturmaz. **Konumlarla çiz** ile başlangıç/bitiş yüzdelerini (0–100) klavyeden
-gir. Oku sahada veya **Seçili ok** listesinden seçip **Oku sil** kullan;
+gir. Oku doğrudan sahadan seçip **Oku sil** veya **Delete** kullan;
 **Okları temizle** tümünü kaldırır. Odaklanan ok Enter/Boşluk ile seçilebilir,
 Delete/Backspace ile silinebilir. En fazla 30 ok saha boyutuna uyum sağlar;
 diziliş, renk, kadro ve konum sıfırlamalarında korunur. Oklar oyunculardan

@@ -4,6 +4,36 @@ import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
 import { TacticalPitch } from './TacticalPitch'
 
+it('selects arrows directly, moves them with keys and deletes the selected arrow', async () => {
+  const user = userEvent.setup()
+  render(
+    <TacticalPitch language="en" pitchRef={createRef<HTMLDivElement>()}>
+      Player
+    </TacticalPitch>,
+  )
+  expect(
+    screen.queryByRole('combobox', { name: 'Selected arrow' }),
+  ).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Draw arrows' }))
+  await user.click(screen.getByText('Draw with coordinates'))
+  await user.click(screen.getByRole('button', { name: 'Add arrow' }))
+  await user.click(screen.getByRole('button', { name: 'Move players' }))
+  const arrow = screen.getByRole('button', { name: 'Arrow 1' })
+  await user.click(arrow)
+  await user.keyboard('{ArrowRight}')
+  expect(arrow.querySelector('.tactics-arrow-line')).toHaveAttribute(
+    'x1',
+    '21.080000000000002',
+  )
+  await user.click(screen.getByRole('button', { name: 'Move players' }))
+  await user.keyboard('{Delete}')
+  expect(
+    screen.queryByRole('button', { name: 'Arrow 1' }),
+  ).not.toBeInTheDocument()
+  await user.keyboard('{Control>}z{/Control}')
+  expect(screen.getByRole('button', { name: 'Arrow 1' })).toBeInTheDocument()
+})
+
 it('toggles drawing with A and undoes additions, deletions and clearing in order', async () => {
   const user = userEvent.setup()
   render(

@@ -7,9 +7,16 @@ import {
   type ReactNode,
   type RefObject,
   type PointerEvent,
+  type KeyboardEvent,
 } from 'react'
 import type { Language } from '../../i18n/language'
-import { createArrow, MAX_ARROWS, type Arrow, type Point } from './arrows'
+import {
+  createArrow,
+  translateArrow,
+  MAX_ARROWS,
+  type Arrow,
+  type Point,
+} from './arrows'
 
 const copy = {
   en: {
@@ -34,6 +41,9 @@ const copy = {
     undo: 'Undo arrow change',
     undone: 'Arrow change undone.',
     shortcuts: 'A: toggle arrows · Ctrl+Z / Cmd+Z: undo arrow change',
+    editHint:
+      'Select an arrow to edit it. Drag the line to move it, or drag an endpoint to reshape it. Arrow keys adjust the focused arrow or endpoint; Delete removes the selected arrow.',
+    edited: 'Arrow updated.',
   },
   tr: {
     move: 'Oyuncuları taşı',
@@ -59,6 +69,9 @@ const copy = {
     undone: 'Ok değişikliği geri alındı.',
     shortcuts:
       'A: ok çizimini aç/kapat · Ctrl+Z / Cmd+Z: ok değişikliğini geri al',
+    editHint:
+      'Düzenlemek için oku seç. Çizgiyi sürükleyerek taşı, uçlarını sürükleyerek şeklini değiştir. Ok tuşları odaklanan oku veya ucunu taşır; Delete seçili oku siler.',
+    edited: 'Ok güncellendi.',
   },
 } as const
 
@@ -81,12 +94,23 @@ export function TacticalPitch({
     { arrows: (Arrow & { id: number })[]; selected: number | null }[]
   >([])
   const [draft, setDraft] = useState<Arrow | null>(null)
+  const [editPreview, setEditPreview] = useState<{
+    id: number
+    arrow: Arrow
+  } | null>(null)
+  const edit = useRef<{
+    id: number
+    pointer: number
+    origin: Point
+    before: Arrow
+    endpoint: 'start' | 'end' | null
+  } | null>(null)
   const [coords, setCoords] = useState<Arrow>({
     start: { x: 30, y: 65 },
     end: { x: 60, y: 35 },
   })
   const [announcement, setAnnouncement] = useState<
-    'added' | 'removed' | 'cleared' | 'undone' | null
+    'added' | 'removed' | 'cleared' | 'undone' | 'edited' | null
   >(null)
   const nextId = useRef(1)
   const gesture = useRef<{ pointer: number; start: Point; end: Point } | null>(
@@ -99,7 +123,7 @@ export function TacticalPitch({
     setSelected(selection)
   }
   function undo() {
-    if (gesture.current) {
+    if (gesture.current || edit.current) {
       cancel()
       return
     }
@@ -141,10 +165,21 @@ export function TacticalPitch({
       (event.ctrlKey || event.metaKey) &&
       !event.altKey &&
       !event.shiftKey &&
-      (history.length || gesture.current)
+      (history.length || gesture.current || edit.current)
     ) {
       event.preventDefault()
       undo()
+    }
+    if (
+      event.key === 'Delete' &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      selected !== null
+    ) {
+      event.preventDefault()
+      cancel()
+      remove()
     }
   })
   useEffect(() => {
@@ -153,11 +188,13 @@ export function TacticalPitch({
     return () => document.removeEventListener('keydown', listener)
   }, [])
   function cancel() {
-    const active = gesture.current
+    const active = gesture.current ?? edit.current
     gesture.current = null
+    edit.current = null
+    setEditPreview(null)
     setDraft(null)
-    if (active && overlay.current?.hasPointerCapture(active.pointer))
-      overlay.current.releasePointerCapture(active.pointer)
+    if (active && overlay.current?.hasPointerCapture?.(active.pointer))
+      overlay.current.releasePointerCapture?.(active.pointer)
   }
   function add(arrow: Arrow | null) {
     if (!arrow || arrows.length >= MAX_ARROWS) return
@@ -165,8 +202,9 @@ export function TacticalPitch({
     commit([...arrows, { ...arrow, id }], id)
     setAnnouncement('added')
   }
-  function point(event: PointerEvent<SVGSVGElement>): Point {
-    const bounds = event.currentTarget.getBoundingClientRect()
+  function point(event: PointerEvent<SVGElement>): Point {
+    const bounds = overlay.current!.getBoundingClientRect()
+    if (!bounds.width || !bounds.height) return { x: 0, y: 0 }
     return {
       x: Math.max(
         0,
@@ -177,6 +215,57 @@ export function TacticalPitch({
         Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100),
       ),
     }
+  }
+  function editedPoint(event: PointerEvent<SVGElement>): Arrow | null {
+    const active = edit.current
+    if (!active || active.pointer !== event.pointerId) return null
+    const p = point(event)
+    return active.endpoint
+      ? createArrow(
+          active.endpoint === 'start' ? p : active.before.start,
+          active.endpoint === 'end' ? p : active.before.end,
+        )
+      : translateArrow(
+          active.before,
+          p.x - active.origin.x,
+          p.y - active.origin.y,
+        )
+  }
+  function updateArrow(id: number, next: Arrow) {
+    commit(
+      arrows.map((arrow) => (arrow.id === id ? { ...next, id } : arrow)),
+      id,
+    )
+    setAnnouncement('edited')
+  }
+  function editKeys(
+    event: KeyboardEvent<SVGElement>,
+    id: number,
+    arrow: Arrow,
+    endpoint: 'start' | 'end' | null,
+  ) {
+    const delta: Record<string, Point> = {
+      ArrowLeft: { x: -1, y: 0 },
+      ArrowRight: { x: 1, y: 0 },
+      ArrowUp: { x: 0, y: -1 },
+      ArrowDown: { x: 0, y: 1 },
+    }
+    if (!delta[event.key] || event.ctrlKey || event.metaKey || event.altKey)
+      return
+    event.preventDefault()
+    event.stopPropagation()
+    const d = delta[event.key],
+      step = event.shiftKey ? 5 : 1
+    const p = endpoint
+      ? { x: arrow[endpoint].x + d.x * step, y: arrow[endpoint].y + d.y * step }
+      : null
+    const next = p
+      ? createArrow(
+          endpoint === 'start' ? p : arrow.start,
+          endpoint === 'end' ? p : arrow.end,
+        )
+      : translateArrow(arrow, d.x * step, d.y * step)
+    if (next) updateArrow(id, next)
   }
   function remove() {
     commit(
@@ -239,24 +328,7 @@ export function TacticalPitch({
           </button>
         </div>
         <p>{c.shortcuts}</p>
-        <label>
-          {c.select}
-          <select
-            value={selected ?? ''}
-            onChange={(event) =>
-              setSelected(
-                event.target.value ? Number(event.target.value) : null,
-              )
-            }
-          >
-            <option value="">{c.none}</option>
-            {arrows.map((arrow, index) => (
-              <option key={arrow.id} value={arrow.id}>
-                {c.arrow} {index + 1}
-              </option>
-            ))}
-          </select>
-        </label>
+        <p>{c.editHint}</p>
         {drawing && (
           <>
             <p id={hintId}>{c.hint}</p>
@@ -316,6 +388,21 @@ export function TacticalPitch({
         className="tactics-pitch"
         ref={pitchRef}
         aria-describedby={drawing ? hintId : 'tactics-instructions'}
+        onPointerDownCapture={(event) => {
+          if (
+            !drawing &&
+            event.target instanceof Element &&
+            event.target.closest('.tactics-player')
+          )
+            setSelected(null)
+        }}
+        onFocusCapture={(event) => {
+          if (
+            event.target instanceof Element &&
+            event.target.closest('.tactics-player')
+          )
+            setSelected(null)
+        }}
         onKeyDown={(event) => {
           if (event.key === 'Escape') {
             cancel()
@@ -349,12 +436,28 @@ export function TacticalPitch({
             setDraft({ start: p, end: p })
           }}
           onPointerMove={(event) => {
+            const next = editedPoint(event)
+            if (next && edit.current) {
+              setEditPreview({ id: edit.current.id, arrow: next })
+              return
+            }
             const active = gesture.current
             if (!active || active.pointer !== event.pointerId) return
             active.end = point(event)
             setDraft({ start: active.start, end: active.end })
           }}
           onPointerUp={(event) => {
+            if (edit.current?.pointer === event.pointerId) {
+              const active = edit.current,
+                next = editedPoint(event)
+              cancel()
+              if (
+                next &&
+                JSON.stringify(next) !== JSON.stringify(active.before)
+              )
+                updateArrow(active.id, next)
+              return
+            }
             const active = gesture.current
             if (!active || active.pointer !== event.pointerId) return
             const end = point(event)
@@ -377,51 +480,100 @@ export function TacticalPitch({
               <path d="M0 0L10 5L0 10Z" fill="#fff9ed" />
             </marker>
           </defs>
-          {arrows.map((arrow, index) => (
-            <g
-              key={arrow.id}
-              role="button"
-              tabIndex={0}
-              aria-label={`${c.arrow} ${index + 1}`}
-              aria-pressed={selected === arrow.id}
-              onClick={() => setSelected(arrow.id)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
+          {arrows.map((saved, index) => {
+            const arrow =
+              editPreview?.id === saved.id
+                ? { ...editPreview.arrow, id: saved.id }
+                : saved
+            return (
+              <g
+                key={arrow.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`${c.arrow} ${index + 1}`}
+                aria-pressed={selected === arrow.id}
+                onClick={() => setSelected(arrow.id)}
+                onFocus={() => setSelected(arrow.id)}
+                onPointerDown={(event) => {
+                  if (drawing || !event.isPrimary || event.button !== 0) return
                   event.preventDefault()
+                  event.stopPropagation()
+                  const target = event.target as Element
+                  const handle = target
+                    .closest('[data-endpoint]')
+                    ?.getAttribute('data-endpoint')
+                  const endpoint =
+                    handle === 'start' || handle === 'end' ? handle : null
+                  if (endpoint)
+                    (event.target as SVGElement).focus({ preventScroll: true })
+                  else event.currentTarget.focus({ preventScroll: true })
                   setSelected(arrow.id)
-                }
-                if (event.key === 'Delete' || event.key === 'Backspace') {
-                  event.preventDefault()
-                  commit(
-                    arrows.filter((item) => item.id !== arrow.id),
-                    null,
-                  )
-                  setAnnouncement('removed')
-                }
-              }}
-            >
-              <line
-                className="tactics-arrow-hit"
-                x1={arrow.start.x * 0.68}
-                y1={arrow.start.y * 1.05}
-                x2={arrow.end.x * 0.68}
-                y2={arrow.end.y * 1.05}
-              />
-              <line
-                className={[
-                  'tactics-arrow-line',
-                  selected === arrow.id && 'tactics-arrow-line--selected',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                x1={arrow.start.x * 0.68}
-                y1={arrow.start.y * 1.05}
-                x2={arrow.end.x * 0.68}
-                y2={arrow.end.y * 1.05}
-                markerEnd={`url(#${marker})`}
-              />
-            </g>
-          ))}
+                  edit.current = {
+                    id: arrow.id,
+                    pointer: event.pointerId,
+                    origin: point(event),
+                    before: { start: arrow.start, end: arrow.end },
+                    endpoint,
+                  }
+                  overlay.current!.setPointerCapture?.(event.pointerId)
+                }}
+                onKeyDown={(event) => {
+                  editKeys(event, arrow.id, arrow, null)
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    setSelected(arrow.id)
+                  }
+                  if (event.key === 'Delete' || event.key === 'Backspace') {
+                    event.preventDefault()
+                    commit(
+                      arrows.filter((item) => item.id !== arrow.id),
+                      null,
+                    )
+                    setAnnouncement('removed')
+                  }
+                }}
+              >
+                <line
+                  className="tactics-arrow-hit"
+                  x1={arrow.start.x * 0.68}
+                  y1={arrow.start.y * 1.05}
+                  x2={arrow.end.x * 0.68}
+                  y2={arrow.end.y * 1.05}
+                />
+                <line
+                  className={[
+                    'tactics-arrow-line',
+                    selected === arrow.id && 'tactics-arrow-line--selected',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  x1={arrow.start.x * 0.68}
+                  y1={arrow.start.y * 1.05}
+                  x2={arrow.end.x * 0.68}
+                  y2={arrow.end.y * 1.05}
+                  markerEnd={`url(#${marker})`}
+                />
+                {!drawing &&
+                  selected === arrow.id &&
+                  (['start', 'end'] as const).map((endpoint) => (
+                    <circle
+                      key={endpoint}
+                      className="tactics-arrow-handle"
+                      data-endpoint={endpoint}
+                      cx={arrow[endpoint].x * 0.68}
+                      cy={arrow[endpoint].y * 1.05}
+                      r="1.8"
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`${c.arrow} ${index + 1} ${c[endpoint]}`}
+                      onKeyDown={(event) =>
+                        editKeys(event, arrow.id, arrow, endpoint)
+                      }
+                    />
+                  ))}
+              </g>
+            )
+          })}
           {draft && (
             <line
               className="tactics-arrow-line tactics-arrow-draft"

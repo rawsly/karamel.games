@@ -1,6 +1,80 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test'
 
+test('moves and reshapes arrows, cancels touch edits and deletes with Delete', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 1800 })
+  await page.goto('/football-tactics')
+  await page.getByRole('combobox').first().selectOption('en')
+  await expect(
+    page.getByRole('combobox', { name: 'Selected arrow' }),
+  ).toHaveCount(0)
+  await page.getByRole('button', { name: 'Draw arrows', exact: true }).click()
+  await page.getByText('Draw with coordinates', { exact: true }).click()
+  await page.getByRole('button', { name: 'Add arrow', exact: true }).click()
+  await page.getByRole('button', { name: 'Move players', exact: true }).click()
+  const line = page.locator('.tactics-arrow-line'),
+    bounds = await page.locator('.tactics-pitch').boundingBox()
+  if (!bounds) throw Error('Missing pitch')
+  const before = await line.getAttribute('x1')
+  await page.mouse.move(
+    bounds.x + bounds.width * 0.45,
+    bounds.y + bounds.height * 0.5,
+  )
+  await page.mouse.down()
+  await page.mouse.move(
+    bounds.x + bounds.width * 0.55,
+    bounds.y + bounds.height * 0.55,
+    { steps: 5 },
+  )
+  await page.mouse.up()
+  expect(Number(await line.getAttribute('x1'))).toBeGreaterThan(Number(before))
+  await page.keyboard.press('Control+z')
+  await expect(line).toHaveAttribute('x1', before!)
+  const end = page.getByRole('button', { name: 'Arrow 1 End', exact: true }),
+    handle = await end.boundingBox()
+  if (!handle) throw Error('Missing endpoint')
+  const oldEnd = await line.getAttribute('x2')
+  await page.mouse.move(
+    handle.x + handle.width / 2,
+    handle.y + handle.height / 2,
+  )
+  await page.mouse.down()
+  await page.mouse.move(
+    bounds.x + bounds.width * 0.8,
+    bounds.y + bounds.height * 0.2,
+    { steps: 5 },
+  )
+  await page.mouse.up()
+  expect(Number(await line.getAttribute('x2'))).toBeGreaterThan(Number(oldEnd))
+  await expect(line).toHaveAttribute('x1', before!)
+  await expect(
+    page.getByRole('button', { name: 'Arrow 1', exact: true }),
+  ).toHaveCSS('outline-style', 'none')
+  const svg = page.locator('.tactics-arrows'),
+    edited = await line.getAttribute('x2')
+  const start = {
+    pointerId: 1,
+    pointerType: 'touch',
+    isPrimary: true,
+    button: 0,
+    clientX: bounds.x + bounds.width * 0.8,
+    clientY: bounds.y + bounds.height * 0.2,
+  }
+  await end.dispatchEvent('pointerdown', start)
+  await svg.dispatchEvent('pointermove', {
+    ...start,
+    clientX: bounds.x + bounds.width * 0.5,
+  })
+  await svg.dispatchEvent('pointercancel', start)
+  await expect(line).toHaveAttribute('x2', edited!)
+  await page.keyboard.press('Delete')
+  await expect(page.locator('.tactics-arrow-hit')).toHaveCount(0)
+  await page.keyboard.press('Control+z')
+  await expect(line).toHaveAttribute('x2', edited!)
+})
+
 test('toggles with A and undoes arrow edits without intercepting name entry', async ({
   page,
 }) => {
@@ -75,6 +149,10 @@ test('draws from a player without moving it and preserves arrows across formatio
   await page.getByRole('button', { name: 'Move players', exact: true }).click()
   await player.focus()
   await page.keyboard.press('ArrowLeft')
+  await expect(
+    page.getByRole('button', { name: 'Delete arrow', exact: true }),
+  ).toBeDisabled()
+  await page.getByRole('button', { name: 'Arrow 1', exact: true }).focus()
   await page.getByRole('button', { name: 'Delete arrow', exact: true }).click()
   await expect(page.locator('.tactics-arrow-hit')).toHaveCount(0)
 })

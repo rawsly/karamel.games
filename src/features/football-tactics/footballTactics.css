@@ -202,6 +202,27 @@
   stroke: #ffe76a;
   stroke-width: 1.2;
 }
+.tactics-arrows:focus,
+.tactics-arrows g:focus,
+.tactics-arrows circle:focus {
+  outline: none;
+}
+.tactics-arrow-handle {
+  fill: #fff9ed;
+  stroke: #153c30;
+  stroke-width: 0.5;
+  pointer-events: all;
+  cursor: grab;
+  touch-action: none;
+}
+.tactics-arrow-handle:focus {
+  fill: #ffe76a;
+  stroke: #fff9ed;
+  stroke-width: 0.8;
+}
+.tactics-arrow-hit {
+  touch-action: none;
+}
 .tactics-arrow-draft {
   opacity: 0.7;
   stroke-dasharray: 2 1;
