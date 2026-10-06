@@ -321,6 +321,7 @@ test('shows chosen teams on the board and supports colors and added presets on m
   await expect(board.locator('.tactics-scoreboard')).toContainText(
     'Away · Fixture FC',
   )
+  await page.getByText('Board settings', { exact: true }).click()
   await page.getByLabel('Home color', { exact: true }).fill('#0000ff')
   await page.getByLabel('Away color', { exact: true }).fill('#ffffff')
   await page

@@ -72,6 +72,10 @@ export function FootballTacticsPage({
   const [pickerId, setPickerId] = useState<string | null>(null)
   const [showAway, setShowAway] = useState(true)
   const [showPhotos, setShowPhotos] = useState(true)
+  const [arrowToolbar, setArrowToolbar] = useState<HTMLDivElement | null>(null)
+  const [modeIndicator, setModeIndicator] = useState<HTMLSpanElement | null>(
+    null,
+  )
   const [railSelection, setRailSelection] = useState<RailSelection | null>(null)
   const [dropTarget, setDropTarget] = useState<string | null>(null)
   const [returnTarget, setReturnTarget] = useState<Team | null>(null)
@@ -332,12 +336,14 @@ export function FootballTacticsPage({
       >
         <section className="tactics-board" aria-label={copy.pitch}>
           <div className="tactics-scoreboard">
+            <span className="tactics-mode-slot" ref={setModeIndicator} />
             {(['home', 'away'] as const)
               .filter((team) => showAway || team === 'home')
               .map((team) => (
                 <span
                   key={team}
                   className="tactics-board-team"
+                  data-team={team}
                   style={teamStyle(team)}
                 >
                   <i
@@ -355,6 +361,62 @@ export function FootballTacticsPage({
               ))}
           </div>
           <div className="tactics-field-frame">
+            <div className="tactics-board-tools">
+              <button
+                type="button"
+                className="tactics-reset tactics-fullscreen-toggle"
+                aria-pressed={fullscreen}
+                aria-keyshortcuts="Alt+Enter"
+                onClick={() => void toggleFullscreen()}
+              >
+                {fullscreen ? copy.exitFullscreen : copy.fullscreen}{' '}
+                <span aria-hidden="true">· Alt + Enter</span>
+              </button>
+              <details className="tactics-board-settings">
+                <summary>{copy.boardSettings}</summary>{' '}
+                <div className="tactics-team-colors">
+                  {(['home', 'away'] as const).map((team) => (
+                    <label key={team}>
+                      {teamName(team)} {copy.color}
+                      <input
+                        type="color"
+                        value={colors[team]}
+                        onChange={(event) =>
+                          setColors((current) => ({
+                            ...current,
+                            [team]: event.target.value,
+                          }))
+                        }
+                      />
+                    </label>
+                  ))}
+                </div>
+                <label className="tactics-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={showAway}
+                    onChange={(event) => {
+                      setShowAway(event.target.checked)
+                      if (!event.target.checked) {
+                        setRailSelection(null)
+                        setDropTarget(null)
+                      }
+                      if (!event.target.checked && selected.team === 'away')
+                        setSelectedId('home-1')
+                    }}
+                  />
+                  {copy.showAway}
+                </label>
+                <label className="tactics-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={showPhotos}
+                    onChange={(event) => setShowPhotos(event.target.checked)}
+                  />
+                  {copy.showPhotos}
+                </label>
+              </details>
+            </div>
             <div
               className="tactics-pitch-roster"
               onPointerDownCapture={(event) => {
@@ -409,6 +471,8 @@ export function FootballTacticsPage({
                 ))}
               <div className="tactics-rail-pitch">
                 <TacticalPitch
+                  toolbar={arrowToolbar}
+                  modeIndicator={modeIndicator}
                   language={language}
                   pitchRef={pitchRef}
                   players={players}
@@ -496,16 +560,6 @@ export function FootballTacticsPage({
           </p>
         </section>
         <aside className="tactics-controls" aria-label={copy.kicker}>
-          <button
-            type="button"
-            className="tactics-reset tactics-fullscreen-toggle"
-            aria-pressed={fullscreen}
-            aria-keyshortcuts="Alt+Enter"
-            onClick={() => void toggleFullscreen()}
-          >
-            {fullscreen ? copy.exitFullscreen : copy.fullscreen}{' '}
-            <span aria-hidden="true">· Alt + Enter</span>
-          </button>
           <section className="tactics-panel">
             <h2>{copy.kicker}</h2>
             {(['home', 'away'] as const).map((team) => (
@@ -527,47 +581,6 @@ export function FootballTacticsPage({
                 </select>
               </label>
             ))}
-            <div className="tactics-team-colors">
-              {(['home', 'away'] as const).map((team) => (
-                <label key={team}>
-                  {teamName(team)} {copy.color}
-                  <input
-                    type="color"
-                    value={colors[team]}
-                    onChange={(event) =>
-                      setColors((current) => ({
-                        ...current,
-                        [team]: event.target.value,
-                      }))
-                    }
-                  />
-                </label>
-              ))}
-            </div>
-            <label className="tactics-checkbox">
-              <input
-                type="checkbox"
-                checked={showAway}
-                onChange={(event) => {
-                  setShowAway(event.target.checked)
-                  if (!event.target.checked) {
-                    setRailSelection(null)
-                    setDropTarget(null)
-                  }
-                  if (!event.target.checked && selected.team === 'away')
-                    setSelectedId('home-1')
-                }}
-              />
-              {copy.showAway}
-            </label>
-            <label className="tactics-checkbox">
-              <input
-                type="checkbox"
-                checked={showPhotos}
-                onChange={(event) => setShowPhotos(event.target.checked)}
-              />
-              {copy.showPhotos}
-            </label>
             <button
               type="button"
               className="tactics-reset"
@@ -585,6 +598,7 @@ export function FootballTacticsPage({
               {copy.reset}
             </button>
             <p className="tactics-hint">{copy.resetHint}</p>
+            <div className="tactics-toolbar-actions" ref={setArrowToolbar} />
           </section>
           <section className="tactics-panel">
             <p className="tactics-kicker">{copy.selected}</p>

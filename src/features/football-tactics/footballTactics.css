@@ -84,6 +84,61 @@
   min-width: 0;
   max-width: 100%;
 }
+.tactics-mode-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  order: 1;
+  margin-inline: auto;
+}
+.tactics-board-team[data-team='away'] {
+  order: 2;
+}
+@media (max-width: 600px) {
+  .tactics-mode-slot {
+    order: 3;
+    flex-basis: 100%;
+    text-align: center;
+  }
+  .tactics-board-team {
+    max-width: calc(50% - 6px);
+  }
+  .tactics-board-team[data-team='away'] {
+    margin-left: auto;
+  }
+}
+.tactics-mode-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid #a8ebcf;
+  border-radius: 999px;
+  color: #a8ebcf;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  background: transparent;
+}
+.tactics-mode-indicator:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+.tactics-mode-shortcut {
+  display: inline-block;
+  padding: 3px 7px;
+  border: 1px solid #cfe3d7;
+  border-radius: 5px;
+  font-size: 0.75rem;
+}
+.tactics-mode-indicator[data-mode='draw'] {
+  color: #ffe76a;
+  border-color: #ffe76a;
+}
+.tactics-mode-indicator svg {
+  flex-shrink: 0;
+}
 .tactics-board-team > span {
   overflow-wrap: anywhere;
   min-width: 0;
@@ -561,9 +616,66 @@
   .tactics-layout {
     grid-template-columns: minmax(0, 1fr) 320px;
   }
+  .tactics-controls {
+    position: sticky;
+    top: 20px;
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
+    padding: 0 8px 12px 0;
+    scrollbar-gutter: stable;
+  }
   .tactics-page {
     padding-inline: 32px;
   }
+}
+.tactics-board-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.tactics-toolbar-actions {
+  min-width: 0;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #2d1b2920;
+}
+.tactics-toolbar-actions .tactics-arrow-tools {
+  max-width: none;
+  margin: 0;
+}
+.tactics-toolbar-actions .tactics-arrow-tools button {
+  border-color: #356b51;
+}
+.tactics-board-tools .tactics-fullscreen-toggle {
+  width: auto;
+  color: #2d1b29;
+  margin-top: 0;
+  height: 48px;
+}
+.tactics-board-settings {
+  border: 1px solid #cfe3d7;
+  border-radius: 10px;
+  padding: 0 14px;
+  max-width: 100%;
+}
+.tactics-board-settings summary {
+  cursor: pointer;
+  padding: 12px 0;
+  height: 46px;
+  line-height: 22px;
+  font-weight: 800;
+}
+.tactics-board-settings label {
+  display: block;
+  margin-bottom: 14px;
+}
+.tactics-board-settings .tactics-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
 }
 @media (max-width: 480px) {
   .tactics-field-frame {

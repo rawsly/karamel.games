@@ -335,6 +335,19 @@ almak fotoğrafı kaldırır. Saha düzenlemeleri bellekte tutulur.
 
 ## Squad list layout and returning players / Kadro düzeni ve oyuncuları geri alma
 
+On desktop the sidebar sticks to the viewport and scrolls independently in normal
+and fullscreen modes. It contains formations, the selected player and squads.
+Board settings above the pitch contains team colors and visibility toggles; expand
+it to adjust them. The fullscreen and collapsed settings controls share aligned
+top edges and heights. Fullscreen controls are also above the pitch. On small screens
+the sidebar stays in the natural page flow.
+Masaüstünde yan panel normal ve tam ekran modlarında sabitlenir ve bağımsız kayar.
+Panelde dizilişler, seçili oyuncu ve kadrolar bulunur. Sahanın üstündeki Saha ayarları
+bölümünü açarak takım renklerini ve görünürlük seçeneklerini değiştirebilirsin.
+Tam ekran düğmesi de sahanın üstündedir. Tam ekran ve kapalı ayar düğmelerinin üst
+kenarları ve yükseklikleri hizalıdır. Küçük ekranlarda yan panel sayfanın normal
+akışında kalır.
+
 The board header matches the squad lists: Home on the left, Away on the right.
 Saha başlığı kadro listeleriyle aynı sıradadır: solda Ev sahibi, sağda Deplasman.
 
@@ -361,6 +374,30 @@ geri alınabilir. Seçili oyuncu panelindeki kadroya geri alma düğmesi de kull
 listeden ad seçip ardından daireye basarak atama yapmak da mümkündür.
 
 ## Tactical arrows / Taktik okları
+
+The mode button and its A shortcut badge stay vertically centered together on
+desktop and mobile.
+
+Mod düğmesi ve A kısayol etiketi masaüstünde ve mobilde aynı hizada ortalanır.
+
+Click the header mode control or press A to switch between moving and drawing.
+The shortcut is shown beside the control. Sidebar action buttons are removed;
+Delete removes the selected arrow, Ctrl/Cmd+Z undoes changes, and Escape exits drawing.
+Başlıktaki mod düğmesine tıklayarak veya A tuşuyla taşıma ve çizim arasında geçiş
+yapabilirsin. Kısayol düğmenin yanında gösterilir. Yan paneldeki işlem düğmeleri
+kaldırılmıştır; Delete seçili oku siler, Ctrl/Cmd+Z geri alır, Escape çizimden çıkar.
+
+A compact icon and text label in the board header shows the active Move players
+or Draw arrows mode. It follows button and keyboard changes, including fullscreen.
+Saha başlığındaki küçük simge ve metin, Oyuncuları taşı veya Ok çiz modunun etkin
+olduğunu gösterir. Düğme ve klavye değişikliklerini tam ekranda da takip eder.
+
+Attached tails also stop at the starting player's outline, keeping numbers and
+portraits unobstructed. Arrow actions and help live in the sidebar formation panel, outside
+the central pitch column; the field stays centered between squad lists.
+Bağlı okların başlangıcı da oyuncunun dış kenarında durur; numaralar ve fotoğraflar
+kapanmaz. Ok düğmeleri ve yardım, orta saha sütunu yerine yan paneldeki diziliş bölümündedir.
+Saha kadro listelerinin ortasında kalır.
 
 Visible arrow lines stop at the attached head's outline position. Editing uses
 offset handles without extra connector lines across player markers.
@@ -424,11 +461,11 @@ oklar ve değişiklikler korunur. Tarayıcı tam ekranı desteklemiyorsa aynı a
 ekranı kaplar. Oyuncu/takım pencereleri kullanılabilir. Yazı yazarken veya pencere
 açıkken açma/kapatma kısayolu çalışmaz.
 
-Instructions below the arrow buttons are collapsed by default. Expand **How to
+Instructions in the sidebar are collapsed by default. Expand **How to
 use** to read drawing, editing and shortcut guidance. Arrows are created by
 dragging on the pitch; there is no coordinate-entry form.
 
-Ok düğmelerinin altındaki açıklamalar başlangıçta kapalıdır. Çizim, düzenleme ve
+Yan paneldeki açıklamalar başlangıçta kapalıdır. Çizim, düzenleme ve
 kısayol bilgilerini görmek için **Nasıl kullanılır?** bölümünü aç. Oklar sahada
 sürükleyerek çizilir; konum girme formu bulunmaz.
 
@@ -445,15 +482,15 @@ ve uçlarına odaklan; ok tuşlarıyla taşı (Shift daha büyük adım atar). D
 Ctrl+Z ile geri alınır. İptal edilen hareketler oku değiştirmez. Oyuncu seçmek ok
 seçimini kaldırır. Odak, dikdörtgen yerine çizgi ve uçlarla gösterilir; açılır liste yoktur.
 
-Press **A** to toggle arrow drawing, or click **Draw arrows** again to switch it
-off. **Ctrl+Z** (Mac: **Cmd+Z**) and **Undo arrow change** undo the latest arrow
-addition, deletion or clear-all, up to 100 changes. During a stroke, undo cancels
+Press **A** or click the header mode button to toggle arrow drawing.
+**Ctrl+Z** (Mac: **Cmd+Z**) undoes the latest arrow
+addition, edit or deletion, up to 100 changes. During a stroke, undo cancels
 the draft first. Shortcuts leave typing fields and open dialogs alone. Arrow undo
 does not change players or formations; leaving the page resets the history.
 
-**A** ile ok çizimini aç/kapat; **Ok çiz** düğmesine tekrar basmak da kapatır.
-**Ctrl+Z** (Mac: **Cmd+Z**) veya **Ok değişikliğini geri al**, en son ok ekleme,
-silme veya tümünü temizleme işlemini geri alır (en fazla 100 değişiklik).
+**A** veya başlıktaki mod düğmesi ile ok çizimini aç/kapat.
+**Ctrl+Z** (Mac: **Cmd+Z**), en son ok ekleme,
+düzenleme veya silme işlemini geri alır (en fazla 100 değişiklik).
 Çizim sırasında önce taslak iptal edilir. Yazı alanlarında ve açık pencerelerde
 kısayollar devreye girmez. Oyuncular ve dizilişler değişmez; sayfadan çıkmak geçmişi sıfırlar.
 
@@ -461,8 +498,8 @@ Choose **Draw arrows** and drag from start to end with a mouse, pen or touch.
 Drawing over a player creates an arrow without moving the player. Switch to
 **Move players** to move markers again. Escape cancels a draft and returns to
 movement; cancelled gestures and very short strokes create no arrow.
-Select an arrow directly on the pitch, then **Delete arrow** or press **Delete**;
-**Clear arrows** removes all. Focused arrows support Enter/Space selection and
+Select an arrow directly on the pitch, then press **Delete**.
+Focused arrows support Enter/Space selection and
 Delete/Backspace removal. Up to 30 arrows scale with the pitch and remain through
 formation, color and roster changes or position resets. They last only while this
 page stays open, are independent of players, and do not use the API or database.
@@ -470,8 +507,8 @@ page stays open, are independent of players, and do not use the API or database.
 **Ok çiz** seçip fare, kalem veya dokunmayla başlangıçtan bitişe sürükle. Oyuncunun
 üzerinden çizmek oyuncuyu taşımaz; tekrar taşımak için **Oyuncuları taşı** seç.
 Escape taslağı iptal eder ve taşımaya döner. İptal edilen veya çok kısa hareketler
-ok oluşturmaz. Oku doğrudan sahadan seçip **Oku sil** veya **Delete** kullan;
-**Okları temizle** tümünü kaldırır. Odaklanan ok Enter/Boşluk ile seçilebilir,
+ok oluşturmaz. Oku doğrudan sahadan seçip **Delete** kullan.
+Odaklanan ok Enter/Boşluk ile seçilebilir,
 Delete/Backspace ile silinebilir. En fazla 30 ok saha boyutuna uyum sağlar;
 diziliş, renk, kadro ve konum sıfırlamalarında korunur. Oklar oyunculardan
 bağımsızdır, yalnızca sayfa açıkken kalır; API veya veritabanını kullanmaz.

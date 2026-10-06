@@ -12,7 +12,8 @@ import {
 import type { Language } from '../../i18n/language'
 import { ArrowHeads } from './ArrowHeads'
 import { useArrowMetrics } from './useArrowMetrics'
-import { attachedEnd } from './arrowOutline'
+import { attachedEnd, attachedStart } from './arrowOutline'
+import { createPortal } from 'react-dom'
 import {
   createArrow,
   translateArrow,
@@ -80,11 +81,15 @@ export function TacticalPitch({
   pitchRef,
   children,
   players = [],
+  toolbar,
+  modeIndicator,
 }: Readonly<{
   language: Language
   pitchRef: RefObject<HTMLDivElement | null>
   children: ReactNode
   players?: readonly ArrowPlayer[]
+  toolbar?: HTMLElement | null
+  modeIndicator?: HTMLElement | null
 }>) {
   const c = copy[language],
     hintId = useId()
@@ -160,6 +165,10 @@ export function TacticalPitch({
     ) {
       event.preventDefault()
       toggle()
+    }
+    if (event.key === 'Escape' && drawing) {
+      cancel()
+      setDrawing(false)
     }
     if (
       event.key.toLowerCase() === 'z' &&
@@ -289,17 +298,17 @@ export function TacticalPitch({
     )
     setAnnouncement('removed')
   }
-  return (
-    <>
-      <div
-        className="tactics-arrow-tools"
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            cancel()
-            setDrawing(false)
-          }
-        }}
-      >
+  const tools = (
+    <div
+      className="tactics-arrow-tools"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          cancel()
+          setDrawing(false)
+        }
+      }}
+    >
+      {!modeIndicator && (
         <div className="tactics-arrow-actions">
           <button
             type="button"
@@ -342,18 +351,58 @@ export function TacticalPitch({
             {c.clear}
           </button>
         </div>
-        <details className="tactics-arrow-help">
-          <summary>{c.help}</summary>
-          <p>{c.shortcuts}</p>
-          <p>{c.editHint}</p>
-          <p>{c.stickyHint}</p>
-          <p id={hintId}>{c.hint}</p>
-          <p>{c.limit}</p>
-        </details>
-        <p className="sr-only" aria-live="polite">
-          {announcement ? c[announcement] : ''}
-        </p>
-      </div>
+      )}
+      <details className="tactics-arrow-help">
+        <summary>{c.help}</summary>
+        <p>{c.shortcuts}</p>
+        <p>{c.editHint}</p>
+        <p>{c.stickyHint}</p>
+        <p id={hintId}>{c.hint}</p>
+        <p>{c.limit}</p>
+      </details>
+      <p className="sr-only" aria-live="polite">
+        {announcement ? c[announcement] : ''}
+      </p>
+    </div>
+  )
+  return (
+    <>
+      {modeIndicator &&
+        createPortal(
+          <>
+            <button
+              type="button"
+              className="tactics-mode-indicator"
+              data-mode={drawing ? 'draw' : 'move'}
+              aria-pressed={drawing}
+              aria-keyshortcuts="A"
+              onClick={toggle}
+              aria-live="polite"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {drawing ? (
+                  <path d="M4 20L20 4M11 4H20V13" />
+                ) : (
+                  <path d="M12 3V21M3 12H21M8 7L12 3L16 7M8 17L12 21L16 17M7 8L3 12L7 16M17 8L21 12L17 16" />
+                )}
+              </svg>
+              {drawing ? c.draw : c.move}
+            </button>
+            <kbd className="tactics-mode-shortcut">A</kbd>
+          </>,
+          modeIndicator,
+        )}
+      {toolbar ? createPortal(tools, toolbar) : tools}
       <div
         className="tactics-pitch"
         ref={pitchRef}
@@ -459,6 +508,7 @@ export function TacticalPitch({
                 ? { ...editPreview.arrow, id: saved.id }
                 : { ...resolveArrow(saved, players), id: saved.id }
             const end = attachedEnd(arrow, metrics)
+            const start = attachedStart(arrow, metrics)
             return (
               <g
                 key={arrow.id}
@@ -526,8 +576,8 @@ export function TacticalPitch({
                   ]
                     .filter(Boolean)
                     .join(' ')}
-                  x1={arrow.start.x * 0.68}
-                  y1={arrow.start.y * 1.05}
+                  x1={start.x * 0.68}
+                  y1={start.y * 1.05}
                   x2={end.x * 0.68}
                   y2={end.y * 1.05}
                 />
@@ -565,8 +615,8 @@ export function TacticalPitch({
           {draft && (
             <line
               className="tactics-arrow-line tactics-arrow-draft"
-              x1={draft.start.x * 0.68}
-              y1={draft.start.y * 1.05}
+              x1={attachedStart(draft, metrics).x * 0.68}
+              y1={attachedStart(draft, metrics).y * 1.05}
               x2={attachedEnd(draft, metrics).x * 0.68}
               y2={attachedEnd(draft, metrics).y * 1.05}
             />

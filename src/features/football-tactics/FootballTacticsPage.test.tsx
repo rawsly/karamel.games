@@ -41,9 +41,9 @@ describe('football tactics board', () => {
         <FootballTacticsPage language="tr" />
       </MemoryRouter>,
     )
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'İki takım da dizilişine döndü.',
-    )
+    expect(
+      screen.getByText('İki takım da dizilişine döndü.'),
+    ).toBeInTheDocument()
   })
   it('renders both eleven-player teams and independently editable formations', async () => {
     setup()
@@ -84,6 +84,7 @@ describe('football tactics board', () => {
   })
   it('hides the opposition and selects a visible player', async () => {
     setup()
+    await userEvent.click(screen.getByText('Board settings'))
     await userEvent.click(screen.getByRole('button', { name: 'Away player 1' }))
     await userEvent.click(
       screen.getByRole('checkbox', { name: 'Show opposition' }),
