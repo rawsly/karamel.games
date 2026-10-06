@@ -375,6 +375,13 @@ listeden ad seçip ardından daireye basarak atama yapmak da mümkündür.
 
 ## Tactical arrows / Taktik okları
 
+Attached tails also stop at the starting player's outline, keeping numbers and
+portraits unobstructed. Arrow actions and help live in the sidebar formation panel, outside
+the central pitch column; the field stays centered between squad lists.
+Bağlı okların başlangıcı da oyuncunun dış kenarında durur; numaralar ve fotoğraflar
+kapanmaz. Ok düğmeleri ve yardım, orta saha sütunu yerine yan paneldeki diziliş bölümündedir.
+Saha kadro listelerinin ortasında kalır.
+
 Visible arrow lines stop at the attached head's outline position. Editing uses
 offset handles without extra connector lines across player markers.
 Görünür ok çizgileri bağlı ok ucunun dış kenardaki konumunda biter. Düzenleme

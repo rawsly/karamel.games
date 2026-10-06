@@ -12,7 +12,8 @@ import {
 import type { Language } from '../../i18n/language'
 import { ArrowHeads } from './ArrowHeads'
 import { useArrowMetrics } from './useArrowMetrics'
-import { attachedEnd } from './arrowOutline'
+import { attachedEnd, attachedStart } from './arrowOutline'
+import { createPortal } from 'react-dom'
 import {
   createArrow,
   translateArrow,
@@ -80,11 +81,13 @@ export function TacticalPitch({
   pitchRef,
   children,
   players = [],
+  toolbar,
 }: Readonly<{
   language: Language
   pitchRef: RefObject<HTMLDivElement | null>
   children: ReactNode
   players?: readonly ArrowPlayer[]
+  toolbar?: HTMLElement | null
 }>) {
   const c = copy[language],
     hintId = useId()
@@ -289,71 +292,74 @@ export function TacticalPitch({
     )
     setAnnouncement('removed')
   }
-  return (
-    <>
-      <div
-        className="tactics-arrow-tools"
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
+  const tools = (
+    <div
+      className="tactics-arrow-tools"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          cancel()
+          setDrawing(false)
+        }
+      }}
+    >
+      <div className="tactics-arrow-actions">
+        <button
+          type="button"
+          aria-pressed={!drawing}
+          onClick={() => {
             cancel()
             setDrawing(false)
-          }
-        }}
-      >
-        <div className="tactics-arrow-actions">
-          <button
-            type="button"
-            aria-pressed={!drawing}
-            onClick={() => {
-              cancel()
-              setDrawing(false)
-            }}
-          >
-            {c.move}
-          </button>
-          <button
-            type="button"
-            aria-pressed={drawing}
-            aria-keyshortcuts="A"
-            onClick={toggle}
-          >
-            {c.draw}
-          </button>
-          <button type="button" disabled={selected === null} onClick={remove}>
-            {c.delete}
-          </button>
-          <button
-            type="button"
-            disabled={!history.length}
-            aria-keyshortcuts="Control+Z Meta+Z"
-            onClick={undo}
-          >
-            {c.undo}
-          </button>
-          <button
-            type="button"
-            disabled={!arrows.length}
-            onClick={() => {
-              cancel()
-              commit([], null)
-              setAnnouncement('cleared')
-            }}
-          >
-            {c.clear}
-          </button>
-        </div>
-        <details className="tactics-arrow-help">
-          <summary>{c.help}</summary>
-          <p>{c.shortcuts}</p>
-          <p>{c.editHint}</p>
-          <p>{c.stickyHint}</p>
-          <p id={hintId}>{c.hint}</p>
-          <p>{c.limit}</p>
-        </details>
-        <p className="sr-only" aria-live="polite">
-          {announcement ? c[announcement] : ''}
-        </p>
+          }}
+        >
+          {c.move}
+        </button>
+        <button
+          type="button"
+          aria-pressed={drawing}
+          aria-keyshortcuts="A"
+          onClick={toggle}
+        >
+          {c.draw}
+        </button>
+        <button type="button" disabled={selected === null} onClick={remove}>
+          {c.delete}
+        </button>
+        <button
+          type="button"
+          disabled={!history.length}
+          aria-keyshortcuts="Control+Z Meta+Z"
+          onClick={undo}
+        >
+          {c.undo}
+        </button>
+        <button
+          type="button"
+          disabled={!arrows.length}
+          onClick={() => {
+            cancel()
+            commit([], null)
+            setAnnouncement('cleared')
+          }}
+        >
+          {c.clear}
+        </button>
       </div>
+      <details className="tactics-arrow-help">
+        <summary>{c.help}</summary>
+        <p>{c.shortcuts}</p>
+        <p>{c.editHint}</p>
+        <p>{c.stickyHint}</p>
+        <p id={hintId}>{c.hint}</p>
+        <p>{c.limit}</p>
+      </details>
+      <p className="sr-only" aria-live="polite">
+        {announcement ? c[announcement] : ''}
+      </p>
+    </div>
+  )
+  return (
+    <>
+      {toolbar ? createPortal(tools, toolbar) : tools}
       <div
         className="tactics-pitch"
         ref={pitchRef}
@@ -459,6 +465,7 @@ export function TacticalPitch({
                 ? { ...editPreview.arrow, id: saved.id }
                 : { ...resolveArrow(saved, players), id: saved.id }
             const end = attachedEnd(arrow, metrics)
+            const start = attachedStart(arrow, metrics)
             return (
               <g
                 key={arrow.id}
@@ -526,8 +533,8 @@ export function TacticalPitch({
                   ]
                     .filter(Boolean)
                     .join(' ')}
-                  x1={arrow.start.x * 0.68}
-                  y1={arrow.start.y * 1.05}
+                  x1={start.x * 0.68}
+                  y1={start.y * 1.05}
                   x2={end.x * 0.68}
                   y2={end.y * 1.05}
                 />
@@ -565,8 +572,8 @@ export function TacticalPitch({
           {draft && (
             <line
               className="tactics-arrow-line tactics-arrow-draft"
-              x1={draft.start.x * 0.68}
-              y1={draft.start.y * 1.05}
+              x1={attachedStart(draft, metrics).x * 0.68}
+              y1={attachedStart(draft, metrics).y * 1.05}
               x2={attachedEnd(draft, metrics).x * 0.68}
               y2={attachedEnd(draft, metrics).y * 1.05}
             />

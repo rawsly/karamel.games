@@ -7,8 +7,18 @@ test('keeps desktop controls sticky and scrollable with board settings outside t
   await page.goto('/football-tactics')
   await page.getByRole('combobox').first().selectOption('en')
   const sidebar = page.locator('.tactics-controls')
+  await expect(
+    page
+      .locator('.tactics-rail-pitch')
+      .getByRole('button', { name: 'Draw arrows', exact: true }),
+  ).toHaveCount(0)
+  await expect(
+    page
+      .locator('.tactics-controls')
+      .getByRole('button', { name: 'Draw arrows', exact: true }),
+  ).toBeVisible()
   const fullscreen = await page
-    .locator('.tactics-board-tools button')
+    .locator('.tactics-board-tools .tactics-fullscreen-toggle')
     .boundingBox()
   const settings = await page.locator('.tactics-board-settings').boundingBox()
   expect(fullscreen!.y).toBeCloseTo(settings!.y, 0)

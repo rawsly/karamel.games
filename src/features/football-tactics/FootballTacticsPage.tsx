@@ -72,6 +72,7 @@ export function FootballTacticsPage({
   const [pickerId, setPickerId] = useState<string | null>(null)
   const [showAway, setShowAway] = useState(true)
   const [showPhotos, setShowPhotos] = useState(true)
+  const [arrowToolbar, setArrowToolbar] = useState<HTMLDivElement | null>(null)
   const [railSelection, setRailSelection] = useState<RailSelection | null>(null)
   const [dropTarget, setDropTarget] = useState<string | null>(null)
   const [returnTarget, setReturnTarget] = useState<Team | null>(null)
@@ -356,7 +357,6 @@ export function FootballTacticsPage({
           </div>
           <div className="tactics-field-frame">
             <div className="tactics-board-tools">
-              {' '}
               <button
                 type="button"
                 className="tactics-reset tactics-fullscreen-toggle"
@@ -466,6 +466,7 @@ export function FootballTacticsPage({
                 ))}
               <div className="tactics-rail-pitch">
                 <TacticalPitch
+                  toolbar={arrowToolbar}
                   language={language}
                   pitchRef={pitchRef}
                   players={players}
@@ -591,6 +592,7 @@ export function FootballTacticsPage({
               {copy.reset}
             </button>
             <p className="tactics-hint">{copy.resetHint}</p>
+            <div className="tactics-toolbar-actions" ref={setArrowToolbar} />
           </section>
           <section className="tactics-panel">
             <p className="tactics-kicker">{copy.selected}</p>
