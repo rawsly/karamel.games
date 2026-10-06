@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './features/enigma/enigmaMachine.css';
+@import './ui/homeFeatures.css';
 
 @font-face {
   font-family: 'Karamel Display';

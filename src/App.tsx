@@ -15,11 +15,16 @@ import { CloudAtlasPage } from './learning/cloud-atlas/CloudAtlasPage'
 import { logger } from './platform/browserLogger'
 import { getBrowserStorage } from './platform/browserStorage'
 import { Karamel } from './ui/Karamel'
+import { FeatureGrid } from './ui/FeatureGrid'
+import { DrawingIllustration } from './ui/DrawingIllustration'
 import { RecordPlayerPage } from './features/record-player/RecordPlayerPage'
 import { RecordPlayerIllustration } from './features/record-player/RecordPlayerIllustration'
 import { recordCopy } from './features/record-player/recordCopy'
 import { PatiPicassoPage } from './games/pati-picasso/PatiPicassoPage'
 import { drawingCopy } from './games/pati-picasso/copy'
+import { FootballTacticsPage } from './features/football-tactics/FootballTacticsPage'
+import { FootballIllustration } from './features/football-tactics/FootballIllustration'
+import { tacticsCopy } from './features/football-tactics/copy'
 
 const WorldRadioPage = lazy(() =>
   import('./features/world-radio/WorldRadioPage').then((module) => ({
@@ -152,7 +157,7 @@ function GameCard({ language }: Readonly<{ language: Language }>) {
         </span>
       </div>
 
-      <div className="relative mt-8 min-h-48 sm:mt-0">
+      <div className="home-feature-art home-feature-art--password">
         <div className="absolute right-2 bottom-1 size-40 rounded-full bg-white/70 sm:size-48" />
         <Karamel className="absolute right-0 bottom-0 h-52 w-52 rotate-3 transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-2 motion-reduce:transform-none sm:h-60 sm:w-60" />
         <span
@@ -190,7 +195,7 @@ function SudokuCard({ language }: Readonly<{ language: Language }>) {
           {copy.playSudoku} <span aria-hidden="true">→</span>
         </span>
       </div>
-      <div className="relative mt-8 min-h-48 sm:mt-0">
+      <div className="home-feature-art home-feature-art--sudoku">
         <div
           aria-hidden="true"
           className="absolute right-2 bottom-1 grid size-44 grid-cols-3 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_#2d1b29]"
@@ -241,7 +246,7 @@ function WorldRadioCard({ language }: Readonly<{ language: Language }>) {
           {copy.exploreRadio} <span aria-hidden="true">→</span>
         </span>
       </div>
-      <div className="relative mt-8 min-h-48 sm:mt-0">
+      <div className="home-feature-art home-feature-art--radio">
         <div className="absolute right-0 bottom-0 grid size-44 place-items-center rounded-full border-2 border-[#78e4d5]/60 bg-[radial-gradient(circle_at_35%_30%,#2879a9,#14275e_55%,#071027)] shadow-[0_0_45px_rgba(120,228,213,0.35)] transition duration-500 group-hover:rotate-12 motion-reduce:transform-none">
           <span aria-hidden="true" className="text-7xl">
             🌍
@@ -306,7 +311,7 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
             {copy.gameCount}
           </span>
         </div>
-        <div className="grid gap-7">
+        <FeatureGrid>
           <Link
             to="/enigma"
             className={`${focusRing} group grid items-center gap-6 overflow-hidden rounded-[2rem] border-2 border-ink bg-lemon p-6 shadow-[6px_7px_0_#2d1b29] transition duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_#2d1b29] motion-reduce:transform-none sm:grid-cols-[minmax(0,1fr)_16rem] sm:p-8`}
@@ -330,7 +335,9 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
                 </span>
               </span>
             </div>
-            <EnigmaIllustration />
+            <div className="home-feature-art">
+              <EnigmaIllustration />
+            </div>
           </Link>
           <Link
             to="/record-player"
@@ -351,12 +358,14 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
                   : 'Explore the collection →'}
               </span>
             </div>
-            <RecordPlayerIllustration />
+            <div className="home-feature-art">
+              <RecordPlayerIllustration />
+            </div>
           </Link>
           <WorldRadioCard language={language} />
           <Link
             to="/pati-picasso"
-            className={`${focusRing} grid items-center gap-6 rounded-[2rem] border-2 border-ink bg-[#e8e9fc] p-8 shadow-[6px_7px_0_#2d1b29] sm:grid-cols-[1fr_auto]`}
+            className={`${focusRing} group grid items-center gap-6 rounded-[2rem] border-2 border-ink bg-[#e8e9fc] p-8 shadow-[6px_7px_0_#2d1b29] sm:grid-cols-[1fr_auto]`}
           >
             <div>
               <p className="text-sm font-black tracking-widest">
@@ -374,11 +383,38 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
                 {language === 'tr' ? 'Atölyeyi aç →' : 'Open the studio →'}
               </span>
             </div>
-            <Karamel className="mx-auto w-40" />
+            <div className="home-feature-art">
+              <DrawingIllustration />
+            </div>
           </Link>
           <SudokuCard language={language} />
           <GameCard language={language} />
-        </div>
+          <Link
+            to="/football-tactics"
+            aria-label={
+              language === 'tr'
+                ? 'Futbol taktik tahtasını aç'
+                : 'Open football tactics board'
+            }
+            className={`${focusRing} group grid overflow-hidden rounded-[2rem] border-2 border-ink bg-[#d4ebd8] p-6 shadow-[6px_7px_0_#2d1b29]`}
+          >
+            <div>
+              <p className="text-sm font-black tracking-widest">
+                {tacticsCopy[language].prototype}
+              </p>
+              <h3 className="mt-2 font-display font-black">
+                {tacticsCopy[language].title}
+              </h3>
+              <p className="mt-3">{tacticsCopy[language].cardIntro}</p>
+              <span className="mt-6 inline-block rounded-full bg-ink px-5 py-3 font-black text-white">
+                {tacticsCopy[language].open} →
+              </span>
+            </div>
+            <div className="home-feature-art">
+              <FootballIllustration />
+            </div>
+          </Link>
+        </FeatureGrid>
       </section>
 
       <section className="mt-20 sm:mt-28" aria-labelledby="learning-heading">
@@ -441,21 +477,26 @@ function App() {
   useEffect(() => {
     const copy = translations[language]
     const metadata =
-      location.pathname === '/pati-picasso'
+      location.pathname === '/football-tactics'
         ? {
-            title: 'Pati Picasso | karamel.games',
-            description: drawingCopy[language].intro,
+            title: `${tacticsCopy[language].title} | karamel.games`,
+            description: tacticsCopy[language].intro,
           }
-        : location.pathname === '/record-player'
+        : location.pathname === '/pati-picasso'
           ? {
-              title: `${recordCopy[language].title} | karamel.games`,
-              description: recordCopy[language].intro,
+              title: 'Pati Picasso | karamel.games',
+              description: drawingCopy[language].intro,
             }
-          : location.pathname === '/cloud-cheatsheet'
-            ? copy.cloudAtlas.metadata
-            : location.pathname === '/world-radio'
-              ? copy.worldRadio.metadata
-              : copy.metadata
+          : location.pathname === '/record-player'
+            ? {
+                title: `${recordCopy[language].title} | karamel.games`,
+                description: recordCopy[language].intro,
+              }
+            : location.pathname === '/cloud-cheatsheet'
+              ? copy.cloudAtlas.metadata
+              : location.pathname === '/world-radio'
+                ? copy.worldRadio.metadata
+                : copy.metadata
 
     document.documentElement.lang = language
     document.title = metadata.title
@@ -479,6 +520,10 @@ function App() {
     >
       <SiteHeader language={language} onLanguageChange={changeLanguage} />
       <Routes>
+        <Route
+          path="/football-tactics"
+          element={<FootballTacticsPage language={language} />}
+        />
         <Route
           path="/pati-picasso"
           element={<PatiPicassoPage language={language} />}
