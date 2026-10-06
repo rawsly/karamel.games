@@ -1,4 +1,5 @@
-import { useRef, type PointerEvent } from 'react'
+import { useRef, useState, type PointerEvent } from 'react'
+import { DragPlayerPreview } from './DragPlayerPreview'
 import type { Language } from '../../i18n/language'
 import type { SquadPlayer } from './squads'
 import type { Team } from './tactics'
@@ -17,6 +18,7 @@ export function SquadRail({
   onChoose,
   onDrop,
   onHover,
+  dropActive = false,
 }: Readonly<{
   language: Language
   team: Team
@@ -27,8 +29,14 @@ export function SquadRail({
   onChoose: (selection: RailSelection | null) => void
   onDrop: (target: string, selection: RailSelection) => void
   onHover: (target: string | null) => void
+  dropActive?: boolean
 }>) {
   const c = railCopy[language]
+  const [preview, setPreview] = useState<{
+    name: string
+    x: number
+    y: number
+  } | null>(null)
   const active = useRef<{
     pointer: number
     id: number
@@ -51,6 +59,7 @@ export function SquadRail({
     const gesture = active.current
     if (!gesture || gesture.pointer !== event.pointerId) return
     active.current = null
+    setPreview(null)
     onHover(null)
     suppressClick.current = gesture.moved || cancelled
     if (!cancelled && gesture.moved) {
@@ -64,11 +73,14 @@ export function SquadRail({
     <section
       className={`tactics-squad-rail tactics-squad-rail--${team}`}
       aria-label={`${label} ${c.title}`}
+      data-team={team}
+      data-return-target={dropActive || undefined}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           onChoose(null)
           onHover(null)
           active.current = null
+          setPreview(null)
         }
       }}
     >
@@ -121,6 +133,11 @@ export function SquadRail({
                   ) > 6
                 if (gesture.moved) {
                   event.preventDefault()
+                  setPreview({
+                    name: member.name,
+                    x: event.clientX,
+                    y: event.clientY,
+                  })
                   onHover(targetAt(event))
                 }
               }}
@@ -137,6 +154,7 @@ export function SquadRail({
           ))}
         </div>
       )}
+      {preview && <DragPlayerPreview {...preview} />}
     </section>
   )
 }

@@ -1,6 +1,21 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test'
 
+test('gives wide side lists enough space and stacks them when the board would be squeezed', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1400 })
+  await loadSquad(page)
+  const rail = await page.locator('.tactics-squad-rail--home').boundingBox()
+  expect(rail?.width).toBeGreaterThanOrEqual(160)
+  await page.setViewportSize({ width: 1100, height: 1400 })
+  const narrowRail = await page
+      .locator('.tactics-squad-rail--home')
+      .boundingBox(),
+    pitch = await page.locator('.tactics-pitch').boundingBox()
+  expect(narrowRail!.y).toBeGreaterThan(pitch!.y + pitch!.height)
+})
+
 async function loadSquad(page: Page) {
   await page.route('**/api/football/teams?*', (route) =>
     route.fulfill({
@@ -78,6 +93,27 @@ test('drags an unassigned player onto a same-team circle without moving it', asy
   await target.focus()
   await page.keyboard.press('Enter')
   await expect(target).toHaveAttribute('aria-label', /Defender A/)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  const assigned = await target.boundingBox(),
+    list = await rail.boundingBox()
+  if (!assigned || !list) throw Error('Missing return targets')
+  await page.mouse.move(
+    assigned.x + assigned.width / 2,
+    assigned.y + assigned.height / 2,
+  )
+  await page.mouse.down()
+  await page.mouse.move(list.x + list.width / 2, list.y + 30, { steps: 8 })
+  await expect(rail).toHaveAttribute('data-return-target', 'true')
+  await expect(page.locator('.tactics-roster-drag-preview')).toBeVisible()
+  await page.mouse.up()
+  await expect(target).toHaveAttribute('aria-label', 'Home player 2')
+  await expect(target).toHaveAttribute('style', before!)
+  await expect(rail.getByRole('button', { name: /Defender A/ })).toBeVisible()
+  await page.locator('[data-slot="home-1"]').click()
+  await page
+    .getByRole('button', { name: 'Return player to squad', exact: true })
+    .click()
+  await expect(rail.getByRole('button', { name: /Keeper A/ })).toBeVisible()
 })
 
 test('touch drop cancellation preserves the roster and mobile selection works', async ({

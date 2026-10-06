@@ -304,6 +304,26 @@ isteği veya veritabanı değişikliği yapılmaz.
 There are thirteen presets, including narrow midfield and three-back shapes.
 See [the plan](../plans/football-board-identity.md) for scope and verification.
 
+## Squad list layout and returning players / Kadro düzeni ve oyuncuları geri alma
+
+Squad cards have more room and larger names. At widths below 1280px, both lists
+move beneath the pitch. Drag an unassigned squad member onto a circle, or drag an
+assigned member back to its own squad list. A floating name card and highlighted
+targets show where the drop will go. Returning a player clears the assignment and
+preserves the circle's original position; the player becomes available in the list.
+Drops onto the other team's list are cancelled. Only members of the currently
+loaded squad can be returned. The selected-player panel also provides a Return
+player to squad button, and selecting a list name then a circle still works.
+
+Kadro kartları daha geniştir ve oyuncu adları daha büyük gösterilir. 1280px altındaki
+ekranlarda iki liste sahanın altına taşınır. Atanmamış oyuncuyu bir daireye veya
+sahadaki oyuncuyu kendi kadro listesine sürükleyebilirsin. Sürüklenen ad kartı ve
+vurgulanan hedefler bırakılacak yeri gösterir. Geri alınan oyuncunun ataması
+temizlenir, dairenin önceki konumu korunur ve oyuncu listede yeniden görünür.
+Rakip takımın listesine bırakma iptal edilir. Yalnızca yüklü kadronun oyuncuları
+geri alınabilir. Seçili oyuncu panelindeki kadroya geri alma düğmesi de kullanılabilir;
+listeden ad seçip ardından daireye basarak atama yapmak da mümkündür.
+
 ## Tactical arrows / Taktik okları
 
 Arrow endpoints are sticky: start or finish a stroke on a player marker to attach

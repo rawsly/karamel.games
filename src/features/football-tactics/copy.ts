@@ -1,6 +1,9 @@
 export const tacticsCopy = {
   en: {
     fullscreen: 'Fullscreen',
+    returnPlayer: 'Return player to squad',
+    returned: (name: string) =>
+      `${name} returned to the unassigned squad list.`,
     exitFullscreen: 'Exit fullscreen',
     title: 'Football tactics',
     kicker: 'Your touchline. Your game plan.',
@@ -42,6 +45,8 @@ export const tacticsCopy = {
   },
   tr: {
     fullscreen: 'Tam ekran',
+    returnPlayer: 'Oyuncuyu kadroya geri al',
+    returned: (name: string) => `${name}, atanmamış kadro listesine döndü.`,
     exitFullscreen: 'Tam ekrandan çık',
     title: 'Futbol taktikleri',
     kicker: 'Saha kenarı senin. Oyun planı senin.',

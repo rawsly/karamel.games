@@ -28,9 +28,15 @@ import { TacticalPitch } from './TacticalPitch'
 import { useBoardFullscreen } from './useBoardFullscreen'
 import { SquadRail } from './SquadRail'
 import { railCopy } from './railCopy'
-import { assignRailPlayer, type RailSelection } from './railAssignment'
+import {
+  assignRailPlayer,
+  returnRailPlayer,
+  type RailSelection,
+} from './railAssignment'
+import { DragPlayerPreview } from './DragPlayerPreview'
 
 type Announcement =
+  | { kind: 'returned'; name: string }
   | { kind: 'reset' }
   | { kind: 'formation'; team: Team; formation: Formation }
   | { kind: 'move'; id: string; x: number; y: number }
@@ -66,6 +72,12 @@ export function FootballTacticsPage({
   const [showAway, setShowAway] = useState(true)
   const [railSelection, setRailSelection] = useState<RailSelection | null>(null)
   const [dropTarget, setDropTarget] = useState<string | null>(null)
+  const [returnTarget, setReturnTarget] = useState<Team | null>(null)
+  const [dragPreview, setDragPreview] = useState<{
+    name: string
+    x: number
+    y: number
+  } | null>(null)
   const [railAssigned, setRailAssigned] = useState(false)
   function dropRail(target: string, selection: RailSelection) {
     if (
@@ -113,6 +125,38 @@ export function FootballTacticsPage({
   const selected = players.find((player) => player.id === selectedId)!
   const selectedSquad = squads[selected.team]
   const pickerPlayer = players.find((player) => player.id === pickerId)
+  function canReturn(player: Player) {
+    return !!squads[player.team]?.players.some(
+      (member) => member.id === player.squadId,
+    )
+  }
+  function railAt(
+    event: PointerEvent<HTMLButtonElement>,
+    player: Player,
+  ): boolean {
+    return (
+      canReturn(player) &&
+      (document.elementsFromPoint?.(event.clientX, event.clientY) ?? []).some(
+        (element) =>
+          element.closest<HTMLElement>('.tactics-squad-rail')?.dataset.team ===
+          player.team,
+      )
+    )
+  }
+  function returnPlayer(player: Player, original?: Player) {
+    if (!canReturn(player)) return
+    setPlayers((current) =>
+      returnRailPlayer(
+        original ? movePlayer(current, player.id, original) : current,
+        player.id,
+        player.team,
+        squads[player.team]?.players ?? [],
+      ),
+    )
+    setRailSelection(null)
+    setRailAssigned(false)
+    setStatus({ kind: 'returned', name: player.name })
+  }
   function openPlayer(player: Player) {
     setRailSelection(null)
     setSelectedId(player.id)
@@ -135,15 +179,17 @@ export function FootballTacticsPage({
     `${teamName(player.team)} ${copy.player} ${player.number}${player.name ? `, ${player.name}` : ''}`
   const statusText = !status
     ? ''
-    : status.kind === 'reset'
-      ? copy.resetStatus
-      : status.kind === 'formation'
-        ? copy.shapeStatus(teamName(status.team), status.formation)
-        : copy.moved(
-            playerLabel(players.find((player) => player.id === status.id)!),
-            status.x,
-            status.y,
-          )
+    : status.kind === 'returned'
+      ? copy.returned(status.name)
+      : status.kind === 'reset'
+        ? copy.resetStatus
+        : status.kind === 'formation'
+          ? copy.shapeStatus(teamName(status.team), status.formation)
+          : copy.moved(
+              playerLabel(players.find((player) => player.id === status.id)!),
+              status.x,
+              status.y,
+            )
 
   function changeFormation(team: Team, formation: Formation) {
     setFormations((current) => ({ ...current, [team]: formation }))
@@ -215,6 +261,17 @@ export function FootballTacticsPage({
       !bounds.height
     )
       return
+    setReturnTarget(railAt(event, active.player) ? active.player.team : null)
+    const outside =
+      event.clientX < bounds.left ||
+      event.clientX > bounds.right ||
+      event.clientY < bounds.top ||
+      event.clientY > bounds.bottom
+    setDragPreview(
+      outside && canReturn(active.player)
+        ? { name: active.player.name, x: event.clientX, y: event.clientY }
+        : null,
+    )
     setPlayers((current) =>
       movePlayer(current, active.id, {
         x: active.player.x + ((event.clientX - active.x) / bounds.width) * 100,
@@ -230,8 +287,15 @@ export function FootballTacticsPage({
     const active = drag.current
     if (!active || active.pointer !== event.pointerId) return
     drag.current = null
-    if (cancelled)
+    setReturnTarget(null)
+    setDragPreview(null)
+    const overRail = (
+      document.elementsFromPoint?.(event.clientX, event.clientY) ?? []
+    ).some((element) => element.closest('.tactics-squad-rail'))
+    if (cancelled || (overRail && !railAt(event, active.player)))
       setPlayers((current) => movePlayer(current, active.id, active.player))
+    else if (railAt(event, active.player))
+      returnPlayer(active.player, active.player)
     else {
       const player = players.find((candidate) => candidate.id === active.id)!
       setStatus({
@@ -338,6 +402,7 @@ export function FootballTacticsPage({
                     }}
                     onDrop={dropRail}
                     onHover={setDropTarget}
+                    dropActive={returnTarget === team}
                   />
                 ))}
               <div className="tactics-rail-pitch">
@@ -512,6 +577,15 @@ export function FootballTacticsPage({
               {teamName(selected.team)} {copy.player} {selected.number}
             </h2>
             <p className="tactics-hint">{copy.selectionHint}</p>
+            {canReturn(selected) && (
+              <button
+                type="button"
+                className="tactics-reset"
+                onClick={() => returnPlayer(selected)}
+              >
+                {copy.returnPlayer}
+              </button>
+            )}
             <button
               type="button"
               className="tactics-reset"
@@ -608,6 +682,7 @@ export function FootballTacticsPage({
           <p className="tactics-hint">{copy.manual}</p>
           <p className="tactics-hint">{copy.session}</p>
         </aside>
+        {dragPreview && <DragPlayerPreview {...dragPreview} />}
         {pickerPlayer && (
           <PlayerPicker
             language={language}

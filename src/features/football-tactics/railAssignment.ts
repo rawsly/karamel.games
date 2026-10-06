@@ -13,3 +13,20 @@ export function assignRailPlayer(
     return [...players]
   return assignSquadPlayer(players, target, id, members)
 }
+export function returnRailPlayer(
+  players: readonly Player[],
+  target: string,
+  team: Team,
+  members: readonly SquadPlayer[],
+): Player[] {
+  const player = players.find(
+    (player) => player.id === target && player.team === team,
+  )
+  if (!player || !members.some((member) => member.id === player.squadId))
+    return [...players]
+  return players.map((slot) =>
+    slot.id === target
+      ? { ...slot, name: '', squadId: undefined, custom: undefined }
+      : slot,
+  )
+}

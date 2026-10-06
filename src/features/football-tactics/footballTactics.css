@@ -1,6 +1,6 @@
 .tactics-page {
   width: 100%;
-  max-width: 1180px;
+  max-width: 1520px;
   margin: 0 auto;
   padding: 32px 20px 48px;
 }
@@ -139,7 +139,7 @@
   min-width: 0;
   border: 1px solid rgb(255 249 237 / 30%);
   border-radius: 12px;
-  padding: 10px;
+  padding: 14px;
 }
 .tactics-squad-rail h3 {
   font-weight: 900;
@@ -159,9 +159,9 @@
 }
 .tactics-rail-list button {
   display: flex;
-  gap: 6px;
+  gap: 10px;
   align-items: start;
-  padding: 8px;
+  padding: 12px 10px;
   min-height: 44px;
   text-align: left;
   border: 1px solid #fff9ed;
@@ -174,11 +174,11 @@
 .tactics-rail-list button span {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
 }
 .tactics-rail-list button small {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   opacity: 0.8;
 }
 .tactics-rail-list button[aria-pressed='true'] {
@@ -189,11 +189,11 @@
   outline: 5px solid #78e4d5;
   outline-offset: 5px;
 }
-@media (min-width: 1100px) {
+@media (min-width: 1280px) {
   .tactics-pitch-roster {
-    grid-template-columns: minmax(95px, 130px) minmax(220px, 1fr) minmax(
-        95px,
-        130px
+    grid-template-columns: minmax(160px, 190px) minmax(280px, 1fr) minmax(
+        160px,
+        190px
       );
     gap: 12px;
   }
@@ -212,6 +212,25 @@
   .tactics-rail-list {
     max-height: 600px;
   }
+}
+.tactics-squad-rail[data-return-target='true'] {
+  outline: 4px solid #78e4d5;
+  outline-offset: 4px;
+  background: #205b43;
+}
+.tactics-roster-drag-preview {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  max-width: 200px;
+  padding: 10px 14px;
+  border: 2px solid #153c30;
+  border-radius: 10px;
+  background: #ffe76a;
+  color: #153c30;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 25%);
+  font-weight: 800;
+  font-size: 0.9rem;
 }
 .tactics-pitch {
   position: relative;
