@@ -4,6 +4,54 @@ import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
 import { TacticalPitch } from './TacticalPitch'
 
+it('toggles drawing with A and undoes additions, deletions and clearing in order', async () => {
+  const user = userEvent.setup()
+  render(
+    <TacticalPitch language="en" pitchRef={createRef<HTMLDivElement>()}>
+      Player
+    </TacticalPitch>,
+  )
+  await user.keyboard('a')
+  expect(screen.getByRole('button', { name: 'Draw arrows' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await user.click(screen.getByText('Draw with coordinates'))
+  await user.click(screen.getByRole('button', { name: 'Add arrow' }))
+  await user.click(screen.getByRole('button', { name: 'Clear arrows' }))
+  await user.keyboard('{Control>}z{/Control}')
+  expect(screen.getByRole('button', { name: 'Arrow 1' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Delete arrow' }))
+  await user.keyboard('{Control>}z{/Control}')
+  expect(screen.getByRole('button', { name: 'Arrow 1' })).toBeInTheDocument()
+  await user.keyboard('{Control>}z{/Control}')
+  expect(
+    screen.queryByRole('button', { name: 'Arrow 1' }),
+  ).not.toBeInTheDocument()
+  expect(
+    screen.getByRole('button', { name: 'Undo arrow change' }),
+  ).toBeDisabled()
+  await user.keyboard('a')
+  expect(screen.getByRole('button', { name: 'Draw arrows' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
+})
+
+it('leaves typing shortcuts alone', async () => {
+  const user = userEvent.setup()
+  render(
+    <TacticalPitch language="en" pitchRef={createRef<HTMLDivElement>()}>
+      <input aria-label="Name" />
+    </TacticalPitch>,
+  )
+  await user.type(screen.getByRole('textbox', { name: 'Name' }), 'a')
+  expect(screen.getByRole('button', { name: 'Draw arrows' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
+})
+
 it('creates, selects and deletes arrows with a keyboard alternative', async () => {
   const user = userEvent.setup()
   render(

@@ -2,6 +2,8 @@ import {
   useId,
   useRef,
   useState,
+  useEffect,
+  useEffectEvent,
   type ReactNode,
   type RefObject,
   type PointerEvent,
@@ -29,6 +31,9 @@ const copy = {
     added: 'Arrow added.',
     removed: 'Arrow deleted.',
     cleared: 'Arrows cleared.',
+    undo: 'Undo arrow change',
+    undone: 'Arrow change undone.',
+    shortcuts: 'A: toggle arrows · Ctrl+Z / Cmd+Z: undo arrow change',
   },
   tr: {
     move: 'Oyuncuları taşı',
@@ -50,6 +55,10 @@ const copy = {
     added: 'Ok eklendi.',
     removed: 'Ok silindi.',
     cleared: 'Oklar temizlendi.',
+    undo: 'Ok değişikliğini geri al',
+    undone: 'Ok değişikliği geri alındı.',
+    shortcuts:
+      'A: ok çizimini aç/kapat · Ctrl+Z / Cmd+Z: ok değişikliğini geri al',
   },
 } as const
 
@@ -68,19 +77,81 @@ export function TacticalPitch({
   const [drawing, setDrawing] = useState(false)
   const [arrows, setArrows] = useState<(Arrow & { id: number })[]>([])
   const [selected, setSelected] = useState<number | null>(null)
+  const [history, setHistory] = useState<
+    { arrows: (Arrow & { id: number })[]; selected: number | null }[]
+  >([])
   const [draft, setDraft] = useState<Arrow | null>(null)
   const [coords, setCoords] = useState<Arrow>({
     start: { x: 30, y: 65 },
     end: { x: 60, y: 35 },
   })
   const [announcement, setAnnouncement] = useState<
-    'added' | 'removed' | 'cleared' | null
+    'added' | 'removed' | 'cleared' | 'undone' | null
   >(null)
   const nextId = useRef(1)
   const gesture = useRef<{ pointer: number; start: Point; end: Point } | null>(
     null,
   )
   const overlay = useRef<SVGSVGElement>(null)
+  function commit(next: (Arrow & { id: number })[], selection: number | null) {
+    setHistory((current) => [...current.slice(-99), { arrows, selected }])
+    setArrows(next)
+    setSelected(selection)
+  }
+  function undo() {
+    if (gesture.current) {
+      cancel()
+      return
+    }
+    const previous = history.at(-1)
+    if (!previous) return
+    cancel()
+    setArrows(previous.arrows)
+    setSelected(previous.selected)
+    setHistory((current) => current.slice(0, -1))
+    setAnnouncement('undone')
+  }
+  function toggle() {
+    cancel()
+    setDrawing((current) => !current)
+  }
+  const shortcut = useEffectEvent((event: globalThis.KeyboardEvent) => {
+    const target = event.target
+    if (
+      event.defaultPrevented ||
+      event.repeat ||
+      (target instanceof Element &&
+        target.closest(
+          'input, textarea, select, [contenteditable]:not([contenteditable="false"])',
+        )) ||
+      document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')
+    )
+      return
+    if (
+      event.key.toLowerCase() === 'a' &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey
+    ) {
+      event.preventDefault()
+      toggle()
+    }
+    if (
+      event.key.toLowerCase() === 'z' &&
+      (event.ctrlKey || event.metaKey) &&
+      !event.altKey &&
+      !event.shiftKey &&
+      (history.length || gesture.current)
+    ) {
+      event.preventDefault()
+      undo()
+    }
+  })
+  useEffect(() => {
+    const listener = (event: globalThis.KeyboardEvent) => shortcut(event)
+    document.addEventListener('keydown', listener)
+    return () => document.removeEventListener('keydown', listener)
+  }, [])
   function cancel() {
     const active = gesture.current
     gesture.current = null
@@ -91,8 +162,7 @@ export function TacticalPitch({
   function add(arrow: Arrow | null) {
     if (!arrow || arrows.length >= MAX_ARROWS) return
     const id = nextId.current++
-    setArrows((current) => [...current, { ...arrow, id }])
-    setSelected(id)
+    commit([...arrows, { ...arrow, id }], id)
     setAnnouncement('added')
   }
   function point(event: PointerEvent<SVGSVGElement>): Point {
@@ -109,8 +179,10 @@ export function TacticalPitch({
     }
   }
   function remove() {
-    setArrows((current) => current.filter((arrow) => arrow.id !== selected))
-    setSelected(null)
+    commit(
+      arrows.filter((arrow) => arrow.id !== selected),
+      null,
+    )
     setAnnouncement('removed')
   }
   return (
@@ -138,7 +210,8 @@ export function TacticalPitch({
           <button
             type="button"
             aria-pressed={drawing}
-            onClick={() => setDrawing(true)}
+            aria-keyshortcuts="A"
+            onClick={toggle}
           >
             {c.draw}
           </button>
@@ -147,17 +220,25 @@ export function TacticalPitch({
           </button>
           <button
             type="button"
+            disabled={!history.length}
+            aria-keyshortcuts="Control+Z Meta+Z"
+            onClick={undo}
+          >
+            {c.undo}
+          </button>
+          <button
+            type="button"
             disabled={!arrows.length}
             onClick={() => {
               cancel()
-              setArrows([])
-              setSelected(null)
+              commit([], null)
               setAnnouncement('cleared')
             }}
           >
             {c.clear}
           </button>
         </div>
+        <p>{c.shortcuts}</p>
         <label>
           {c.select}
           <select
@@ -311,10 +392,10 @@ export function TacticalPitch({
                 }
                 if (event.key === 'Delete' || event.key === 'Backspace') {
                   event.preventDefault()
-                  setArrows((current) =>
-                    current.filter((item) => item.id !== arrow.id),
+                  commit(
+                    arrows.filter((item) => item.id !== arrow.id),
+                    null,
                   )
-                  setSelected(null)
                   setAnnouncement('removed')
                 }
               }}

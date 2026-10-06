@@ -1,6 +1,45 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test'
 
+test('toggles with A and undoes arrow edits without intercepting name entry', async ({
+  page,
+}) => {
+  await page.goto('/football-tactics')
+  await page.getByRole('combobox').first().selectOption('en')
+  await page.locator('body').click({ position: { x: 5, y: 150 } })
+  await page.keyboard.press('a')
+  await expect(
+    page.getByRole('button', { name: 'Draw arrows', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await page.getByText('Draw with coordinates', { exact: true }).click()
+  await page.getByRole('button', { name: 'Add arrow', exact: true }).click()
+  await page.getByRole('button', { name: 'Add arrow', exact: true }).click()
+  await page.keyboard.press('Control+z')
+  await expect(page.locator('.tactics-arrow-hit')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Clear arrows', exact: true }).click()
+  await page.keyboard.press('Control+z')
+  await expect(page.locator('.tactics-arrow-hit')).toHaveCount(1)
+  await page
+    .getByRole('textbox', { name: 'Player name', exact: true })
+    .fill('a')
+  await page.keyboard.press('a')
+  await page.keyboard.press('Control+z')
+  await expect(page.locator('.tactics-arrow-hit')).toHaveCount(1)
+  await expect(
+    page.getByRole('button', { name: 'Draw arrows', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Draw arrows', exact: true }).click()
+  await expect(
+    page.getByRole('button', { name: 'Move players', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('a')
+  await expect(
+    page.getByRole('button', { name: 'Draw arrows', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Meta+z')
+  await expect(page.locator('.tactics-arrow-hit')).toHaveCount(0)
+})
+
 test('draws from a player without moving it and preserves arrows across formations', async ({
   page,
 }) => {

@@ -306,6 +306,18 @@ See [the plan](../plans/football-board-identity.md) for scope and verification.
 
 ## Tactical arrows / Taktik okları
 
+Press **A** to toggle arrow drawing, or click **Draw arrows** again to switch it
+off. **Ctrl+Z** (Mac: **Cmd+Z**) and **Undo arrow change** undo the latest arrow
+addition, deletion or clear-all, up to 100 changes. During a stroke, undo cancels
+the draft first. Shortcuts leave typing fields and open dialogs alone. Arrow undo
+does not change players or formations; leaving the page resets the history.
+
+**A** ile ok çizimini aç/kapat; **Ok çiz** düğmesine tekrar basmak da kapatır.
+**Ctrl+Z** (Mac: **Cmd+Z**) veya **Ok değişikliğini geri al**, en son ok ekleme,
+silme veya tümünü temizleme işlemini geri alır (en fazla 100 değişiklik).
+Çizim sırasında önce taslak iptal edilir. Yazı alanlarında ve açık pencerelerde
+kısayollar devreye girmez. Oyuncular ve dizilişler değişmez; sayfadan çıkmak geçmişi sıfırlar.
+
 Choose **Draw arrows** and drag from start to end with a mouse, pen or touch.
 Drawing over a player creates an arrow without moving the player. Switch to
 **Move players** to move markers again. Escape cancels a draft and returns to
