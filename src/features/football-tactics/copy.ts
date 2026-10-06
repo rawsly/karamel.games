@@ -18,6 +18,7 @@ export const tacticsCopy = {
     instructions:
       'Drag a player, or focus one and use arrow keys. Hold Shift for bigger steps. Double-click a player to choose a squad member.',
     showAway: 'Show opposition',
+    showPhotos: 'Show player photos',
     reset: 'Reset positions',
     name: 'Player name',
     nameHint: 'Optional · up to 30 characters',
@@ -61,6 +62,7 @@ export const tacticsCopy = {
     instructions:
       'Oyuncuyu sürükle veya odaklayıp ok tuşlarıyla taşı. Shift ile daha büyük adımlar at. Kadrodan seçim yapmak için oyuncuya çift tıkla.',
     showAway: 'Rakibi göster',
+    showPhotos: 'Oyuncu fotoğraflarını göster',
     reset: 'Konumları sıfırla',
     name: 'Oyuncu adı',
     nameHint: 'İsteğe bağlı · en fazla 30 karakter',

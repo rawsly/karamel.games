@@ -71,6 +71,7 @@ export function FootballTacticsPage({
   const [selectedId, setSelectedId] = useState('home-1')
   const [pickerId, setPickerId] = useState<string | null>(null)
   const [showAway, setShowAway] = useState(true)
+  const [showPhotos, setShowPhotos] = useState(true)
   const [railSelection, setRailSelection] = useState<RailSelection | null>(null)
   const [dropTarget, setDropTarget] = useState<string | null>(null)
   const [returnTarget, setReturnTarget] = useState<Team | null>(null)
@@ -459,7 +460,7 @@ export function FootballTacticsPage({
                         onPointerCancel={(event) => finishDrag(event, true)}
                       >
                         <PlayerPortrait
-                          photo={player.photo}
+                          photo={showPhotos ? player.photo : undefined}
                           name={player.name}
                           number={player.number}
                           marker
@@ -558,6 +559,14 @@ export function FootballTacticsPage({
                 }}
               />
               {copy.showAway}
+            </label>
+            <label className="tactics-checkbox">
+              <input
+                type="checkbox"
+                checked={showPhotos}
+                onChange={(event) => setShowPhotos(event.target.checked)}
+              />
+              {copy.showPhotos}
             </label>
             <button
               type="button"

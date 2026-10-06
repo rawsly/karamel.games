@@ -123,6 +123,12 @@ test('shows portraits in rails, picker and board with a failed-image fallback', 
     .locator('.tactics-squad-rail--home')
     .getByRole('button', { name: /Reserve B/ })
   await expect(reserve.locator('img')).toBeVisible()
+  await page.getByRole('checkbox', { name: 'Show player photos' }).uncheck()
+  await expect(keeper.locator('img')).toHaveCount(0)
+  await expect(keeper.locator('.tactics-portrait')).toHaveText('1')
+  await expect(reserve.locator('img')).toBeVisible()
+  await page.getByRole('checkbox', { name: 'Show player photos' }).check()
+  await expect(keeper.locator('img')).toBeVisible()
   await keeper.dblclick()
   await expect(
     page

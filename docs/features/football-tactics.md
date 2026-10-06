@@ -306,6 +306,14 @@ See [the plan](../plans/football-board-identity.md) for scope and verification.
 
 ## Player portraits / Oyuncu fotoğrafları
 
+Uncheck Show player photos in board controls to use numbered circles and
+rectangles. Squad lists and the picker keep their portraits. The toggle preserves
+lineups and arrows, works in fullscreen and lasts until you leave the page.
+Saha kontrollerinde Oyuncu fotoğraflarını göster seçeneğini kapatarak numaralı
+daire ve dikdörtgenleri kullanabilirsin. Kadro listeleri ve seçici fotoğrafları
+göstermeye devam eder. Seçenek kadroları ve okları korur, tam ekranda çalışır ve
+sayfadan ayrılana kadar geçerlidir.
+
 Provider player photos appear in the squad lists, player picker (including wider
 player search), and board markers. Numbers or initials appear when a photo is
 missing or cannot load. Photo URLs are saved with the existing squad cache; images
