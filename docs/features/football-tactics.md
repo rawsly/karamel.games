@@ -327,6 +327,9 @@ almak fotoğrafı kaldırır. Saha düzenlemeleri bellekte tutulur.
 
 ## Squad list layout and returning players / Kadro düzeni ve oyuncuları geri alma
 
+The board header matches the squad lists: Home on the left, Away on the right.
+Saha başlığı kadro listeleriyle aynı sıradadır: solda Ev sahibi, sağda Deplasman.
+
 The tactics page uses the full available width. Side lists are at least 260px wide
 and share extra desktop space, so longer player names have room beside portraits.
 Names wrap without clipping. At widths below 1320px, both lists

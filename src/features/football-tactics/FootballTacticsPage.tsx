@@ -331,7 +331,7 @@ export function FootballTacticsPage({
       >
         <section className="tactics-board" aria-label={copy.pitch}>
           <div className="tactics-scoreboard">
-            {(['away', 'home'] as const)
+            {(['home', 'away'] as const)
               .filter((team) => showAway || team === 'home')
               .map((team) => (
                 <span

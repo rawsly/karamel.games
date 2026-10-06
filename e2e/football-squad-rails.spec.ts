@@ -6,6 +6,12 @@ test('gives wide side lists enough space and stacks them when the board would be
 }) => {
   await page.setViewportSize({ width: 1440, height: 1400 })
   await loadSquad(page, 'Alexandros Konstantinos Papadopoulos')
+  await expect(
+    page.locator('.tactics-scoreboard .tactics-board-team').first(),
+  ).toContainText('Home')
+  await expect(
+    page.locator('.tactics-scoreboard .tactics-board-team').last(),
+  ).toContainText('Away')
   const rail = await page.locator('.tactics-squad-rail--home').boundingBox()
   expect(rail?.width).toBeGreaterThanOrEqual(260)
   expect(
@@ -22,6 +28,13 @@ test('gives wide side lists enough space and stacks them when the board would be
       (element) => element.scrollWidth <= element.clientWidth,
     ),
   ).toBe(true)
+  await page.getByRole('combobox').first().selectOption('tr')
+  await expect(
+    page.locator('.tactics-scoreboard .tactics-board-team').first(),
+  ).toContainText('Ev sahibi')
+  await expect(
+    page.locator('.tactics-scoreboard .tactics-board-team').last(),
+  ).toContainText('Deplasman')
   await page.setViewportSize({ width: 1100, height: 1400 })
   const narrowRail = await page
       .locator('.tactics-squad-rail--home')
