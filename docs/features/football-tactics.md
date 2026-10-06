@@ -351,6 +351,11 @@ listeden ad seçip ardından daireye basarak atama yapmak da mümkündür.
 
 ## Tactical arrows / Taktik okları
 
+Attached arrowheads stop at the player's outline along the incoming direction,
+using the rendered marker size on desktop, mobile and fullscreen.
+Oyuncuya bağlı ok uçları geliş yönünde oyuncunun dış kenarında durur; masaüstü,
+mobil ve tam ekrandaki işaret boyutu dikkate alınır.
+
 Arrowheads remain visible above player markers, including portraits and attached
 endpoints. Their visual layer does not intercept pointer input, so players can
 still be dragged normally. Heads follow live player movement and arrow edits.

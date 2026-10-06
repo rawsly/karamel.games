@@ -578,6 +578,7 @@ export function TacticalPitch({
           )}
         </svg>
         <ArrowHeads
+          pitchRef={pitchRef}
           arrows={arrows.map((saved) => ({
             ...(editPreview?.id === saved.id
               ? editPreview.arrow
