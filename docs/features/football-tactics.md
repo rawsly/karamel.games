@@ -309,3 +309,18 @@ on ingestion, cached reads and client parsing (for example, O. Mimović). Correc
 accented names are preserved, and no provider refresh is needed for saved squads.
 Sağlayıcıdan bozuk kodlamayla gelen adlar yeni veri alınırken ve önbellekten okunurken
 düzeltilir; doğru aksanlı adlar korunur. Kayıtlı kadrolar için ek API isteği gerekmez.
+
+Search terms sent to the provider have accents removed (Beşi becomes besi); team
+and player names keep their accents. Service/data failures pause only the failed
+query for five minutes. Authentication failures pause provider requests with 503;
+only rate limits return 429. Cached results remain available. The local safety
+budget and minute limit are separate from the provider dashboard. Previously
+recorded 502 cooldowns no longer block other queries. Older cooldowns without a
+recorded cause retain their existing 429 status until they expire.
+
+Sağlayıcıya gönderilen aramalarda aksanlar kaldırılır (Beşi → besi); takım ve
+oyuncu adları korunur. Servis/veri hataları yalnızca başarısız sorguyu beş dakika
+bekletir. Kimlik doğrulama hataları sağlayıcı isteklerini 503 ile durdurur; yalnızca
+hız veya kota sınırları 429 döndürür. Önbellek kullanılmaya devam eder. Yerel günlük
+ve dakikalık sınırlar sağlayıcı panelinden ayrıdır. Kayıtlı 502 beklemeleri diğer
+sorguları engellemez. Nedeni kaydedilmemiş eski beklemeler sona erene kadar 429 kalır.

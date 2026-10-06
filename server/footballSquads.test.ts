@@ -26,6 +26,73 @@ const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status })
 
 describe('server football squad service', () => {
+  it('uses accent-free provider searches while preserving Turkish result names', async () => {
+    const upstream = vi
+      .fn()
+      .mockImplementation(() =>
+        Promise.resolve(
+          reply({
+            errors: [],
+            response: [
+              { team: { id: 549, name: 'Beşiktaş', country: 'Turkey' } },
+            ],
+          }),
+        ),
+      )
+    const service = createFootballService({ key: 'key', fetcher: upstream })
+    const result = await service.get('/api/football/teams?search=Be%C5%9Fi')
+    expect(upstream.mock.calls[0][0]).toBe(
+      'https://v3.football.api-sports.io/teams?search=besi',
+    )
+    expect(result.body.teams).toEqual([
+      { id: 549, name: 'Beşiktaş', country: 'Turkey' },
+    ])
+    service.close()
+  })
+  it.each([401, 403])(
+    'preserves HTTP %s failure categories during cooldown',
+    async (status) => {
+      const upstream = vi.fn().mockResolvedValue(reply({}, status))
+      const service = createFootballService({ key: 'key', fetcher: upstream })
+      const expected = 503
+      expect(
+        (await service.get('/api/football/teams?search=arsenal')).status,
+      ).toBe(expected)
+      expect(
+        (await service.get('/api/football/teams?search=chelsea')).status,
+      ).toBe(expected)
+      expect(upstream).toHaveBeenCalledTimes(1)
+      service.close()
+    },
+  )
+  it.each(['network', 'invalid', 'http', 'provider'])(
+    'does not globally block searches after a %s failure',
+    async (failure) => {
+      const upstream = vi.fn()
+      if (failure === 'network')
+        upstream.mockRejectedValueOnce(new Error('Network'))
+      else
+        upstream.mockResolvedValueOnce(
+          failure === 'http'
+            ? reply({}, 500)
+            : failure === 'provider'
+              ? reply({ errors: { search: 'Invalid search' }, response: [] })
+              : reply({ errors: [], response: 'invalid' }),
+        )
+      upstream.mockImplementation(() =>
+        Promise.resolve(reply({ errors: [], response: [] })),
+      )
+      const service = createFootballService({ key: 'key', fetcher: upstream })
+      expect(
+        (await service.get('/api/football/teams?search=arsenal')).status,
+      ).toBe(502)
+      expect(
+        (await service.get('/api/football/teams?search=chelsea')).status,
+      ).toBe(200)
+      expect(upstream).toHaveBeenCalledTimes(2)
+      service.close()
+    },
+  )
   it('normalizes search results and caches them for a day', async () => {
     let time = 0
     const upstream = vi.fn().mockImplementation(() =>
