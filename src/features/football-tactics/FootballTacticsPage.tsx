@@ -24,6 +24,7 @@ import type { Squad } from './squads'
 import { assignSquadPlayer, prefillSquad, assignCustomPlayer } from './roster'
 import { markerForeground } from './teamColors'
 import { PlayerPicker } from './PlayerPicker'
+import { TacticalPitch } from './TacticalPitch'
 
 type Announcement =
   | { kind: 'reset' }
@@ -232,11 +233,7 @@ export function FootballTacticsPage({
               ))}
           </div>
           <div className="tactics-field-frame">
-            <div
-              className="tactics-pitch"
-              ref={pitchRef}
-              aria-describedby="tactics-instructions"
-            >
+            <TacticalPitch language={language} pitchRef={pitchRef}>
               <svg
                 className="tactics-field-lines"
                 viewBox="0 0 68 105"
@@ -297,7 +294,7 @@ export function FootballTacticsPage({
                     )}
                   </button>
                 ))}
-            </div>
+            </TacticalPitch>
           </div>
           <p id="tactics-instructions" className="tactics-instructions">
             {copy.instructions}

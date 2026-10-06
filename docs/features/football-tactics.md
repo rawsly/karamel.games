@@ -304,6 +304,29 @@ isteği veya veritabanı değişikliği yapılmaz.
 There are thirteen presets, including narrow midfield and three-back shapes.
 See [the plan](../plans/football-board-identity.md) for scope and verification.
 
+## Tactical arrows / Taktik okları
+
+Choose **Draw arrows** and drag from start to end with a mouse, pen or touch.
+Drawing over a player creates an arrow without moving the player. Switch to
+**Move players** to move markers again. Escape cancels a draft and returns to
+movement; cancelled gestures and very short strokes create no arrow. Use
+**Draw with coordinates** for keyboard entry of start/end percentages (0–100).
+Select an arrow on the pitch or in **Selected arrow**, then **Delete arrow**;
+**Clear arrows** removes all. Focused arrows support Enter/Space selection and
+Delete/Backspace removal. Up to 30 arrows scale with the pitch and remain through
+formation, color and roster changes or position resets. They last only while this
+page stays open, are independent of players, and do not use the API or database.
+
+**Ok çiz** seçip fare, kalem veya dokunmayla başlangıçtan bitişe sürükle. Oyuncunun
+üzerinden çizmek oyuncuyu taşımaz; tekrar taşımak için **Oyuncuları taşı** seç.
+Escape taslağı iptal eder ve taşımaya döner. İptal edilen veya çok kısa hareketler
+ok oluşturmaz. **Konumlarla çiz** ile başlangıç/bitiş yüzdelerini (0–100) klavyeden
+gir. Oku sahada veya **Seçili ok** listesinden seçip **Oku sil** kullan;
+**Okları temizle** tümünü kaldırır. Odaklanan ok Enter/Boşluk ile seçilebilir,
+Delete/Backspace ile silinebilir. En fazla 30 ok saha boyutuna uyum sağlar;
+diziliş, renk, kadro ve konum sıfırlamalarında korunur. Oklar oyunculardan
+bağımsızdır, yalnızca sayfa açıkken kalır; API veya veritabanını kullanmaz.
+
 Provider names with valid UTF-8 bytes misread as Latin-1/Windows-1252 are repaired
 on ingestion, cached reads and client parsing (for example, O. Mimović). Correct
 accented names are preserved, and no provider refresh is needed for saved squads.

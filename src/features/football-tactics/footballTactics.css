@@ -114,6 +114,98 @@
   color: #d5eddb;
   pointer-events: none;
 }
+.tactics-arrow-tools {
+  margin: 0 auto 20px;
+  max-width: 460px;
+  font-size: 0.85rem;
+}
+.tactics-arrow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tactics-arrow-tools button,
+.tactics-arrow-tools select,
+.tactics-arrow-tools input {
+  min-height: 44px;
+  border: 2px solid #fff9ed;
+  border-radius: 8px;
+  padding: 8px;
+  background: #153c30;
+  color: #fff9ed;
+}
+.tactics-arrow-tools button[aria-pressed='true'] {
+  background: #ffe76a;
+  color: #2d1b29;
+  border-color: #ffe76a;
+}
+.tactics-arrow-tools button:disabled {
+  opacity: 0.45;
+}
+.tactics-arrow-tools select {
+  width: 100%;
+  margin-top: 6px;
+}
+.tactics-arrow-tools p {
+  margin-top: 12px;
+}
+.tactics-arrow-tools summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.tactics-arrow-coordinates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tactics-arrow-coordinates input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.tactics-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+.tactics-arrows--drawing {
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+.tactics-arrow-line {
+  stroke: #fff9ed;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #153c30);
+}
+.tactics-arrow-line--selected {
+  stroke: #ffe76a;
+}
+.tactics-arrow-hit {
+  stroke: transparent;
+  stroke-width: 4;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.tactics-arrows--drawing .tactics-arrow-hit {
+  pointer-events: none;
+}
+.tactics-arrows g:focus .tactics-arrow-line {
+  stroke: #ffe76a;
+  stroke-width: 1.2;
+}
+.tactics-arrow-draft {
+  opacity: 0.7;
+  stroke-dasharray: 2 1;
+}
 .tactics-player {
   position: absolute;
   transform: translate(-50%, -50%);

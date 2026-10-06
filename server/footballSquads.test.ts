@@ -27,18 +27,16 @@ const reply = (body: unknown, status = 200) =>
 
 describe('server football squad service', () => {
   it('uses accent-free provider searches while preserving Turkish result names', async () => {
-    const upstream = vi
-      .fn()
-      .mockImplementation(() =>
-        Promise.resolve(
-          reply({
-            errors: [],
-            response: [
-              { team: { id: 549, name: 'Beşiktaş', country: 'Turkey' } },
-            ],
-          }),
-        ),
-      )
+    const upstream = vi.fn().mockImplementation(() =>
+      Promise.resolve(
+        reply({
+          errors: [],
+          response: [
+            { team: { id: 549, name: 'Beşiktaş', country: 'Turkey' } },
+          ],
+        }),
+      ),
+    )
     const service = createFootballService({ key: 'key', fetcher: upstream })
     const result = await service.get('/api/football/teams?search=Be%C5%9Fi')
     expect(upstream.mock.calls[0][0]).toBe(
