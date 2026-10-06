@@ -306,6 +306,22 @@ See [the plan](../plans/football-board-identity.md) for scope and verification.
 
 ## Tactical arrows / Taktik okları
 
+Arrow endpoints are sticky: start or finish a stroke on a player marker to attach
+that end to its center. It follows mouse/keyboard player movement, formation
+changes and position resets. Each end attaches independently; a free end stays
+where you drew it. Attachments follow the board slot even if its player name is
+replaced. Selected attached handles are green and offset so the player remains
+draggable. Drag a handle away to detach it, or onto another player to attach it.
+Moving the whole arrow detaches both ends; Ctrl+Z restores the previous bindings.
+
+Ok uçları yapışkandır: çizimi oyuncu işaretinin üzerinde başlat veya bitir; o uç
+oyuncunun merkezine bağlanır. Fare/klavye hareketlerini, diziliş değişikliklerini ve
+konum sıfırlamayı takip eder. İki uç bağımsız bağlanır; boşta kalan uç yerinde kalır.
+Bağlantı, adı değiştirilse de aynı tahta işaretini takip eder. Bağlı tutamaçlar yeşil
+ve oyuncunun yanında gösterilir; oyuncu sürüklenebilir. Ucu dışarı sürüklemek ayırır,
+başka oyuncuya bırakmak yeniden bağlar. Tüm oku taşımak iki bağlantıyı kaldırır;
+Ctrl+Z önceki bağlantıları geri getirir.
+
 Unassigned Home squad players appear to the left of the pitch and Away players
 to the right on wide screens. On smaller screens the lists sit below the pitch.
 Drag a name onto a same-team circle to assign it, or select the name and then

@@ -13,6 +13,9 @@ import type { Language } from '../../i18n/language'
 import {
   createArrow,
   translateArrow,
+  resolveArrow,
+  reshapeArrow,
+  type ArrowPlayer,
   MAX_ARROWS,
   type Arrow,
   type Point,
@@ -39,6 +42,8 @@ const copy = {
     editHint:
       'Select an arrow to edit it. Drag the line to move it, or drag an endpoint to reshape it. Arrow keys adjust the focused arrow or endpoint; Delete removes the selected arrow.',
     edited: 'Arrow updated.',
+    stickyHint:
+      'Start or finish on a player to attach an arrow. Attached ends follow the player. Drag an endpoint away to detach it; moving the whole arrow detaches both ends.',
   },
   tr: {
     move: 'Oyuncuları taşı',
@@ -62,6 +67,8 @@ const copy = {
     editHint:
       'Düzenlemek için oku seç. Çizgiyi sürükleyerek taşı, uçlarını sürükleyerek şeklini değiştir. Ok tuşları odaklanan oku veya ucunu taşır; Delete seçili oku siler.',
     edited: 'Ok güncellendi.',
+    stickyHint:
+      'Oku oyuncunun üzerinde başlat veya bitir; o uç oyuncuya bağlanır ve oyuncuyu takip eder. Ucu dışarı sürüklemek bağlantıyı kaldırır; tüm oku taşımak iki ucu da ayırır.',
   },
 } as const
 
@@ -69,10 +76,12 @@ export function TacticalPitch({
   language,
   pitchRef,
   children,
+  players = [],
 }: Readonly<{
   language: Language
   pitchRef: RefObject<HTMLDivElement | null>
   children: ReactNode
+  players?: readonly ArrowPlayer[]
 }>) {
   const c = copy[language],
     marker = useId(),
@@ -99,9 +108,12 @@ export function TacticalPitch({
     'added' | 'removed' | 'cleared' | 'undone' | 'edited' | null
   >(null)
   const nextId = useRef(1)
-  const gesture = useRef<{ pointer: number; start: Point; end: Point } | null>(
-    null,
-  )
+  const gesture = useRef<{
+    pointer: number
+    start: Point
+    end: Point
+    startPlayer?: string
+  } | null>(null)
   const overlay = useRef<SVGSVGElement>(null)
   function commit(next: (Arrow & { id: number })[], selection: number | null) {
     setHistory((current) => [...current.slice(-99), { arrows, selected }])
@@ -206,16 +218,33 @@ export function TacticalPitch({
     const active = edit.current
     if (!active || active.pointer !== event.pointerId) return null
     const p = point(event)
+    if (Math.hypot(p.x - active.origin.x, p.y - active.origin.y) < 0.25)
+      return active.before
     return active.endpoint
-      ? createArrow(
-          active.endpoint === 'start' ? p : active.before.start,
-          active.endpoint === 'end' ? p : active.before.end,
+      ? reshapeArrow(
+          active.before,
+          active.endpoint,
+          snap(event).point,
+          snap(event).player,
         )
       : translateArrow(
           active.before,
           p.x - active.origin.x,
           p.y - active.origin.y,
         )
+  }
+  function snap(event: PointerEvent<SVGElement>): {
+    point: Point
+    player?: string
+  } {
+    const marker = document
+      .elementsFromPoint?.(event.clientX, event.clientY)
+      .map((element) => element.closest<HTMLElement>('.tactics-player'))
+      .find(Boolean)
+    const player = players.find((player) => player.id === marker?.dataset.slot)
+    return player
+      ? { point: { x: player.x, y: player.y }, player: player.id }
+      : { point: point(event) }
   }
   function updateArrow(id: number, next: Arrow) {
     commit(
@@ -246,10 +275,7 @@ export function TacticalPitch({
       ? { x: arrow[endpoint].x + d.x * step, y: arrow[endpoint].y + d.y * step }
       : null
     const next = p
-      ? createArrow(
-          endpoint === 'start' ? p : arrow.start,
-          endpoint === 'end' ? p : arrow.end,
-        )
+      ? reshapeArrow(arrow, endpoint!, p)
       : translateArrow(arrow, d.x * step, d.y * step)
     if (next) updateArrow(id, next)
   }
@@ -317,6 +343,7 @@ export function TacticalPitch({
           <summary>{c.help}</summary>
           <p>{c.shortcuts}</p>
           <p>{c.editHint}</p>
+          <p>{c.stickyHint}</p>
           <p id={hintId}>{c.hint}</p>
           <p>{c.limit}</p>
         </details>
@@ -370,8 +397,14 @@ export function TacticalPitch({
               return
             event.preventDefault()
             event.currentTarget.focus()
-            const p = point(event)
-            gesture.current = { pointer: event.pointerId, start: p, end: p }
+            const hit = snap(event),
+              p = hit.point
+            gesture.current = {
+              pointer: event.pointerId,
+              start: p,
+              end: p,
+              startPlayer: hit.player,
+            }
             event.currentTarget.setPointerCapture?.(event.pointerId)
             setDraft({ start: p, end: p })
           }}
@@ -383,7 +416,7 @@ export function TacticalPitch({
             }
             const active = gesture.current
             if (!active || active.pointer !== event.pointerId) return
-            active.end = point(event)
+            active.end = snap(event).point
             setDraft({ start: active.start, end: active.end })
           }}
           onPointerUp={(event) => {
@@ -400,9 +433,19 @@ export function TacticalPitch({
             }
             const active = gesture.current
             if (!active || active.pointer !== event.pointerId) return
-            const end = point(event)
+            const hit = snap(event),
+              end = hit.point
             cancel()
-            add(createArrow(active.start, end))
+            const arrow = createArrow(active.start, end)
+            add(
+              arrow
+                ? {
+                    ...arrow,
+                    startPlayer: active.startPlayer,
+                    endPlayer: hit.player,
+                  }
+                : null,
+            )
           }}
           onPointerCancel={cancel}
           onLostPointerCapture={cancel}
@@ -424,7 +467,7 @@ export function TacticalPitch({
             const arrow =
               editPreview?.id === saved.id
                 ? { ...editPreview.arrow, id: saved.id }
-                : saved
+                : { ...resolveArrow(saved, players), id: saved.id }
             return (
               <g
                 key={arrow.id}
@@ -452,7 +495,12 @@ export function TacticalPitch({
                     id: arrow.id,
                     pointer: event.pointerId,
                     origin: point(event),
-                    before: { start: arrow.start, end: arrow.end },
+                    before: {
+                      start: arrow.start,
+                      end: arrow.end,
+                      startPlayer: arrow.startPlayer,
+                      endPlayer: arrow.endPlayer,
+                    },
                     endpoint,
                   }
                   overlay.current!.setPointerCapture?.(event.pointerId)
@@ -495,22 +543,41 @@ export function TacticalPitch({
                 />
                 {!drawing &&
                   selected === arrow.id &&
-                  (['start', 'end'] as const).map((endpoint) => (
-                    <circle
-                      key={endpoint}
-                      className="tactics-arrow-handle"
-                      data-endpoint={endpoint}
-                      cx={arrow[endpoint].x * 0.68}
-                      cy={arrow[endpoint].y * 1.05}
-                      r="1.8"
-                      tabIndex={0}
-                      role="button"
-                      aria-label={`${c.arrow} ${index + 1} ${c[endpoint]}`}
-                      onKeyDown={(event) =>
-                        editKeys(event, arrow.id, arrow, endpoint)
-                      }
-                    />
-                  ))}
+                  (['start', 'end'] as const).map((endpoint) => {
+                    const attached =
+                      endpoint === 'start' ? arrow.startPlayer : arrow.endPlayer
+                    const x =
+                      arrow[endpoint].x * 0.68 +
+                      (attached ? (arrow[endpoint].x > 85 ? -6 : 6) : 0)
+                    return (
+                      <g key={endpoint}>
+                        {attached && (
+                          <line
+                            className="tactics-arrow-anchor-link"
+                            x1={arrow[endpoint].x * 0.68}
+                            y1={arrow[endpoint].y * 1.05}
+                            x2={x}
+                            y2={arrow[endpoint].y * 1.05}
+                          />
+                        )}
+                        <circle
+                          key={endpoint}
+                          className="tactics-arrow-handle"
+                          data-attached={!!attached || undefined}
+                          data-endpoint={endpoint}
+                          cx={x}
+                          cy={arrow[endpoint].y * 1.05}
+                          r="1.8"
+                          tabIndex={0}
+                          role="button"
+                          aria-label={`${c.arrow} ${index + 1} ${c[endpoint]}`}
+                          onKeyDown={(event) =>
+                            editKeys(event, arrow.id, arrow, endpoint)
+                          }
+                        />
+                      </g>
+                    )
+                  })}
               </g>
             )
           })}

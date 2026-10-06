@@ -270,11 +270,12 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 3;
+  z-index: 0;
   pointer-events: none;
   overflow: hidden;
 }
 .tactics-arrows--drawing {
+  z-index: 3;
   pointer-events: auto;
   cursor: crosshair;
   touch-action: none;
@@ -319,6 +320,15 @@
   fill: #ffe76a;
   stroke: #fff9ed;
   stroke-width: 0.8;
+}
+.tactics-arrow-anchor-link {
+  stroke: #78e4d5;
+  stroke-width: 0.4;
+  stroke-dasharray: 1 1;
+  pointer-events: none;
+}
+.tactics-arrow-handle[data-attached='true'] {
+  fill: #78e4d5;
 }
 .tactics-arrow-hit {
   touch-action: none;

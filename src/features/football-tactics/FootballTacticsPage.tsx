@@ -341,7 +341,11 @@ export function FootballTacticsPage({
                   />
                 ))}
               <div className="tactics-rail-pitch">
-                <TacticalPitch language={language} pitchRef={pitchRef}>
+                <TacticalPitch
+                  language={language}
+                  pitchRef={pitchRef}
+                  players={players}
+                >
                   <svg
                     className="tactics-field-lines"
                     viewBox="0 0 68 105"
