@@ -8,6 +8,8 @@ services:
       target: chat
     restart: unless-stopped
     environment:
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      APP_VERSION: ${APP_VERSION:-development}
       CHAT_TRUST_PROXY: '1'
       CHAT_ORIGINS: ${CHAT_ORIGINS:-https://karamel.games}
       API_FOOTBALL_KEY: ${API_FOOTBALL_KEY:-}

@@ -4,8 +4,13 @@ import react from '@vitejs/plugin-react'
 import { attachEnigmaRelay } from './server/enigmaRelay.ts'
 import { attachDrawingRelay } from './server/drawingRelay.ts'
 import { createFootballService } from './server/footballSquads.ts'
+import { createServerLogger, safeErrorCode } from './server/logging.ts'
 
 function footballSquads(key: string | undefined, mode: string): Plugin {
+  const logger = createServerLogger({
+    level:
+      process.env.LOG_LEVEL ?? loadEnv(mode, process.cwd(), 'LOG_').LOG_LEVEL,
+  })
   const config = loadEnv(mode, process.cwd(), 'API_FOOTBALL_')
   const hours =
     process.env.API_FOOTBALL_SQUAD_TTL_HOURS ??
@@ -14,6 +19,7 @@ function footballSquads(key: string | undefined, mode: string): Plugin {
     server: import('vite').ViteDevServer | import('vite').PreviewServer,
   ) {
     const football = createFootballService({
+      logger,
       key,
       databasePath:
         process.env.API_FOOTBALL_DATABASE ??
@@ -28,7 +34,11 @@ function footballSquads(key: string | undefined, mode: string): Plugin {
         .then((handled) => {
           if (!handled) next()
         })
-        .catch(() => {
+        .catch((error: unknown) => {
+          logger.error('http_failed', {
+            errorCode: safeErrorCode(error),
+            requestId: String(response.getHeader('X-Request-ID') ?? ''),
+          })
           response.writeHead(500)
           response.end('request failed')
         })

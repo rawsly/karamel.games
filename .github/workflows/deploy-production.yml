@@ -88,7 +88,12 @@ jobs:
           sudo rm "$archive"
 
           cd "$release"
+          compose_env=()
+          if sudo test -f /etc/karamel.games/production.env; then
+            compose_env=(--env-file /etc/karamel.games/production.env)
+          fi
           sudo env APP_VERSION="$DEPLOY_SHA" docker compose \
+            "${compose_env[@]}" \
             --file compose.production.yml \
             up --detach --build --remove-orphans --wait
           sudo ln -sfn "$release" /opt/karamel.games/current

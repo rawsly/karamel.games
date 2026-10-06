@@ -2,9 +2,11 @@ import { normalizeFootballNames } from '../src/shared/footballText.ts'
 import { footballPhoto } from '../src/shared/footballPhoto.ts'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { createFootballStore } from './footballStore.ts'
+import { observeRequest, requestRoute, type ServerLogger } from './logging.ts'
 
 type Result = { status: number; body: Record<string, unknown> }
 type Options = {
+  logger?: ServerLogger
   key?: string
   fetcher?: typeof fetch
   now?: () => number
@@ -82,7 +84,17 @@ export function createFootballService(options: Options = {}) {
     throw new Error('Invalid football cache configuration')
   }
 
-  async function get(path: string): Promise<Result> {
+  async function get(path: string, requestId?: string): Promise<Result> {
+    const route = requestRoute(path)
+    function diagnostic(
+      reason: NonNullable<Parameters<ServerLogger['warn']>[1]>['reason'],
+      status: number,
+      upstreamStatus?: number,
+    ) {
+      const fields = { reason, status, upstreamStatus, route, requestId }
+      if (status >= 400) options.logger?.warn('football_outcome', fields)
+      else options.logger?.debug('football_outcome', fields)
+    }
     const url = new URL(path, 'http://local')
     const isSearch = url.pathname === '/api/football/teams'
     const isPlayerSearch = url.pathname === '/api/football/players'
@@ -116,7 +128,8 @@ export function createFootballService(options: Options = {}) {
       return error(400, 'invalid_request')
     if (isSearch && !url.searchParams.has('scope')) {
       const local = store.search(value)
-      if (local.teams.length)
+      if (local.teams.length) {
+        diagnostic('cache_hit', 200)
         return {
           status: 200,
           body: {
@@ -127,6 +140,7 @@ export function createFootballService(options: Options = {}) {
             fetchedAt: new Date(local.fetched).toISOString(),
           },
         }
+      }
     }
     const target = new URL(
       isSearch
@@ -150,25 +164,35 @@ export function createFootballService(options: Options = {}) {
     const key = target.toString()
     const time = now()
     const saved = store.read(key)
-    const fallback = (failure: Result): Result =>
-      saved
+    const fallback = (failure: Result): Result => {
+      if (saved) diagnostic('stale_cache', 200)
+      return saved
         ? { status: 200, body: { ...saved.body, cached: true, stale: true } }
         : failure
+    }
     const ttl = isSearch ? 86400000 : isPlayerSearch ? 7 * 86400000 : squadTtl
-    if (saved && Math.min(saved.expires, saved.fetched + ttl) > time)
+    if (saved && Math.min(saved.expires, saved.fetched + ttl) > time) {
+      diagnostic('cache_hit', 200)
       return {
         status: 200,
         body: { ...saved.body, cached: true, stale: false },
       }
-    if (!options.key) return fallback(error(503, 'unavailable'))
+    }
+    if (!options.key) {
+      diagnostic('missing_key', 503)
+      return fallback(error(503, 'unavailable'))
+    }
     const recentFailure = failures.get(key)
-    if (recentFailure && recentFailure.until > time)
+    if (recentFailure && recentFailure.until > time) {
+      diagnostic('cooldown', recentFailure.result.status)
       return fallback(recentFailure.result)
+    }
     failures.delete(key)
     const existing = pending.get(key)
     if (existing) return existing
     if (!store.reserve(time, budget)) {
       const status = store.blockedStatus(time) ?? 429
+      diagnostic('local_limit', status)
       return fallback(
         error(
           status,
@@ -188,14 +212,19 @@ export function createFootballService(options: Options = {}) {
           redirect: 'error',
         })
         if (response.status === 429) {
+          diagnostic('provider_quota', 429, response.status)
           store.block(now() + 300000)
           return fallback(error(429, 'rate_limited'))
         }
         if (response.status === 401 || response.status === 403) {
+          diagnostic('provider_auth', 503, response.status)
           store.block(now() + 300000, 503)
           return fallback(error(503, 'unavailable'))
         }
-        if (!response.ok) throw new Error('Upstream failed')
+        if (!response.ok) {
+          diagnostic('provider_http', 502, response.status)
+          return fallback(error(502, 'upstream_failed'))
+        }
         const data = record(normalizeFootballNames(await boundedJson(response)))
         if (!data.errors || typeof data.errors !== 'object')
           throw new Error('Invalid errors')
@@ -205,6 +234,11 @@ export function createFootballService(options: Options = {}) {
             (v) => typeof v === 'string' && /limit|quota|requests/i.test(v),
           )
           if (limited) store.block(now() + 300000, 429)
+          diagnostic(
+            limited ? 'provider_quota' : 'provider_payload',
+            limited ? 429 : 502,
+            response.status,
+          )
           return fallback(
             limited
               ? error(429, 'rate_limited')
@@ -319,8 +353,10 @@ export function createFootballService(options: Options = {}) {
         }
         body = normalizeFootballNames(body) as Record<string, unknown>
         store.save(key, body, now(), now() + (empty ? 3600000 : ttl))
+        diagnostic('provider_success', 200, response.status)
         return result
       } catch {
+        diagnostic('provider_failure', 502)
         return fallback(error(502, 'upstream_failed'))
       }
     })()
@@ -346,11 +382,17 @@ export function createFootballService(options: Options = {}) {
   async function handle(
     request: IncomingMessage,
     response: ServerResponse,
+    context?: { requestId: string; route: string },
   ): Promise<boolean> {
     if (!request.url?.startsWith('/api/football/')) return false
+    const observed =
+      context ??
+      (options.logger
+        ? observeRequest(request, response, options.logger)
+        : undefined)
     const result =
       request.method === 'GET'
-        ? await get(request.url)
+        ? await get(request.url, observed?.requestId)
         : error(405, 'method_not_allowed')
     response.writeHead(result.status, {
       'Content-Type': 'application/json; charset=utf-8',
