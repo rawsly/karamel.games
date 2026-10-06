@@ -5,9 +5,23 @@ test('gives wide side lists enough space and stacks them when the board would be
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1400 })
-  await loadSquad(page)
+  await loadSquad(page, 'Alexandros Konstantinos Papadopoulos')
   const rail = await page.locator('.tactics-squad-rail--home').boundingBox()
-  expect(rail?.width).toBeGreaterThanOrEqual(160)
+  expect(rail?.width).toBeGreaterThanOrEqual(260)
+  expect(
+    (await page.locator('.tactics-squad-rail--away').boundingBox())?.width,
+  ).toBeGreaterThanOrEqual(260)
+  await page.setViewportSize({ width: 1920, height: 1400 })
+  expect((await page.locator('.tactics-page').boundingBox())?.width).toBe(1920)
+  const name = page
+    .locator('.tactics-squad-rail--home button > span:not(.tactics-portrait)')
+    .first()
+  await expect(name).toContainText('Alexandros Konstantinos Papadopoulos')
+  expect(
+    await name.evaluate(
+      (element) => element.scrollWidth <= element.clientWidth,
+    ),
+  ).toBe(true)
   await page.setViewportSize({ width: 1100, height: 1400 })
   const narrowRail = await page
       .locator('.tactics-squad-rail--home')
@@ -16,7 +30,7 @@ test('gives wide side lists enough space and stacks them when the board would be
   expect(narrowRail!.y).toBeGreaterThan(pitch!.y + pitch!.height)
 })
 
-async function loadSquad(page: Page) {
+async function loadSquad(page: Page, reserveName = 'Reserve B') {
   await page.route('https://media.api-sports.io/**', (route) =>
     route.fulfill({
       contentType: 'image/png',
@@ -55,7 +69,7 @@ async function loadSquad(page: Page) {
           },
           {
             id: 3,
-            name: 'Reserve B',
+            name: reserveName,
             number: 18,
             position: 'Defender',
             photo: 'https://media.api-sports.io/football/players/3.png',

@@ -327,7 +327,9 @@ almak fotoğrafı kaldırır. Saha düzenlemeleri bellekte tutulur.
 
 ## Squad list layout and returning players / Kadro düzeni ve oyuncuları geri alma
 
-Squad cards have more room and larger names. At widths below 1280px, both lists
+The tactics page uses the full available width. Side lists are at least 260px wide
+and share extra desktop space, so longer player names have room beside portraits.
+Names wrap without clipping. At widths below 1320px, both lists
 move beneath the pitch. Drag an unassigned squad member onto a circle, or drag an
 assigned member back to its own squad list. A floating name card and highlighted
 targets show where the drop will go. Returning a player clears the assignment and
@@ -336,7 +338,9 @@ Drops onto the other team's list are cancelled. Only members of the currently
 loaded squad can be returned. The selected-player panel also provides a Return
 player to squad button, and selecting a list name then a circle still works.
 
-Kadro kartları daha geniştir ve oyuncu adları daha büyük gösterilir. 1280px altındaki
+Taktik sayfası mevcut ekran genişliğinin tamamını kullanır. Yan listeler en az 260px
+genişliktedir ve masaüstündeki ek alanı paylaşır; uzun oyuncu adları fotoğrafların
+yanında daha rahat gösterilir. Adlar kesilmeden alt satıra geçer. 1320px altındaki
 ekranlarda iki liste sahanın altına taşınır. Atanmamış oyuncuyu bir daireye veya
 sahadaki oyuncuyu kendi kadro listesine sürükleyebilirsin. Sürüklenen ad kartı ve
 vurgulanan hedefler bırakılacak yeri gösterir. Geri alınan oyuncunun ataması
