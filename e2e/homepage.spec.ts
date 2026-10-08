@@ -8,7 +8,7 @@ test('feature illustrations have equal heights and align with the left edge of t
   for (const width of [1280, 320]) {
     await page.setViewportSize({ width, height: 900 })
     const art = page.locator('.home-feature-art')
-    await expect(art).toHaveCount(7)
+    await expect(art).toHaveCount(8)
     for (const illustration of await art.all()) {
       await expect(illustration).toHaveCSS('height', '200px')
       await expect(illustration).toHaveCSS('margin-left', '0px')
@@ -33,8 +33,9 @@ test('homepage masonry keeps every experience reachable across sizes and languag
   await page.goto('/')
   await page.getByRole('combobox').selectOption('en')
   const cards = page.locator('.home-feature-grid a')
-  await expect(cards).toHaveCount(7)
+  await expect(cards).toHaveCount(8)
   const routes = [
+    '/hangman',
     '/enigma',
     '/record-player',
     '/world-radio',
@@ -79,7 +80,7 @@ test('homepage masonry keeps every experience reachable across sizes and languag
   await page.keyboard.press('Tab')
   await expect(cards.nth(1)).toBeFocused()
   await page.getByRole('combobox').selectOption('tr')
-  await expect(cards.first()).toContainText('Odaya gir')
+  await expect(cards.nth(1)).toContainText('Odaya gir')
   await page.setViewportSize({ width: 320, height: 740 })
   await expect
     .poll(
@@ -96,7 +97,7 @@ test('homepage masonry keeps every experience reachable across sizes and languag
     fullPage: true,
   })
   await cards.first().click()
-  await expect(page).toHaveURL(/\/enigma$/)
+  await expect(page).toHaveURL(/\/hangman$/)
 })
 
 test('homepage cards animate on hover and focus and respect reduced motion', async ({
