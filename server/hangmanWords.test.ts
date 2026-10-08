@@ -31,3 +31,32 @@ it('provides enough varied words for three rotations of eight players', () => {
     )
   }
 })
+
+it.each(['en', 'tr'] as const)(
+  'avoids every used %s word for a complete eight-player match',
+  (language) => {
+    const used: string[] = []
+    for (let round = 0; round < 24; round++) {
+      const offers = hangmanOffers(language, used)
+      expect(offers).toHaveLength(3)
+      expect(new Set(offers.map((o) => o.word)).size).toBe(3)
+      expect(offers.every((o) => !used.includes(o.word))).toBe(true)
+      used.push(offers[round % 3].word)
+    }
+    expect(new Set(used).size).toBe(24)
+  },
+)
+it.each(['en', 'tr'] as const)(
+  'handles exhausted %s offers without repeating the immediately previous word',
+  (language) => {
+    const all = HANGMAN_WORDS[language].map((o) => o.word)
+    for (const used of [all.slice(0, -3), all.slice(0, -2), all]) {
+      const offers = hangmanOffers(language, used)
+      expect(offers).toHaveLength(3)
+      expect(new Set(offers.map((o) => o.word)).size).toBe(3)
+      expect(offers.every((o) => o.word !== used.at(-1))).toBe(true)
+      if (all.length - used.length >= 3)
+        expect(offers.every((o) => !used.includes(o.word))).toBe(true)
+    }
+  },
+)

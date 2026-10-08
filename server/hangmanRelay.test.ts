@@ -3,12 +3,14 @@ import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { Buffer } from 'node:buffer'
 import WebSocket from 'ws'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { attachHangmanRelay } from './hangmanRelay.ts'
 import type { HangmanFrame } from '../src/shared/hangman.ts'
 const cleanup: (() => Promise<void>)[] = []
 afterEach(async () => {
   for (const close of cleanup.splice(0)) await close()
+  vi.restoreAllMocks()
+  vi.useRealTimers()
 })
 async function setup() {
   const server = createServer()
@@ -141,4 +143,175 @@ it('returns a missing-room error and deletes empty rooms', async () => {
   await expect.poll(roomCount).toBe(0)
   b.send({ type: 'join', room, name: 'B' })
   await expect.poll(() => b.error?.code).toBe('missing')
+})
+
+it.each(['null', 'false', '42', '"text"', '{broken'])(
+  'closes malformed frame %s',
+  async (frame) => {
+    const { connect } = await setup()
+    const client = await connect()
+    const closed = once(client.ws, 'close')
+    client.ws.send(frame)
+    expect((await closed)[0]).toBe(1008)
+  },
+)
+it.each(['binary', 'oversized'] as const)(
+  'closes %s frames before creating a room',
+  async (kind) => {
+    const { connect, roomCount } = await setup()
+    const client = await connect()
+    const closed = once(client.ws, 'close')
+    client.ws.send(kind === 'binary' ? Buffer.from('{}') : 'A'.repeat(2049))
+    expect((await closed)[0]).toBe(kind === 'binary' ? 1008 : 1009)
+    expect(roomCount()).toBe(0)
+  },
+)
+it.each([
+  { type: 'create', name: 'A', language: 'de' },
+  { type: 'create', name: 1, language: 'en' },
+  { type: 'create', name: ' ', language: 'en' },
+  { type: 'join', name: 'A', room: 'UPPER123' },
+  { type: 'join', name: 'A', room: 12345678 },
+  { type: 'start' },
+])('rejects invalid entry $type without room allocation', async (frame) => {
+  const { connect, roomCount } = await setup()
+  const client = await connect()
+  client.send(frame)
+  await expect.poll(() => client.error?.code).toBe('invalid')
+  expect(roomCount()).toBe(0)
+  expect(client.state).toBeUndefined()
+})
+it('bounds a room at eight and ignores forged identity and scores', async () => {
+  const { connect } = await setup()
+  const host = await connect()
+  host.send({
+    type: 'create',
+    name: 'Host',
+    language: 'en',
+    id: 'forged',
+    points: 99999,
+  })
+  await expect.poll(() => host.state?.room).toBeTruthy()
+  expect(host.state!.you).not.toBe('forged')
+  expect(host.state!.state.players[0].points).toBe(100)
+  for (let i = 1; i < 8; i++) {
+    const player = await connect()
+    player.send({ type: 'join', name: `Player ${i}`, room: host.state!.room })
+    await expect.poll(() => host.state?.state.players.length).toBe(i + 1)
+  }
+  const overflow = await connect()
+  overflow.send({ type: 'join', name: 'Ninth', room: host.state!.room })
+  await expect.poll(() => overflow.error?.code).toBe('full')
+  expect(host.state!.state.players).toHaveLength(8)
+  expect(overflow.state).toBeUndefined()
+})
+it('validates action fields, preserves state on rejection and binds actions to the socket identity', async () => {
+  const { connect } = await setup()
+  const host = await connect(),
+    guest = await connect()
+  host.send({ type: 'create', name: 'Host', language: 'en' })
+  await expect.poll(() => host.state?.room).toBeTruthy()
+  guest.send({ type: 'join', name: 'Guest', room: host.state!.room })
+  await expect.poll(() => guest.state?.state.players.length).toBe(2)
+  host.send({ type: 'start' })
+  await expect.poll(() => host.state?.state.phase).toBe('choosing')
+  const revision = { round: host.state!.state.round, turn: 0 }
+  const before = host.state!.state
+  const invalid = [
+    { type: 'select', index: 0, turn: 0 },
+    { type: 'select', index: 0, ...revision, round: 1.5 },
+    {
+      type: 'select',
+      index: 0,
+      ...revision,
+      turn: Number.MAX_SAFE_INTEGER + 1,
+    },
+    { type: 'select', index: '0', ...revision },
+    { type: 'letter', letter: 1, ...revision },
+    { type: 'letter', letter: 'ABCDE', ...revision },
+    { type: 'word', text: 1, ...revision },
+    { type: 'word', text: 'A'.repeat(81), ...revision },
+    { type: 'unknown', ...revision },
+  ]
+  for (let i = 0; i < invalid.length; i++) {
+    host.send(invalid[i])
+    await expect
+      .poll(() => host.frames.filter((f) => f.type === 'error').length)
+      .toBe(i + 1)
+    expect(host.error?.code).toBe('invalid')
+    expect(host.state!.state).toEqual(before)
+  }
+  guest.send({
+    type: 'select',
+    index: 0,
+    ...revision,
+    id: host.state!.you,
+    player: host.state!.you,
+  })
+  await expect.poll(() => guest.error?.code).toBe('action')
+  expect(host.state!.state.phase).toBe('choosing')
+  host.send({ type: 'select', index: 0, ...revision })
+  await expect.poll(() => guest.state?.state.phase).toBe('guessing')
+  guest.send({
+    type: 'word',
+    text: 'TIGER',
+    round: revision.round,
+    turn: 1,
+    points: 99999,
+  })
+  await expect.poll(() => host.state?.state.mistakes).toBe(1)
+  expect(host.state!.state.players[1].points).toBe(30)
+  expect(JSON.stringify(host.state)).not.toContain('TIGER')
+})
+it('rate-limits chat without losing the room and accepts a message at the exact cooldown boundary', async () => {
+  const { connect } = await setup()
+  const client = await connect()
+  let now = Date.now()
+  vi.spyOn(Date, 'now').mockImplementation(() => now)
+  client.send({ type: 'create', name: 'A', language: 'en' })
+  await expect.poll(() => client.state?.room).toBeTruthy()
+  client.send({ type: 'chat', text: 'First' })
+  await expect.poll(() => client.state?.state.messages.length).toBe(1)
+  now += 499
+  client.send({ type: 'chat', text: 'Too early' })
+  await expect.poll(() => client.error?.code).toBe('slow')
+  expect(client.state!.state.messages).toHaveLength(1)
+  now++
+  client.send({ type: 'chat', text: 'Second' })
+  await expect.poll(() => client.state?.state.messages.length).toBe(2)
+  client.send({ type: 'chat', text: 'A'.repeat(401) })
+  await expect.poll(() => client.error?.code).toBe('invalid')
+  expect(client.state!.state.messages.map((m) => m.text)).toEqual([
+    'First',
+    'Second',
+  ])
+})
+it('closes traffic over the per-connection frame limit', async () => {
+  const { connect } = await setup()
+  const client = await connect()
+  const closed = once(client.ws, 'close')
+  for (let i = 0; i < 61; i++) client.send({ type: 'start' })
+  expect((await closed)[0]).toBe(1008)
+})
+it('expires an inactive lobby and closes its participants', async () => {
+  const { connect, roomCount } = await setup()
+  const client = await connect()
+  let now = Date.now()
+  vi.spyOn(Date, 'now').mockImplementation(() => now)
+  client.send({ type: 'create', name: 'A', language: 'en' })
+  await expect.poll(roomCount).toBe(1)
+  const closed = once(client.ws, 'close')
+  now += 15 * 60 * 1000 + 1
+  expect((await closed)[0]).toBe(1001)
+  expect(roomCount()).toBe(0)
+})
+it('closes connections that do not join within eight seconds', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const { connect, roomCount } = await setup()
+  const client = await connect()
+  const closed = once(client.ws, 'close')
+  vi.advanceTimersByTime(8000)
+  vi.useRealTimers()
+  expect((await closed)[0]).toBe(1008)
+  expect(roomCount()).toBe(0)
 })

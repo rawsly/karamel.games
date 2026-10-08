@@ -33,6 +33,97 @@ async function wordGuess(page: Page, word: string) {
     .getByRole('button', { name: 'Submit word guess', exact: true })
     .click()
 }
+
+test('keyboard guessing leaves chat and private word input alone and ignores chooser shortcuts', async ({
+  browser,
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('karamel.games.language', 'en'),
+  )
+  await page.goto('/hangman?mode=online')
+  await enter(page, 'Host', true)
+  const invite = await page
+    .getByRole('textbox', { name: 'Invite link', exact: true })
+    .inputValue()
+  const context = await browser.newContext()
+  await context.addInitScript(() =>
+    localStorage.setItem('karamel.games.language', 'en'),
+  )
+  const guest = await context.newPage()
+  try {
+    await guest.goto(invite)
+    await enter(guest, 'Guest')
+    await page.getByRole('button', { name: 'Start match', exact: true }).click()
+    const chosen = await pick(page)
+    const letter = chosen.word[0]
+    await page.keyboard.press(letter)
+    await guest
+      .getByLabel('Chat message', { exact: true })
+      .pressSequentially('typing letters')
+    await expect(
+      guest.getByRole('button', { name: letter, exact: true }),
+    ).toBeEnabled()
+    await guest
+      .getByRole('heading', { name: 'Hangman with friends', exact: true })
+      .click()
+    await guest.keyboard.press(`Control+${letter}`)
+    await expect(
+      guest.getByRole('button', { name: letter, exact: true }),
+    ).toBeEnabled()
+    await guest.keyboard.press(letter.toLowerCase())
+    await expect(
+      guest.getByRole('button', { name: letter, exact: true }),
+    ).toBeDisabled()
+    await guest
+      .getByRole('button', { name: 'Guess the word!', exact: true })
+      .click()
+    await expect(
+      guest.getByLabel('Your word guess', { exact: true }),
+    ).toBeFocused()
+    await guest
+      .getByLabel('Your word guess', { exact: true })
+      .pressSequentially(chosen.word.toLowerCase())
+    await expect(
+      guest.getByRole('button', { name: 'Submit word guess', exact: true }),
+    ).toBeEnabled()
+    await guest.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await expect(guest.getByRole('status')).toContainText('Your turn!')
+    await wordGuess(guest, chosen.word)
+    await expect(page.getByRole('status')).toContainText(chosen.word)
+  } finally {
+    await context.close()
+  }
+})
+
+test('invalid and missing invites fail clearly and recover by creating a fresh room', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('karamel.games.language', 'en'),
+  )
+  await page.goto('/hangman?room=invalid')
+  await page.getByLabel('Your name', { exact: true }).fill('Player')
+  await expect(
+    page.getByRole('button', { name: 'Join room', exact: true }),
+  ).toBeDisabled()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await page.getByLabel('Room code', { exact: true }).fill('zzzzzzzz')
+  await page.getByRole('button', { name: 'Join room', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('room')
+  await page.getByLabel('Room code', { exact: true }).fill('')
+  await page.getByRole('button', { name: 'Create room', exact: true }).click()
+  await expect(
+    page.getByRole('region', { name: 'Scoreboard', exact: true }),
+  ).toContainText('Player')
+  await expect(
+    page.getByRole('button', { name: 'Start match', exact: true }),
+  ).toBeDisabled()
+  await page.getByRole('button', { name: 'Leave room', exact: true }).click()
+  await expect(
+    page.getByRole('button', { name: 'Create room', exact: true }),
+  ).toBeVisible()
+})
 test('two friends join an invite, rent a word, guess letters, and rotate the chooser', async ({
   browser,
   page,

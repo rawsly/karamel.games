@@ -41,6 +41,9 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Check Hangman regression sensitivity
+        run: node scripts/check-hangman-mutations.mjs
+
       - name: Build
         run: pnpm build
 
