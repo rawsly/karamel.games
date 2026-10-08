@@ -140,13 +140,13 @@ describe('homepage', () => {
     })
     expect(
       within(navigation).getByRole('link', { name: 'Learning' }),
-    ).toHaveAttribute('href', '/cloud-cheatsheet')
+    ).toHaveAttribute('href', '/system-design')
     expect(
       within(navigation).getByRole('link', { name: 'Play' }),
     ).toHaveAttribute('href', '/sudoku')
   })
 
-  it('opens Karamel’s Cloud Atlas from the learning lab', async () => {
+  it('opens System Design Lab from the learning lab', async () => {
     const user = userEvent.setup()
 
     render(
@@ -156,13 +156,13 @@ describe('homepage', () => {
     )
 
     await user.click(
-      screen.getByRole('link', { name: /explore Karamel’s Cloud Atlas/i }),
+      screen.getByRole('link', { name: /explore system design/i }),
     )
 
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: /Karamel’s Cloud Atlas/i,
+        name: /System Design Lab/i,
       }),
     ).toBeInTheDocument()
   })
