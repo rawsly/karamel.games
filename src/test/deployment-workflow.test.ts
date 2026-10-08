@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest'
 import workflow from '../../.github/workflows/deploy-production.yml?raw'
 
 describe('production deployment workflow', () => {
+  it('uses persistent production configuration across releases', () => {
+    expect(workflow).toContain('/etc/karamel.games/production.env')
+    expect(workflow).toContain('--env-file')
+    expect(workflow).toContain('"${compose_env[@]}"')
+  })
   it('automatically deploys pushes only to main and retains manual dispatch', () => {
     expect(workflow).toMatch(
       /on:\s+push:\s+branches:\s+- main\s+workflow_dispatch:/,

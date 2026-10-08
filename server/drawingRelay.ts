@@ -271,7 +271,7 @@ export function attachDrawingRelay(server: Server, options: Options) {
       if (game.tick(now)) broadcast(c.room, undefined, true)
       const before = game.view(c.id)
       if (
-        ['stroke', 'fill', 'guess', 'clear', 'undo', 'select'].includes(
+        ['stroke', 'fill', 'guess', 'clear', 'undo', 'select', 'help'].includes(
           String(v.type),
         ) &&
         v.round !== before.round
@@ -299,6 +299,8 @@ export function attachDrawingRelay(server: Server, options: Options) {
         c.guessAt = now
         if (game.guess(c.id, v.text.trim(), now))
           broadcast(c.room, undefined, before.phase !== game.view(c.id).phase)
+      } else if (v.type === 'help') {
+        if (game.help(c.id, now)) broadcast(c.room)
       } else if (v.type === 'fill') {
         if (now - c.fillAt < 300) return
         if (game.fill(c.id, v.fill)) {

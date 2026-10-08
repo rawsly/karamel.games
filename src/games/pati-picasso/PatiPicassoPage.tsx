@@ -155,7 +155,11 @@ export function PatiPicassoPage({ language }: { language: Language }) {
     ? Math.max(0, Math.ceil((state.deadline - clock - offset) / 1000))
     : 0
   return (
-    <main className="pp-page">
+    <main
+      className={
+        state?.phase === 'drawing' && !mine ? 'pp-page pp-observing' : 'pp-page'
+      }
+    >
       <header className="pp-heading">
         <div>
           <p className="pp-eyebrow">{c.tag}</p>
@@ -291,6 +295,7 @@ export function PatiPicassoPage({ language }: { language: Language }) {
                 active={active}
                 seconds={seconds}
                 language={language}
+                onHelp={() => send({ type: 'help', round: state.round })}
                 onChoose={(word) => {
                   if (!muted) sounds.unlock()
                   send({ type: 'select', word, round: state.round })
