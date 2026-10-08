@@ -1,3 +1,4 @@
+import { attachHangmanRelay } from './hangmanRelay.ts'
 import { createServer } from 'node:http'
 import { attachEnigmaRelay } from './enigmaRelay.ts'
 import { attachDrawingRelay } from './drawingRelay.ts'
@@ -63,14 +64,21 @@ function start() {
       .split(',')
       .map((v) => v.trim()),
   })
+  const hangman = attachHangmanRelay(server, {
+    trustProxy: process.env.CHAT_TRUST_PROXY === '1',
+    origins: (process.env.CHAT_ORIGINS ?? 'https://karamel.games')
+      .split(',')
+      .map((v) => v.trim()),
+  })
   for (const signal of ['SIGINT', 'SIGTERM'] as const)
     process.once(signal, () => {
       logger.info('server_stopping')
-      void Promise.all([relay.close(), drawing.close()]).then(() =>
-        server.close(() => {
-          football.close()
-          logger.info('server_stopped')
-        }),
+      void Promise.all([relay.close(), drawing.close(), hangman.close()]).then(
+        () =>
+          server.close(() => {
+            football.close()
+            logger.info('server_stopped')
+          }),
       )
     })
 }

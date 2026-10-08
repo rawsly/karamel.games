@@ -40,6 +40,10 @@ it('opens from the homepage and switches language', async () => {
   )
   await user.click(screen.getByRole('link', { name: 'Play Hangman' }))
   expect(
+    screen.getByRole('heading', { level: 1, name: 'Hangman with friends' }),
+  ).toBeInTheDocument()
+  await user.click(screen.getByRole('link', { name: 'Play solo' }))
+  expect(
     screen.getByRole('heading', { level: 1, name: 'Hangman' }),
   ).toBeInTheDocument()
   await user.selectOptions(

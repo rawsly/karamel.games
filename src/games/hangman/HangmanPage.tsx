@@ -1,3 +1,6 @@
+import { useSearchParams } from 'react-router-dom'
+import { OnlineHangmanPage } from './OnlineHangmanPage'
+import { onlineHangmanCopy } from './onlineCopy'
 import { HangmanDrawing } from './HangmanDrawing'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -52,6 +55,9 @@ function HangmanRound({ language }: Readonly<{ language: Language }>) {
     <main className="hangman-page">
       <Link to="/" className="hangman-back">
         ← {copy.back}
+      </Link>
+      <Link to="/hangman?mode=online" className="hangman-replay inline-flex">
+        {onlineHangmanCopy[language].online}
       </Link>
       <header className="hangman-heading">
         <p>{copy.eyebrow}</p>
@@ -150,5 +156,8 @@ function HangmanRound({ language }: Readonly<{ language: Language }>) {
   )
 }
 export function HangmanPage({ language }: Readonly<{ language: Language }>) {
+  const [params] = useSearchParams()
+  if (params.has('room') || params.get('mode') === 'online')
+    return <OnlineHangmanPage language={language} />
   return <HangmanRound key={language} language={language} />
 }
