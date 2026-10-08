@@ -1,3 +1,6 @@
+import { HangmanDrawing } from './games/hangman/HangmanDrawing'
+import { HangmanPage } from './games/hangman/HangmanPage'
+import { hangmanCopy } from './games/hangman/copy'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 
@@ -313,6 +316,27 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
         </div>
         <FeatureGrid>
           <Link
+            to="/hangman"
+            aria-label={hangmanCopy[language].play}
+            className={`${focusRing} rounded-[2rem] border-2 border-ink bg-mint shadow-[6px_7px_0_#2d1b29]`}
+          >
+            <div>
+              <span className="text-sm font-black">
+                {hangmanCopy[language].eyebrow}
+              </span>
+              <h3 className="font-display font-black">
+                {hangmanCopy[language].title}
+              </h3>
+              <p>{hangmanCopy[language].intro}</p>
+              <span className="mt-5 inline-flex rounded-full bg-ink px-5 py-3 font-black text-white">
+                {hangmanCopy[language].play} →
+              </span>
+            </div>
+            <div className="home-feature-art">
+              <HangmanDrawing count={3} />
+            </div>
+          </Link>
+          <Link
             to="/enigma"
             className={`${focusRing} group grid items-center gap-6 overflow-hidden rounded-[2rem] border-2 border-ink bg-lemon p-6 shadow-[6px_7px_0_#2d1b29] transition duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_#2d1b29] motion-reduce:transform-none sm:grid-cols-[minmax(0,1fr)_16rem] sm:p-8`}
           >
@@ -477,26 +501,31 @@ function App() {
   useEffect(() => {
     const copy = translations[language]
     const metadata =
-      location.pathname === '/football-tactics'
+      location.pathname === '/hangman'
         ? {
-            title: `${tacticsCopy[language].title} | karamel.games`,
-            description: tacticsCopy[language].intro,
+            title: `${hangmanCopy[language].title} | karamel.games`,
+            description: hangmanCopy[language].intro,
           }
-        : location.pathname === '/pati-picasso'
+        : location.pathname === '/football-tactics'
           ? {
-              title: 'Pati Picasso | karamel.games',
-              description: drawingCopy[language].intro,
+              title: `${tacticsCopy[language].title} | karamel.games`,
+              description: tacticsCopy[language].intro,
             }
-          : location.pathname === '/record-player'
+          : location.pathname === '/pati-picasso'
             ? {
-                title: `${recordCopy[language].title} | karamel.games`,
-                description: recordCopy[language].intro,
+                title: 'Pati Picasso | karamel.games',
+                description: drawingCopy[language].intro,
               }
-            : location.pathname === '/cloud-cheatsheet'
-              ? copy.cloudAtlas.metadata
-              : location.pathname === '/world-radio'
-                ? copy.worldRadio.metadata
-                : copy.metadata
+            : location.pathname === '/record-player'
+              ? {
+                  title: `${recordCopy[language].title} | karamel.games`,
+                  description: recordCopy[language].intro,
+                }
+              : location.pathname === '/cloud-cheatsheet'
+                ? copy.cloudAtlas.metadata
+                : location.pathname === '/world-radio'
+                  ? copy.worldRadio.metadata
+                  : copy.metadata
 
     document.documentElement.lang = language
     document.title = metadata.title
@@ -520,6 +549,7 @@ function App() {
     >
       <SiteHeader language={language} onLanguageChange={changeLanguage} />
       <Routes>
+        <Route path="/hangman" element={<HangmanPage language={language} />} />
         <Route
           path="/football-tactics"
           element={<FootballTacticsPage language={language} />}

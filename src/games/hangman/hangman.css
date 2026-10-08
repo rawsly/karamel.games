@@ -1,0 +1,152 @@
+.hangman-page {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  padding: 32px 20px 60px;
+}
+.hangman-back {
+  font-weight: 800;
+}
+.hangman-heading {
+  margin: 28px 0;
+  text-align: center;
+}
+.hangman-heading > p:first-child {
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  font-size: 0.75rem;
+}
+.hangman-heading h1 {
+  font-family: 'Karamel Display', sans-serif;
+  font-size: clamp(2.8rem, 7vw, 5rem);
+  font-weight: 900;
+  line-height: 1.1;
+  margin: 12px 0;
+}
+.hangman-board {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 32px;
+  border: 2px solid #2d1b29;
+  border-radius: 28px;
+  padding: 32px;
+  background: white;
+  box-shadow: 7px 8px 0 #2d1b29;
+}
+.hangman-sketch {
+  background: #fff1d4;
+  border-radius: 20px;
+  padding: 16px;
+  text-align: center;
+  font-weight: 900;
+  align-self: start;
+}
+.hangman-drawing {
+  width: 100%;
+  max-height: 260px;
+  color: #2d1b29;
+}
+.hangman-category {
+  font-weight: 800;
+  color: #64536a;
+}
+.hangman-word {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 24px 0;
+}
+.hangman-word > span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 44px;
+  border-bottom: 3px solid #2d1b29;
+  font-size: 1.65rem;
+  font-weight: 900;
+}
+.hangman-missed {
+  color: #a52a3a;
+}
+.hangman-status {
+  min-height: 32px;
+  font-size: 1.2rem;
+  font-weight: 900;
+  margin-bottom: 18px;
+}
+.hangman-keyboard {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.hangman-keyboard button {
+  position: relative;
+  border: 2px solid #2d1b29;
+  border-radius: 10px;
+  min-height: 48px;
+  font-weight: 900;
+  background: #eee5ff;
+  cursor: pointer;
+}
+.hangman-keyboard button span {
+  font-size: 0.65rem;
+  position: absolute;
+  top: 1px;
+  right: 3px;
+}
+.hangman-keyboard button:disabled {
+  cursor: default;
+  background: #f1eeee;
+  color: #756775;
+}
+.hangman-keyboard button.is-correct {
+  background: #c6efcf;
+  color: #24502e;
+}
+.hangman-keyboard button.is-wrong {
+  background: #ffe0dc;
+  color: #932d3c;
+}
+.hangman-replay {
+  margin-top: 24px;
+  border: 2px solid #2d1b29;
+  background: #ffcc78;
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.hangman-page button:focus-visible,
+.hangman-back:focus-visible {
+  outline: 4px solid #9270ca;
+  outline-offset: 3px;
+}
+.hangman-help {
+  margin: 28px auto 0;
+  max-width: 650px;
+  text-align: center;
+  line-height: 1.7;
+}
+@media (max-width: 640px) {
+  .hangman-board {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+    gap: 20px;
+  }
+  .hangman-sketch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }
+  .hangman-drawing {
+    width: 130px;
+    height: 135px;
+  }
+  .hangman-word > span {
+    width: 25px;
+    font-size: 1.3rem;
+  }
+  .hangman-keyboard {
+    gap: 6px;
+  }
+}
