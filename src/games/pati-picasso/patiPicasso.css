@@ -221,6 +221,19 @@
   font-size: 0.85rem;
   margin: 8px 0;
 }
+.pp-letter-help {
+  margin-top: 10px;
+}
+.pp-letter-help .pp-help-cost {
+  max-width: 48ch;
+  margin: 8px auto 0;
+  font-size: 0.75rem;
+}
+.pp-letter-help p[role='status'] {
+  font-size: 0.75rem;
+  font-weight: 850;
+  color: #8b5546;
+}
 .pp-round-top {
   display: flex;
   justify-content: space-between;
@@ -805,6 +818,23 @@
   }
   .pp-observing .pp-desk {
     scroll-margin-top: 16px;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: calc(100dvh - 240px);
+  }
+  .pp-observing .pp-board-wrap {
+    min-height: 0;
+  }
+  .pp-observing .pp-canvas {
+    height: 100%;
+    object-fit: contain;
+  }
+  .pp-observing .pp-letter-help {
+    margin-top: 4px;
+  }
+  .pp-observing .pp-letter-help p[role='status'] {
+    font-size: 0.65rem;
+    line-height: 1.2;
   }
   .pp-observing .pp-round {
     padding: 8px 12px;

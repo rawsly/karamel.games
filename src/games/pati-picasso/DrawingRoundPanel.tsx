@@ -2,6 +2,7 @@ import type { DrawingState } from '../../../server/drawingGame'
 import { DRAWING_CATEGORIES } from '../../../server/drawingSettings'
 import type { Language } from '../../i18n/language'
 import { drawingCopy } from './copy'
+import { LetterHelp } from './LetterHelp'
 
 export function DrawingRoundPanel({
   state,
@@ -11,6 +12,7 @@ export function DrawingRoundPanel({
   language,
   onChoose,
   onStart,
+  onHelp,
 }: {
   state: DrawingState
   you: string
@@ -19,6 +21,7 @@ export function DrawingRoundPanel({
   language: Language
   onChoose: (word: string) => void
   onStart: () => void
+  onHelp: () => void
 }) {
   const c = drawingCopy[language],
     mine = state.drawer === you
@@ -116,6 +119,16 @@ export function DrawingRoundPanel({
             </>
           )}
         </>
+      )}
+      {state.phase === 'drawing' && (
+        <LetterHelp
+          language={language}
+          mine={mine}
+          active={active}
+          used={state.helpUsed}
+          seconds={seconds}
+          onHelp={onHelp}
+        />
       )}
     </div>
   )
