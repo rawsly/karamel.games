@@ -152,6 +152,8 @@ kalır; yenilemede veya başka sayfaya geçince sıfırlanır.
 
 ## Engineering and verification
 
+See the [rule and edge-case test matrix](hangman-test-coverage.md) for regression cases, mutation checks and verification limits.
+
 `src/shared/hangman.ts` defines the protocol and public rules; server-only
 `hangmanWords.ts` and `hangmanGame.ts` choose, value and settle words.
 `hangmanRelay.ts` personalizes snapshots and bounds frames, joins and room traffic.

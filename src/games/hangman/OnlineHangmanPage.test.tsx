@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -184,4 +184,139 @@ it('never enables controls after a connection failure', () => {
   mount()
   expect(screen.getByRole('alert')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'A' })).toBeDisabled()
+})
+
+it.each([
+  { ctrlKey: true },
+  { altKey: true },
+  { metaKey: true },
+  { repeat: true },
+])('ignores modified or repeated online keyboard events %j', (options) => {
+  room.state = fixture()
+  room.state.active = room.you
+  room.status = 'connected'
+  mount()
+  fireEvent.keyDown(window, { key: 'a', ...options })
+  expect(room.send).not.toHaveBeenCalled()
+  fireEvent.keyDown(window, { key: 'a' })
+  expect(room.send).toHaveBeenCalledExactlyOnceWith({
+    type: 'letter',
+    letter: 'A',
+    round: 1,
+    turn: 1,
+  })
+})
+it('uses the room alphabet with an English interface, ignores used letters and leaves chat typing alone', () => {
+  room.state = fixture()
+  room.state.language = 'tr'
+  room.state.active = room.you
+  room.state.letters = ['A']
+  room.status = 'connected'
+  mount()
+  expect(screen.getByRole('button', { name: 'A' })).toBeDisabled()
+  expect(screen.queryByRole('button', { name: 'Q' })).not.toBeInTheDocument()
+  fireEvent.keyDown(window, { key: 'a' })
+  fireEvent.keyDown(window, { key: 'q' })
+  fireEvent.keyDown(screen.getByLabelText('Chat message'), { key: 'i' })
+  expect(room.send).not.toHaveBeenCalled()
+  fireEvent.keyDown(window, { key: 'i' })
+  fireEvent.keyDown(window, { key: 'ı' })
+  expect(room.send.mock.calls).toEqual([
+    [{ type: 'letter', letter: 'İ', round: 1, turn: 1 }],
+    [{ type: 'letter', letter: 'I', round: 1, turn: 1 }],
+  ])
+})
+it('keeps a used whole-word attempt disabled while allowing letter guesses', () => {
+  room.state = fixture()
+  room.state.active = room.you
+  room.state.players[1].attempted = true
+  room.status = 'connected'
+  mount()
+  expect(screen.getByRole('button', { name: 'Guess the word!' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'A' })).toBeEnabled()
+})
+it('focuses the private word input, suppresses letter shortcuts and cancels without sending', async () => {
+  room.state = fixture()
+  room.state.active = room.you
+  room.status = 'connected'
+  const user = userEvent.setup()
+  mount()
+  await user.click(screen.getByRole('button', { name: 'Guess the word!' }))
+  expect(screen.getByLabelText('Your word guess')).toHaveFocus()
+  expect(
+    screen.getByRole('button', { name: 'Submit word guess' }),
+  ).toBeDisabled()
+  fireEvent.keyDown(window, { key: 'a' })
+  await user.type(screen.getByLabelText('Your word guess'), 'cat')
+  expect(room.send).not.toHaveBeenCalled()
+  await user.click(screen.getByRole('button', { name: 'Cancel' }))
+  expect(screen.queryByLabelText('Your word guess')).not.toBeInTheDocument()
+  expect(room.send).not.toHaveBeenCalled()
+})
+it.each(['choosing', 'guessing'] as const)(
+  'gives the chooser no guessing controls during %s',
+  (phase) => {
+    room.state = fixture()
+    room.state.phase = phase
+    room.you = 'p1'
+    room.state.secret = phase === 'guessing' ? 'CAT' : null
+    room.status = 'connected'
+    mount()
+    expect(screen.queryByRole('button', { name: 'A' })).not.toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'a' })
+    expect(room.send).not.toHaveBeenCalled()
+    if (phase === 'guessing')
+      expect(screen.getByText('CAT')).toBeInTheDocument()
+  },
+)
+it.each(['reveal', 'finished'] as const)(
+  'only the host can advance from %s and guesses remain locked',
+  async (phase) => {
+    room.state = fixture()
+    room.state.phase = phase
+    room.state.result = {
+      word: 'CAT',
+      reason: 'solved',
+      missing: 0,
+      awards: [{ id: 'p2', positions: 3, points: 60 }],
+    }
+    room.state.winners = ['p1', 'p2']
+    room.status = 'connected'
+    room.you = 'p1'
+    const user = userEvent.setup()
+    mount()
+    expect(screen.queryByRole('button', { name: 'A' })).not.toBeInTheDocument()
+    await user.click(
+      screen.getByRole('button', {
+        name: phase === 'finished' ? 'Play another match' : 'Next round',
+      }),
+    )
+    expect(room.send).toHaveBeenCalledExactlyOnceWith(
+      phase === 'finished'
+        ? { type: 'start' }
+        : { type: 'next', round: 1, turn: 1 },
+    )
+    if (phase === 'finished')
+      expect(screen.getByRole('status')).toHaveTextContent('Alice, Bob')
+  },
+)
+it.each(['reveal', 'finished'] as const)(
+  'hides host-only controls from guests in %s',
+  (phase) => {
+    room.state = fixture()
+    room.state.phase = phase
+    room.status = 'connected'
+    mount()
+    expect(
+      screen.queryByRole('button', { name: /Next round|Play another match/ }),
+    ).not.toBeInTheDocument()
+  },
+)
+it('rejects an invalid invite in the UI and never sends a join', async () => {
+  const user = userEvent.setup()
+  mount('/hangman?room=invalid')
+  await user.type(screen.getByLabelText('Your name'), 'Bob')
+  expect(screen.getByRole('alert')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Join room' })).toBeDisabled()
+  expect(room.connect).not.toHaveBeenCalled()
 })
