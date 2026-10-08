@@ -713,7 +713,7 @@
   flex-wrap: wrap;
   align-items: end;
   gap: 12px;
-  margin-bottom: 16px;
+  margin: 20px 0 16px;
 }
 .pp-public-filters label {
   display: flex;
@@ -729,9 +729,15 @@
 .pp-configuration {
   margin-bottom: 20px;
 }
-.pp-configuration h2 {
+.pp-configuration summary {
   font-size: 1rem;
-  margin: 0 0 12px;
+  font-weight: 900;
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+}
+.pp-configuration details[open] summary {
+  margin-bottom: 12px;
 }
 .pp-configuration dl {
   display: grid;
@@ -779,4 +785,69 @@
 .pp-undo svg {
   width: 24px;
   height: 24px;
+}
+
+@media (max-width: 640px) {
+  .pp-chat {
+    grid-row: 2;
+  }
+  .pp-roster {
+    grid-row: 3;
+  }
+  .pp-observing {
+    padding-bottom: calc(240px + env(safe-area-inset-bottom));
+  }
+  .pp-observing .pp-tools {
+    display: none;
+  }
+  .pp-observing .pp-canvas {
+    scroll-margin: 16px 0 240px;
+  }
+  .pp-observing .pp-desk {
+    scroll-margin-top: 16px;
+  }
+  .pp-observing .pp-round {
+    padding: 8px 12px;
+    margin-bottom: 12px;
+  }
+  .pp-observing .pp-round p {
+    margin: 4px 0;
+  }
+  .pp-observing .pp-word {
+    font-size: 1.3rem;
+    margin: 4px 0;
+  }
+  .pp-observing .pp-chat {
+    position: fixed;
+    z-index: 20;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -4px 12px #2d1b2920;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .pp-observing .pp-chat h2 {
+    margin-bottom: 6px;
+  }
+  .pp-observing .pp-messages {
+    min-height: 0;
+    height: clamp(32px, 10dvh, 72px);
+    gap: 4px;
+  }
+  .pp-observing .pp-messages p {
+    padding: 4px 8px;
+  }
+  .pp-observing .pp-chat form {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+  .pp-observing .pp-chat form label {
+    grid-column: 1 / -1;
+  }
+  .pp-observing .pp-chat input {
+    font-size: 16px;
+  }
 }

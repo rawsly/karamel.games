@@ -155,7 +155,11 @@ export function PatiPicassoPage({ language }: { language: Language }) {
     ? Math.max(0, Math.ceil((state.deadline - clock - offset) / 1000))
     : 0
   return (
-    <main className="pp-page">
+    <main
+      className={
+        state?.phase === 'drawing' && !mine ? 'pp-page pp-observing' : 'pp-page'
+      }
+    >
       <header className="pp-heading">
         <div>
           <p className="pp-eyebrow">{c.tag}</p>
