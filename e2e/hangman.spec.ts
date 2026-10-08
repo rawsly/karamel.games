@@ -10,6 +10,8 @@ test('discovers Hangman, wins with keyboard, replays and loses', async ({
 }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Play Hangman', exact: true }).click()
+  await expect(page).toHaveURL('/hangman?mode=online')
+  await page.getByRole('link', { name: 'Play solo', exact: true }).click()
   await expect(page).toHaveURL('/hangman')
   await expect(
     page.getByRole('button', { name: 'C', exact: true }),

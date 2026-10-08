@@ -316,7 +316,7 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
         </div>
         <FeatureGrid>
           <Link
-            to="/hangman"
+            to="/hangman?mode=online"
             aria-label={hangmanCopy[language].play}
             className={`${focusRing} rounded-[2rem] border-2 border-ink bg-mint shadow-[6px_7px_0_#2d1b29]`}
           >

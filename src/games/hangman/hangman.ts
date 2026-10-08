@@ -1,13 +1,11 @@
+import {
+  hangmanAlphabet as alphabet,
+  HANGMAN_MAX_MISTAKES,
+} from '../../shared/hangman'
 import type { Language } from '../../i18n/language'
 export type Round = { word: string; guesses: string[] }
-export const MAX_MISTAKES = 6
-export function alphabet(language: Language): string[] {
-  return [
-    ...(language === 'tr'
-      ? 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'
-      : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'),
-  ]
-}
+export const MAX_MISTAKES = HANGMAN_MAX_MISTAKES
+export { alphabet }
 const words = {
   en: [
     ['CAT', 'Animals'],

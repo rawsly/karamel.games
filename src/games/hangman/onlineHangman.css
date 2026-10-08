@@ -1,0 +1,289 @@
+.hm-online {
+  width: min(100%, 1200px);
+}
+.hm-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.hm-online .hangman-heading h1 {
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+}
+.hm-entry,
+.hm-room-bar,
+.hm-stage,
+.hm-scoreboard,
+.hm-chat {
+  border: 2px solid #2d1b29;
+  border-radius: 24px;
+  background: #fff;
+  padding: 24px;
+}
+.hm-entry {
+  max-width: 560px;
+  margin: auto;
+  box-shadow: 5px 6px 0 #2d1b29;
+}
+.hm-online form,
+.hm-room-bar {
+  display: grid;
+  gap: 12px;
+}
+.hm-online label {
+  font-weight: 800;
+}
+.hm-online input,
+.hm-online select {
+  width: 100%;
+  min-width: 0;
+  border: 2px solid #2d1b29;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: white;
+  min-height: 48px;
+}
+.hm-online button:not(.hangman-keyboard button),
+.hm-online summary {
+  min-height: 44px;
+  border: 2px solid #2d1b29;
+  background: #ffcc78;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.hm-online button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.hm-online input:focus-visible,
+.hm-online select:focus-visible,
+.hm-online summary:focus-visible {
+  outline: 4px solid #9270ca;
+  outline-offset: 3px;
+}
+.hm-online h2 {
+  font-family: 'Karamel Display', sans-serif;
+  font-weight: 900;
+  font-size: 1.5rem;
+  margin-bottom: 12px;
+}
+.hm-online h3 {
+  font-weight: 900;
+}
+.hm-online p {
+  overflow-wrap: anywhere;
+}
+.hm-muted {
+  color: #64536a;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.hm-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hm-room-bar {
+  margin: 24px 0;
+}
+.hm-room-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+}
+.hm-stage {
+  box-shadow: 5px 6px 0 #2d1b29;
+  min-width: 0;
+}
+.hm-stage .hangman-word {
+  justify-content: center;
+}
+.hm-sidebar {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.hm-scoreboard ol {
+  margin-top: 16px;
+  display: grid;
+  gap: 12px;
+  list-style: none;
+}
+.hm-scoreboard li {
+  border: 2px solid #eee5ff;
+  border-radius: 12px;
+  padding: 12px;
+}
+.hm-scoreboard li.hm-active-player {
+  border-color: #2d1b29;
+  background: #c6efcf;
+}
+.hm-scoreboard li > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.hm-scoreboard strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.hm-score {
+  font-weight: 900;
+  font-size: 1.35rem;
+  white-space: nowrap;
+}
+.hm-score small {
+  font-weight: 700;
+  font-size: 0.7rem;
+}
+.hm-scoreboard li p {
+  font-size: 0.75rem;
+  margin-top: 6px;
+}
+.hm-role {
+  display: inline-flex;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: #eee5ff;
+  padding: 3px 8px;
+  border-radius: 999px;
+  margin-top: 6px;
+}
+.hm-doodle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: #fff1d4;
+  border-radius: 16px;
+  padding: 12px;
+  margin: 16px 0;
+  font-weight: 900;
+}
+.hm-doodle svg {
+  width: 150px;
+  height: 160px;
+}
+.hm-round {
+  font-size: 0.8rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 20px;
+}
+.hm-round-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.hm-secret {
+  background: #eee5ff;
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 16px;
+}
+.hm-offers {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+.hm-online .hm-offers button {
+  display: grid;
+  gap: 4px;
+  background: #eee5ff;
+  text-align: left;
+}
+.hm-offers strong {
+  font-size: 1.3rem;
+}
+.hm-offers span {
+  font-size: 0.85rem;
+}
+.hm-word-form {
+  background: #fff1d4;
+  padding: 16px;
+  margin-top: 16px;
+  border-radius: 16px;
+}
+.hm-word-form p {
+  font-size: 0.85rem;
+}
+.hm-error {
+  background: #ffe0dc;
+  padding: 16px;
+  border-radius: 12px;
+  margin: 16px 0;
+}
+.hm-chat [role='log'] {
+  height: 190px;
+  overflow: auto;
+  margin: 16px 0;
+  background: #faf6ef;
+  padding: 12px;
+  border-radius: 12px;
+}
+.hm-chat [role='log'] p {
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+}
+.hm-awards {
+  margin-top: 16px;
+  border-radius: 12px;
+  background: #c6efcf;
+  padding: 16px;
+}
+.hm-awards p {
+  margin-top: 8px;
+}
+.hm-rules {
+  margin-top: 32px;
+}
+.hm-rules p {
+  margin: 16px 0;
+  line-height: 1.7;
+}
+@media (max-width: 850px) {
+  .hm-room-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hm-sidebar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 580px) {
+  .hm-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hm-stage,
+  .hm-scoreboard,
+  .hm-chat,
+  .hm-room-bar,
+  .hm-entry {
+    padding: 18px;
+  }
+  .hm-online .hangman-word {
+    gap: 4px;
+  }
+  .hm-online .hangman-word > span {
+    width: 22px;
+  }
+}
+.hm-self-score {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #eee5ff;
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+}

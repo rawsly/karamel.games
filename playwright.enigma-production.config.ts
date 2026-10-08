@@ -9,6 +9,7 @@ export default defineConfig({
     'pati-bucket.spec.ts',
     'pati-mobile-layout.spec.ts',
     'pati-letter-help.spec.ts',
+    'hangman-online.spec.ts',
   ],
   fullyParallel: false,
   globalTeardown: './e2e/enigma-server-teardown.ts',
