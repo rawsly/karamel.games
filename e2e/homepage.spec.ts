@@ -35,7 +35,7 @@ test('homepage masonry keeps every experience reachable across sizes and languag
   const cards = page.locator('.home-feature-grid a')
   await expect(cards).toHaveCount(8)
   const routes = [
-    '/hangman',
+    '/hangman?mode=online',
     '/enigma',
     '/record-player',
     '/world-radio',
@@ -97,7 +97,7 @@ test('homepage masonry keeps every experience reachable across sizes and languag
     fullPage: true,
   })
   await cards.first().click()
-  await expect(page).toHaveURL(/\/hangman$/)
+  await expect(page).toHaveURL(/\/hangman\?mode=online$/)
 })
 
 test('homepage cards animate on hover and focus and respect reduced motion', async ({
