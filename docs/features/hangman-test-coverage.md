@@ -1,6 +1,6 @@
 # Hangman regression coverage
 
-The contract is [Hangman / Adam Asmaca](hangman.md). This change adds 241 unit/server/React cases and two browser journeys to the merged game. The complete local suite has 616 tests and 82 browser journeys. Gameplay source is unchanged.
+The contract is [Hangman / Adam Asmaca](hangman.md). This change adds 243 unit/server/React cases and two browser journeys to the merged game. The complete local suite has 618 tests and 82 browser journeys. Gameplay source is unchanged.
 
 | Rule or boundary                                                                                                                                           | Evidence                                                                           |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -34,7 +34,7 @@ An early mutation survived because the test's baseline shared references with th
 
 ## Validation and limits
 
-Local formatting, lint, type checking, 616 tests, production build and 82 browser journeys pass. Engine coverage is 100% of lines and approximately 97% of branches; focused measured Hangman coverage improved from approximately 74% to 89% of branches. Coverage figures apply to the files instrumented by that run, not every imported module.
+Local formatting, lint, type checking, 618 tests, production build and 82 browser journeys pass. Engine coverage is 100% of lines and approximately 97% of branches; focused measured Hangman coverage improved from approximately 74% to 89% of branches. Coverage figures apply to the files instrumented by that run, not every imported module.
 
 The tests cover documented gameplay rules and the listed boundaries. They do not prove every possible Unicode input, network interleaving, or extreme server capacity condition. Per-IP/global connection capacity, slow-consumer backpressure, heartbeat loss and random room-ID collision exhaustion retain their existing guards but are not exhaustively simulated here. Real production routing and security-header journeys run in hosted CI; local browser journeys alone do not establish deployment success.
 

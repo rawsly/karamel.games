@@ -140,6 +140,20 @@ describe('phase and identity guards', () => {
 })
 
 describe('deadline boundaries', () => {
+  it('settles the round before advancing a simultaneously overdue turn', () => {
+    const game = setup()
+    choose(game)
+    const before = game.view('')
+    expect(before.turnDeadline).toBeLessThan(before.deadline)
+    expect(game.tick(before.deadline)).toBe(true)
+    expect(game.view('')).toMatchObject({
+      phase: 'reveal',
+      active: '',
+      turn: before.turn,
+      turnDeadline: 0,
+      result: { reason: 'time', missing: 6 },
+    })
+  })
   it.each([-1, 0, 1])('choice deadline offset %i', (offset) => {
     const game = setup()
     const deadline = game.view('').deadline
@@ -262,6 +276,21 @@ describe('deadline boundaries', () => {
 })
 
 describe('scoring and fair rotations', () => {
+  it('normalizes a decomposed Turkish whole-word guess through the authoritative game', () => {
+    const game = setup(2, 'tr', () => [
+      { word: 'ÇİÇEK', category: 'Doğa', points: 100, perLetter: 20 },
+    ])
+    choose(game)
+    expect(
+      act(game, 'p1', { type: 'word', text: '  c\u0327ic\u0327ek  ' }),
+    ).toBe(true)
+    expect(game.view('').result).toMatchObject({
+      word: 'ÇİÇEK',
+      reason: 'solved',
+      missing: 0,
+    })
+    expect(game.view('').players.map((p) => p.points)).toEqual([100, 200])
+  })
   it.each([0, 1, 2])('selects offer %i with no upfront charge', (index) => {
     const game = setup()
     expect(act(game, 'p0', { type: 'select', index })).toBe(true)
