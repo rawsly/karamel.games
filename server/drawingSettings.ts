@@ -1,4 +1,7 @@
 // Public labels only. Secret word banks live in drawingWords.ts on the server.
+export const DRAWING_ROUND_MS = 80000
+export const DRAWING_HELP_DELAY_MS = 20000
+export const DRAWING_HELP_PENALTY_PERCENT = 20
 export const DRAWING_CATEGORIES = [
   { id: 'general', en: 'General', tr: 'Genel', symbol: '✦' },
   { id: 'animals', en: 'Animals', tr: 'Hayvanlar', symbol: '🐾' },

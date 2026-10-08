@@ -1,5 +1,11 @@
 import { randomInt } from 'node:crypto'
-import { DEFAULT_ROOM_SETTINGS, type RoomSettings } from './drawingSettings.ts'
+import {
+  DEFAULT_ROOM_SETTINGS,
+  DRAWING_ROUND_MS,
+  DRAWING_HELP_DELAY_MS,
+  DRAWING_HELP_PENALTY_PERCENT,
+  type RoomSettings,
+} from './drawingSettings.ts'
 import { getDrawingWords } from './drawingWords.ts'
 
 export type Stroke = {
@@ -18,6 +24,8 @@ export type DrawingState = {
   phase: 'lobby' | 'choosing' | 'drawing' | 'reveal' | 'finished'
   word: string | null
   hint: string
+  helpAvailableAt: number
+  helpUsed: boolean
   round: number
   deadline: number
   target: number
@@ -42,6 +50,7 @@ export class DrawingGame {
   private pool: string[]
   private used = new Set<string>()
   private messageId = 0
+  private roundAwards = new Map<string, number>()
   constructor(
     language: 'en' | 'tr',
     target: number,
@@ -57,6 +66,8 @@ export class DrawingGame {
       phase: 'lobby',
       word: null,
       hint: '',
+      helpAvailableAt: 0,
+      helpUsed: false,
       round: 0,
       deadline: 0,
       target,
@@ -95,6 +106,7 @@ export class DrawingGame {
       this.state.eligible = []
       this.state.deadline = 0
       this.state.drawer = ''
+      this.resetHelp()
       this.clearBoard()
     } else if (
       (this.state.phase === 'drawing' || this.state.phase === 'choosing') &&
@@ -123,6 +135,7 @@ export class DrawingGame {
     return true
   }
   private next(now: number) {
+    this.resetHelp()
     this.state.drawer = this.turns.shift()!
     this.turns.push(this.state.drawer)
     this.state.phase = 'choosing'
@@ -171,8 +184,51 @@ export class DrawingGame {
     this.used.add(word)
     this.state.choices = []
     this.state.phase = 'drawing'
-    this.state.deadline = now + 80000
+    this.state.deadline = now + DRAWING_ROUND_MS
+    this.state.helpAvailableAt = now + DRAWING_HELP_DELAY_MS
     this.state.hint = [...word].map((c) => (c === ' ' ? ' / ' : '_')).join(' ')
+  }
+  private resetHelp() {
+    this.state.helpAvailableAt = 0
+    this.state.helpUsed = false
+    this.roundAwards.clear()
+  }
+  help(id: string, now: number) {
+    if (
+      this.state.phase !== 'drawing' ||
+      id !== this.state.drawer ||
+      now < this.state.helpAvailableAt ||
+      now >= this.state.deadline ||
+      this.state.helpUsed
+    )
+      return false
+    const letters = [...this.word]
+    const positions = letters.flatMap((letter, index) =>
+      /\p{L}/u.test(letter) ? [index] : [],
+    )
+    if (!positions.length) return false
+    const revealed = positions[randomInt(positions.length)]
+    this.state.hint = letters
+      .map((letter, index) =>
+        letter === ' ' ? ' / ' : index === revealed ? letter : '_',
+      )
+      .join(' ')
+    this.state.helpUsed = true
+    for (const player of this.state.players) {
+      const awarded = this.roundAwards.get(player.id) ?? 0
+      player.score -= awarded - this.assistedPoints(awarded)
+    }
+    return true
+  }
+  private award(player: Player, points: number) {
+    this.roundAwards.set(
+      player.id,
+      (this.roundAwards.get(player.id) ?? 0) + points,
+    )
+    player.score += this.state.helpUsed ? this.assistedPoints(points) : points
+  }
+  private assistedPoints(points: number) {
+    return Math.floor((points * (100 - DRAWING_HELP_PENALTY_PERCENT)) / 100)
   }
   private allSolved() {
     return this.state.eligible.every((id) => this.state.solved.includes(id))
@@ -209,10 +265,10 @@ export class DrawingGame {
       normalized(text) === normalized(this.word) ||
       normalized(text, 'en') === normalized(this.word, 'en')
     if (correct) {
-      player.score += Math.max(20, 100 - this.state.solved.length * 20)
+      this.award(player, Math.max(20, 100 - this.state.solved.length * 20))
       this.state.solved.push(id)
       const drawer = this.state.players.find((p) => p.id === this.state.drawer)!
-      drawer.score += 25
+      this.award(drawer, 25)
       if (
         player.score >= this.state.target ||
         drawer.score >= this.state.target

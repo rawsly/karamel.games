@@ -295,6 +295,7 @@ export function PatiPicassoPage({ language }: { language: Language }) {
                 active={active}
                 seconds={seconds}
                 language={language}
+                onHelp={() => send({ type: 'help', round: state.round })}
                 onChoose={(word) => {
                   if (!muted) sounds.unlock()
                   send({ type: 'select', word, round: state.round })

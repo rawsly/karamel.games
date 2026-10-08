@@ -1,5 +1,11 @@
 export const drawingCopy = {
   en: {
+    helpLetter: 'Reveal a letter',
+    helpUsed: 'Letter revealed',
+    helpWait: 'Available in {seconds}s',
+    helpCost:
+      'Once per round after 20 seconds. Everyone, including you, earns 20% fewer points this round, including points already earned.',
+    helpStatus: 'Letter help used · 20% fewer points this round',
     setupRoom: 'Room setup',
     roomConfiguration: 'Studio settings',
     visibility: 'Visibility',
@@ -99,7 +105,7 @@ export const drawingCopy = {
     fresh: 'Create a new lobby',
     rulesTitle: 'How to play',
     rules:
-      'Take turns drawing a secret word. First correct guess: 100 points, then 80, 60, 40 and 20. The drawer earns 25 per correct guess. Reach the target first to win! Each round lasts 80 seconds.',
+      'Take turns drawing a secret word. First correct guess: 100 points, then 80, 60, 40 and 20. The drawer earns 25 per correct guess. After 20 seconds, the drawer can reveal one letter once per round. Everyone earns 20% fewer points for that round, including earlier awards and drawer points. Reach the target first to win! Each round lasts 80 seconds.',
     privacy:
       'A temporary room for friends. Anyone with the link can join. Nicknames, drawings and guesses are shared with the lobby and processed by our server; room contents are not saved. The sound preference stays in this browser. Reloading joins as a new cat. Don’t share personal information.',
     language: 'Words follow the lobby creator’s language.',
@@ -120,6 +126,12 @@ export const drawingCopy = {
     blank: 'The sketch starts here',
   },
   tr: {
+    helpLetter: 'Bir harf aç',
+    helpUsed: 'Harf açıldı',
+    helpWait: '{seconds} sn sonra kullanılabilir',
+    helpCost:
+      '20 saniye sonra, turda bir kez. Sen dahil herkes bu turda %20 daha az puan alır; önceden kazanılan puanlar dahil.',
+    helpStatus: 'Harf yardımı kullanıldı · Bu turda %20 daha az puan',
     setupRoom: 'Oda ayarları',
     roomConfiguration: 'Atölye ayarları',
     visibility: 'Görünürlük',
@@ -218,7 +230,7 @@ export const drawingCopy = {
     fresh: 'Yeni lobi oluştur',
     rulesTitle: 'Nasıl oynanır?',
     rules:
-      'Sırayla gizli kelimeyi çizin. İlk doğru tahmin 100, sonrakiler 80, 60, 40 ve 20 puan kazandırır. Çizen kedi her doğru tahmin için 25 puan alır. Hedef puana ilk ulaşan kazanır! Her tur 80 saniye sürer.',
+      'Sırayla gizli kelimeyi çizin. İlk doğru tahmin 100, sonrakiler 80, 60, 40 ve 20 puan kazandırır. Çizen kedi her doğru tahmin için 25 puan alır. 20 saniye sonra çizen kişi turda bir kez bir harf açabilir. Çizenin puanları ve önceden kazanılanlar dahil herkes bu turda %20 daha az puan alır. Hedef puana ilk ulaşan kazanır! Her tur 80 saniye sürer.',
     privacy:
       'Arkadaşlar için geçici bir oda. Bağlantısı olan herkes katılabilir. Kedi adları, çizimler ve tahminler lobiyle paylaşılır ve sunucumuzda işlenir; oda içeriği kaydedilmez. Ses tercihi bu tarayıcıda saklanır. Sayfayı yenilemek yeni bir kedi olarak katılmanı sağlar. Kişisel bilgi paylaşma.',
     language: 'Kelimeler lobiyi oluşturan kişinin dilindedir.',
