@@ -352,14 +352,10 @@ test('a visitor opens and completes The Password Game from the homepage', async 
   ).toBeVisible()
 })
 
-test('a visitor compares AWS and Google Cloud from the learning lab', async ({
+test('a visitor compares AWS and Google Cloud through its preserved direct route', async ({
   page,
 }) => {
-  await page.goto('/')
-
-  await page
-    .getByRole('link', { name: /explore Karamel’s Cloud Atlas/i })
-    .click()
+  await page.goto('/cloud-cheatsheet')
   await expect(page).toHaveURL('/cloud-cheatsheet')
   await expect(
     page.getByRole('heading', { level: 1, name: /Karamel’s Cloud Atlas/i }),

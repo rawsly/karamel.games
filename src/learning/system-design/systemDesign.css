@@ -1,0 +1,338 @@
+.design-lab {
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 36px 24px 72px;
+}
+.design-lab a:focus-visible {
+  outline: 3px solid #7450e8;
+  outline-offset: 5px;
+}
+.design-back {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #665575;
+}
+.design-lab-intro {
+  padding-bottom: 36px;
+}
+.design-eyebrow {
+  margin: 24px 0 12px;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7450e8;
+}
+.design-lab h1 {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+}
+.design-tagline {
+  margin-top: 14px;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.design-subtitle {
+  max-width: 720px;
+  margin-top: 10px;
+  color: #695969;
+  line-height: 1.7;
+}
+.design-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.design-badges span {
+  border: 1px solid #d7cec5;
+  border-radius: 20px;
+  padding: 7px 12px;
+  background: #fff;
+}
+.design-badges span:first-child {
+  background: #ded5ff;
+  border-color: #ded5ff;
+}
+.design-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 32px;
+  border-top: 1px solid #ded6ce;
+  padding-top: 28px;
+}
+.design-sidebar {
+  align-self: start;
+  position: sticky;
+  top: 24px;
+}
+.design-sidebar .design-eyebrow {
+  margin-top: 0;
+}
+.design-sidebar nav {
+  display: grid;
+  gap: 8px;
+}
+.design-sidebar nav a {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 14px;
+  gap: 8px;
+  padding: 14px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  transition: background 0.15s;
+}
+.design-sidebar nav a:hover {
+  background: #eee5ff;
+}
+.design-sidebar nav a[aria-current] {
+  background: #2d1b29;
+  color: #fff9ed;
+}
+.design-topic-number {
+  opacity: 0.6;
+  font-size: 0.75rem;
+}
+.design-sidebar-note {
+  margin-top: 24px;
+  padding: 20px 12px;
+  border-top: 1px solid #ded6ce;
+  font-size: 0.8rem;
+  line-height: 1.8;
+  color: #695969;
+}
+.design-article {
+  min-width: 0;
+}
+.design-lesson-header .design-eyebrow {
+  margin-top: 0;
+}
+.design-lab h2 {
+  max-width: 650px;
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  line-height: 1.15;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+}
+.design-brief {
+  margin-top: 24px;
+  border-left: 3px solid #7450e8;
+  padding-left: 18px;
+}
+.design-lab h3 {
+  font-weight: 900;
+  font-size: 1rem;
+}
+.design-brief p {
+  margin-top: 8px;
+  color: #695969;
+  line-height: 1.7;
+}
+.design-visual {
+  margin-top: 28px;
+  padding: 24px;
+  background: #211d32;
+  border-radius: 20px;
+  color: #fff9ed;
+  background-image: radial-gradient(#ffffff12 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.design-visual-heading {
+  display: flex;
+  justify-content: space-between;
+}
+.design-visual > p {
+  color: #c8bfd4;
+  margin-top: 6px;
+  font-size: 0.75rem;
+}
+.design-flow {
+  display: flex;
+  padding: 34px 0 12px;
+}
+.design-flow-step {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.design-flow-step:last-child {
+  flex: 0.85;
+}
+.design-node {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  min-height: 130px;
+  width: 100%;
+  padding: 12px 8px;
+  border: 1px solid #ffffff30;
+  border-radius: 12px;
+  background: #302a43;
+  text-align: center;
+}
+.design-node > span {
+  font-size: 1.8rem;
+  color: #ded5ff;
+}
+.design-node strong {
+  font-size: 0.75rem;
+}
+.design-node small {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  opacity: 0.4;
+  font-size: 0.6rem;
+}
+.design-node-1 {
+  border-color: #a8ebcf;
+  background: #a8ebcf;
+  color: #211d32;
+}
+.design-node-1 > span {
+  color: #211d32;
+}
+.design-arrow {
+  padding: 0 8px;
+  color: #a8ebcf;
+}
+.design-sections {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+.design-sections section {
+  padding: 20px;
+  border: 1px solid #ded6ce;
+  border-radius: 16px;
+  background: #fffdf8;
+}
+.design-section-number {
+  color: #7450e8;
+  font-size: 0.75rem;
+  font-weight: 900;
+}
+.design-sections h3 {
+  margin-top: 12px;
+}
+.design-sections p,
+.design-media-slot p {
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: #695969;
+  margin-top: 8px;
+}
+.design-planned {
+  display: inline-block;
+  margin-top: 16px;
+  color: #716174;
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+.design-media {
+  margin-top: 32px;
+}
+.design-media-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.design-media-slot {
+  display: flex;
+  gap: 16px;
+  border: 1px dashed #b8abca;
+  border-radius: 16px;
+  padding: 20px;
+}
+.design-media-slot h4 {
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+.design-media-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #eee7ff;
+  color: #7450e8;
+  font-size: 1.5rem;
+}
+.design-questions {
+  margin-top: 28px;
+  background: #ede8dc;
+  border-radius: 16px;
+  padding: 24px;
+}
+.design-questions ul {
+  display: grid;
+  gap: 10px;
+  list-style: disc;
+  padding-left: 18px;
+  margin-top: 14px;
+  font-size: 0.85rem;
+  color: #695969;
+}
+@media (max-width: 900px) {
+  .design-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .design-sidebar {
+    position: static;
+  }
+  .design-sidebar nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .design-sidebar-note {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .design-lab {
+    padding: 24px 18px 48px;
+  }
+  .design-sidebar nav,
+  .design-sections,
+  .design-media-grid {
+    grid-template-columns: 1fr;
+  }
+  .design-flow {
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 20px;
+  }
+  .design-flow-step {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .design-node {
+    min-height: 95px;
+  }
+  .design-arrow {
+    transform: rotate(90deg);
+  }
+  .design-visual {
+    padding: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .design-sidebar nav a {
+    transition: none;
+  }
+}

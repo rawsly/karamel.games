@@ -14,6 +14,8 @@ import {
   type Language,
 } from './i18n/language'
 import { translations } from './i18n/translations'
+import { SystemDesignPage } from './learning/system-design/SystemDesignPage'
+import { designCopy } from './learning/system-design/catalog'
 import { CloudAtlasPage } from './learning/cloud-atlas/CloudAtlasPage'
 import { logger } from './platform/browserLogger'
 import { getBrowserStorage } from './platform/browserStorage'
@@ -112,7 +114,7 @@ function SiteHeader({
           className="col-span-2 grid grid-cols-2 gap-3 sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:flex"
         >
           <Link
-            to="/cloud-cheatsheet"
+            to="/system-design"
             className={`${focusRing} inline-flex min-h-11 items-center justify-center rounded-full border-2 border-ink bg-mint px-5 font-bold text-ink shadow-[3px_3px_0_#2d1b29] transition hover:-translate-y-0.5 hover:shadow-[4px_5px_0_#2d1b29] active:translate-y-0 active:shadow-[1px_1px_0_#2d1b29] motion-reduce:transform-none`}
           >
             {copy.learn}
@@ -452,23 +454,23 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
           {copy.learningHeading}
         </h2>
         <Link
-          to="/cloud-cheatsheet"
-          aria-label={copy.exploreCloudAtlas}
+          to="/system-design"
+          aria-label={designCopy[language].action}
           className={`${focusRing} group mt-7 grid overflow-hidden rounded-[2rem] border-2 border-ink bg-mint p-6 shadow-[6px_7px_0_#2d1b29] transition duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_#2d1b29] motion-reduce:transform-none sm:grid-cols-[1fr_auto] sm:items-center sm:p-8`}
         >
           <span>
             <span className="font-display text-3xl font-black text-ink sm:text-5xl">
-              {copy.cloudAtlasTitle}
+              {designCopy[language].title}
             </span>
             <span className="mt-3 block max-w-2xl text-base font-medium text-ink/70 sm:text-lg">
-              {copy.cloudAtlasDescription}
+              {designCopy[language].description}
             </span>
           </span>
           <span
             aria-hidden="true"
             className="mt-6 text-4xl transition-transform group-hover:translate-x-1 motion-reduce:transform-none sm:mt-0"
           >
-            ☁ →
+            ⇄ →
           </span>
         </Link>
       </section>
@@ -501,31 +503,36 @@ function App() {
   useEffect(() => {
     const copy = translations[language]
     const metadata =
-      location.pathname === '/hangman'
+      location.pathname === '/system-design'
         ? {
-            title: `${hangmanCopy[language].title} | karamel.games`,
-            description: hangmanCopy[language].intro,
+            title: `${designCopy[language].title} · karamel.games`,
+            description: designCopy[language].description,
           }
-        : location.pathname === '/football-tactics'
+        : location.pathname === '/hangman'
           ? {
-              title: `${tacticsCopy[language].title} | karamel.games`,
-              description: tacticsCopy[language].intro,
+              title: `${hangmanCopy[language].title} | karamel.games`,
+              description: hangmanCopy[language].intro,
             }
-          : location.pathname === '/pati-picasso'
+          : location.pathname === '/football-tactics'
             ? {
-                title: 'Pati Picasso | karamel.games',
-                description: drawingCopy[language].intro,
+                title: `${tacticsCopy[language].title} | karamel.games`,
+                description: tacticsCopy[language].intro,
               }
-            : location.pathname === '/record-player'
+            : location.pathname === '/pati-picasso'
               ? {
-                  title: `${recordCopy[language].title} | karamel.games`,
-                  description: recordCopy[language].intro,
+                  title: 'Pati Picasso | karamel.games',
+                  description: drawingCopy[language].intro,
                 }
-              : location.pathname === '/cloud-cheatsheet'
-                ? copy.cloudAtlas.metadata
-                : location.pathname === '/world-radio'
-                  ? copy.worldRadio.metadata
-                  : copy.metadata
+              : location.pathname === '/record-player'
+                ? {
+                    title: `${recordCopy[language].title} | karamel.games`,
+                    description: recordCopy[language].intro,
+                  }
+                : location.pathname === '/cloud-cheatsheet'
+                  ? copy.cloudAtlas.metadata
+                  : location.pathname === '/world-radio'
+                    ? copy.worldRadio.metadata
+                    : copy.metadata
 
     document.documentElement.lang = language
     document.title = metadata.title
@@ -557,6 +564,10 @@ function App() {
         <Route
           path="/pati-picasso"
           element={<PatiPicassoPage language={language} />}
+        />
+        <Route
+          path="/system-design"
+          element={<SystemDesignPage language={language} />}
         />
         <Route path="/" element={<HomePage language={language} />} />
         <Route
