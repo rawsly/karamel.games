@@ -1,5 +1,6 @@
 import {
   useRef,
+  useEffect,
   useState,
   type PointerEvent,
   type CSSProperties,
@@ -19,9 +20,16 @@ import {
 } from './tactics'
 import './footballTactics.css'
 import { SquadPicker } from './SquadPicker'
+import { TeamSearchDialog } from './TeamSearchDialog'
+import { FormationPicker } from './FormationPicker'
 import { squadCopy } from './squadCopy'
 import type { Squad } from './squads'
-import { assignSquadPlayer, prefillSquad, assignCustomPlayer } from './roster'
+import {
+  assignSquadPlayer,
+  prefillSquad,
+  assignCustomPlayer,
+  slotRole,
+} from './roster'
 import { markerForeground } from './teamColors'
 import { PlayerPicker } from './PlayerPicker'
 import { TacticalPitch } from './TacticalPitch'
@@ -35,6 +43,7 @@ import {
 } from './railAssignment'
 import { DragPlayerPreview } from './DragPlayerPreview'
 import { PlayerPortrait } from './PlayerPortrait'
+import { CountryFlag } from './CountryFlag'
 
 type Announcement =
   | { kind: 'returned'; name: string }
@@ -51,6 +60,7 @@ export function FootballTacticsPage({
     home: null,
     away: null,
   })
+  const [stadium, setStadium] = useState('')
   const [formations, setFormations] = useState<Record<Team, Formation>>({
     home: '4-3-3',
     away: '4-4-2',
@@ -119,8 +129,23 @@ export function FootballTacticsPage({
   const [status, setStatus] = useState<Announcement | null>(null)
   const pitchRef = useRef<HTMLDivElement>(null)
   const workspaceRef = useRef<HTMLDivElement>(null)
-  const { fullscreen, toggle: toggleFullscreen } =
-    useBoardFullscreen(workspaceRef)
+  const { fullscreen, toggle: toggleFullscreen } = useBoardFullscreen(
+    workspaceRef,
+    () => toggleStreaming(),
+  )
+  const [streaming, setStreaming] = useState(false)
+  const [sidebarExpanded, setSidebarExpanded] = useState(true)
+  const expandSidebar = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!sidebarExpanded) expandSidebar.current?.focus({ preventScroll: true })
+  }, [sidebarExpanded])
+  const [teamPicker, setTeamPicker] = useState<Team | null>(null)
+  const horizontal = true
+  const streamingActive = streaming && fullscreen
+  function toggleStreaming() {
+    setStreaming(!streamingActive)
+    if (!fullscreen || streamingActive) void toggleFullscreen()
+  }
   const drag = useRef<{
     id: string
     pointer: number
@@ -130,6 +155,37 @@ export function FootballTacticsPage({
   } | null>(null)
   const selected = players.find((player) => player.id === selectedId)!
   const selectedSquad = squads[selected.team]
+  function shirtNumber(player: Player) {
+    const member = squads[player.team]?.players.find(
+      (member) => member.id === player.squadId,
+    )
+    return member ? member.number : player.number
+  }
+  function playerDetails(player: Player, compact = false) {
+    const member = squads[player.team]?.players.find(
+      (member) => member.id === player.squadId,
+    )
+    const position =
+      member?.position || slotRole(player.number, formations[player.team])
+    const positions: Record<string, string> = {
+      Goalkeeper: 'Kaleci',
+      Defender: 'Defans',
+      Midfielder: 'Orta saha',
+      Attacker: 'Forvet',
+    }
+    const number = shirtNumber(player)
+    const codes: Record<string, string> = {
+      Goalkeeper: 'GK',
+      Defender: 'DF',
+      Midfielder: 'MF',
+      Attacker: 'FW',
+      Forward: 'FW',
+      Striker: 'FW',
+    }
+    if (compact)
+      return `${number === null ? '' : '#' + number + ' · '}${codes[position] ?? position}`
+    return `${number === null ? '' : '#' + number + ' · '}${language === 'tr' ? (positions[position] ?? position) : position}`
+  }
   const pickerPlayer = players.find((player) => player.id === pickerId)
   function canReturn(player: Player) {
     return !!squads[player.team]?.players.some(
@@ -202,6 +258,20 @@ export function FootballTacticsPage({
     setPlayers((current) => applyFormation(current, team, formation))
     setStatus({ kind: 'formation', team, formation })
   }
+  function loadSquad(team: Team, squad: Squad) {
+    if (team === 'home') setStadium(squad.team?.stadium ?? '')
+    setRailSelection(null)
+    setSquads((current) => ({ ...current, [team]: squad }))
+    setColors((current) => ({
+      ...current,
+      [team]:
+        squad.team?.colors?.primary ??
+        (team === 'home' ? '#ffe76a' : '#f17886'),
+    }))
+    setPlayers((current) =>
+      prefillSquad(current, team, formations[team], squad.players),
+    )
+  }
 
   function moveWithKeyboard(
     event: KeyboardEvent<HTMLButtonElement>,
@@ -227,7 +297,8 @@ export function FootballTacticsPage({
       return
     event.preventDefault()
     setSelectedId(player.id)
-    const [x, y] = delta[event.key]
+    const [dx, dy] = delta[event.key]
+    const [x, y] = horizontal ? [dy, -dx] : [dx, dy]
     const moved = movePlayer([player], player.id, {
       x: player.x + x * (event.shiftKey ? 5 : 1),
       y: player.y + y * (event.shiftKey ? 5 : 1),
@@ -280,8 +351,18 @@ export function FootballTacticsPage({
     )
     setPlayers((current) =>
       movePlayer(current, active.id, {
-        x: active.player.x + ((event.clientX - active.x) / bounds.width) * 100,
-        y: active.player.y + ((event.clientY - active.y) / bounds.height) * 100,
+        x:
+          active.player.x +
+          (horizontal
+            ? (event.clientY - active.y) / bounds.height
+            : (event.clientX - active.x) / bounds.width) *
+            100,
+        y:
+          active.player.y +
+          (horizontal
+            ? -(event.clientX - active.x) / bounds.width
+            : (event.clientY - active.y) / bounds.height) *
+            100,
       }),
     )
   }
@@ -330,6 +411,8 @@ export function FootballTacticsPage({
         className={[
           'tactics-layout',
           fullscreen && 'tactics-layout--fullscreen',
+          streamingActive && 'tactics-layout--streaming',
+          !sidebarExpanded && 'tactics-layout--sidebar-collapsed',
         ]
           .filter(Boolean)
           .join(' ')}
@@ -350,28 +433,93 @@ export function FootballTacticsPage({
                     className={`tactics-team-swatch tactics-team-swatch--${team}`}
                     aria-hidden="true"
                   />
-                  <span title={squads[team]?.team?.name}>
-                    {teamName(team)}
-                    {squads[team]?.team?.name
-                      ? ' · ' + squads[team].team.name
-                      : ''}
-                  </span>
-                  <b>{formations[team]}</b>
+                  <button
+                    type="button"
+                    className="tactics-scoreboard-team-button"
+                    aria-label={
+                      squads[team]?.team?.name
+                        ? `${teamName(team)}: ${squads[team].team.name}`
+                        : teamName(team)
+                    }
+                    aria-haspopup="dialog"
+                    title={squads[team]?.team?.name}
+                    onClick={() => setTeamPicker(team)}
+                  >
+                    {squads[team]?.team?.logo && (
+                      <img
+                        className="tactics-team-crest"
+                        key={squads[team].team.logo}
+                        src={squads[team].team.logo}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        onError={(event) => {
+                          event.currentTarget.hidden = true
+                        }}
+                      />
+                    )}
+                    {squads[team]?.team?.name ?? teamName(team)}
+                    <CountryFlag country={squads[team]?.team?.country} />
+                  </button>
+                  <FormationPicker
+                    label={`${teamName(team)} ${copy.formation}`}
+                    value={formations[team]}
+                    onChange={(formation) => changeFormation(team, formation)}
+                  />
                 </span>
               ))}
           </div>
           <div className="tactics-field-frame">
             <div className="tactics-board-tools">
+              {!streamingActive && !sidebarExpanded && (
+                <button
+                  type="button"
+                  className="tactics-reset tactics-sidebar-collapse"
+                  ref={expandSidebar}
+                  aria-expanded={sidebarExpanded}
+                  aria-controls="tactics-editor-sidebar"
+                  onClick={() => setSidebarExpanded(!sidebarExpanded)}
+                >
+                  {language === 'en'
+                    ? sidebarExpanded
+                      ? 'Collapse sidebar'
+                      : 'Expand sidebar'
+                    : sidebarExpanded
+                      ? 'Paneli daralt'
+                      : 'Paneli genişlet'}
+                </button>
+              )}
               <button
                 type="button"
-                className="tactics-reset tactics-fullscreen-toggle"
-                aria-pressed={fullscreen}
-                aria-keyshortcuts="Alt+Enter"
-                onClick={() => void toggleFullscreen()}
+                className="tactics-reset tactics-streaming-toggle"
+                aria-pressed={streamingActive}
+                aria-keyshortcuts="S"
+                onClick={toggleStreaming}
               >
-                {fullscreen ? copy.exitFullscreen : copy.fullscreen}{' '}
-                <span aria-hidden="true">· Alt + Enter</span>
+                {language === 'en'
+                  ? streamingActive
+                    ? 'Exit streaming'
+                    : 'Streaming'
+                  : streamingActive
+                    ? 'Yayından çık'
+                    : 'Yayın modu'}
+                <span aria-hidden="true"> · S</span>
               </button>
+              <label className="tactics-stadium">
+                <span>{language === 'en' ? 'Stadium' : 'Stadyum'}</span>
+                <input
+                  aria-label={language === 'en' ? 'Stadium' : 'Stadyum'}
+                  value={stadium}
+                  maxLength={120}
+                  placeholder={
+                    language === 'en'
+                      ? 'Match venue'
+                      : 'Maçın oynanacağı stadyum'
+                  }
+                  onChange={(event) => {
+                    setStadium(event.target.value)
+                  }}
+                />
+              </label>
               <details className="tactics-board-settings">
                 <summary>{copy.boardSettings}</summary>{' '}
                 <div className="tactics-team-colors">
@@ -475,6 +623,7 @@ export function FootballTacticsPage({
                   modeIndicator={modeIndicator}
                   language={language}
                   pitchRef={pitchRef}
+                  horizontal={horizontal}
                   players={players}
                 >
                   <svg
@@ -506,6 +655,7 @@ export function FootballTacticsPage({
                           top: `${player.y}%`,
                         }}
                         aria-label={playerLabel(player)}
+                        aria-description={playerDetails(player)}
                         aria-pressed={player.id === selectedId}
                         data-slot={player.id}
                         data-team={player.team}
@@ -524,28 +674,34 @@ export function FootballTacticsPage({
                         onPointerCancel={(event) => finishDrag(event, true)}
                       >
                         <PlayerPortrait
+                          jersey={squads[player.team]?.team?.jersey}
                           photo={showPhotos ? player.photo : undefined}
                           name={player.name}
-                          number={player.number}
+                          number={shirtNumber(player)}
                           marker
                         />
-                        {player.name.trim() && (
-                          <span
-                            className="tactics-player-name"
-                            data-align={
-                              player.x < 18
+                        <span
+                          className="tactics-player-name"
+                          data-align={
+                            player.number === 1 &&
+                            player.y >= 8 &&
+                            player.y <= 92
+                              ? 'center'
+                              : player.y > 82
                                 ? 'left'
-                                : player.x > 82
+                                : player.y < 18
                                   ? 'right'
                                   : 'center'
-                            }
-                            data-above={player.y > 90 || undefined}
-                            title={player.name}
-                            aria-hidden="true"
-                          >
-                            {player.name}
+                          }
+                          data-above={player.x > 82 || undefined}
+                          title={player.name}
+                          aria-hidden="true"
+                        >
+                          {player.name}
+                          <span className="tactics-player-details">
+                            {playerDetails(player, true)}
                           </span>
-                        )}
+                        </span>
                       </button>
                     ))}
                 </TacticalPitch>
@@ -559,7 +715,22 @@ export function FootballTacticsPage({
             {copy.instructions}
           </p>
         </section>
-        <aside className="tactics-controls" aria-label={copy.kicker}>
+        <aside
+          id="tactics-editor-sidebar"
+          className="tactics-controls"
+          aria-label={copy.kicker}
+        >
+          {!streamingActive && (
+            <button
+              type="button"
+              className="tactics-reset tactics-sidebar-collapse"
+              aria-expanded={sidebarExpanded}
+              aria-controls="tactics-editor-sidebar"
+              onClick={() => setSidebarExpanded(false)}
+            >
+              {language === 'en' ? 'Collapse sidebar' : 'Paneli daralt'}
+            </button>
+          )}
           <section className="tactics-panel">
             <h2>{copy.kicker}</h2>
             {(['home', 'away'] as const).map((team) => (
@@ -700,18 +871,20 @@ export function FootballTacticsPage({
               language={language}
               label={teamName(team)}
               squad={squads[team]}
-              onLoad={(squad) => {
-                setRailSelection(null)
-                setSquads((current) => ({ ...current, [team]: squad }))
-                setPlayers((current) =>
-                  prefillSquad(current, team, formations[team], squad.players),
-                )
-              }}
+              onLoad={(squad) => loadSquad(team, squad)}
             />
           ))}
           <p className="tactics-hint">{copy.manual}</p>
           <p className="tactics-hint">{copy.session}</p>
         </aside>
+        {teamPicker && (
+          <TeamSearchDialog
+            language={language}
+            label={teamName(teamPicker)}
+            onLoad={(squad) => loadSquad(teamPicker, squad)}
+            onClose={() => setTeamPicker(null)}
+          />
+        )}
         {dragPreview && <DragPlayerPreview {...dragPreview} />}
         {pickerPlayer && (
           <PlayerPicker

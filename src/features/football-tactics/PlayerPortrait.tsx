@@ -1,18 +1,23 @@
 import { useState } from 'react'
 import { footballPhoto } from '../../shared/footballPhoto'
+import { footballAppearance } from '../../shared/footballAppearance'
 
 export function PlayerPortrait({
   photo,
   name,
   number,
   marker = false,
+  jersey,
 }: Readonly<{
   photo?: string
   name: string
   number?: number | null
   marker?: boolean
+  jersey?: string
 }>) {
-  const source = footballPhoto(photo)
+  const source =
+    (marker ? footballAppearance({ jersey }).jersey : undefined) ??
+    footballPhoto(photo)
   const [failed, setFailed] = useState<string>()
   const fallback =
     number ??

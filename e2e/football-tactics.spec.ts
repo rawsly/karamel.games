@@ -14,7 +14,7 @@ test('opens from home, moves both teams and preserves names through formation ch
   const home = page.locator('.tactics-player--home').nth(1)
   await home.focus()
   await page.keyboard.press('Shift+ArrowRight')
-  await expect(home).toHaveAttribute('style', /left: 25%/)
+  await expect(home).toHaveAttribute('style', /top: 73%/)
   await page.getByRole('textbox', { name: 'Player name' }).fill('My defender')
   await page
     .getByRole('combobox', { name: 'Home formation' })
@@ -115,10 +115,10 @@ test('supports touch dragging, cancellation and bounded keyboard movement', asyn
   await player.focus()
   for (let index = 0; index < 15; index++)
     await page.keyboard.press('Shift+ArrowLeft')
-  await expect(player).toHaveAttribute('style', /left: 4%/)
+  await expect(player).toHaveAttribute('style', /top: 96%/)
   for (let index = 0; index < 15; index++)
     await page.keyboard.press('Shift+ArrowUp')
-  await expect(player).toHaveAttribute('style', /top: 17%/)
+  await expect(player).toHaveAttribute('style', /left: 4%/)
   await context.close()
 })
 
@@ -144,7 +144,7 @@ test('shows manual names on both teams and keeps long labels inside the pitch on
       page
         .getByRole('button', { name: `${side} player ${number}, ${name}` })
         .locator('.tactics-player-name'),
-    ).toHaveText(name)
+    ).toContainText(name)
   }
   await page.screenshot({
     path: 'test-results/football-names-desktop.png',
@@ -179,5 +179,5 @@ test('shows manual names on both teams and keeps long labels inside the pitch on
     page
       .getByRole('button', { name: 'Home player 2', exact: true })
       .locator('.tactics-player-name'),
-  ).toHaveCount(0)
+  ).toHaveText('#2 · DF')
 })

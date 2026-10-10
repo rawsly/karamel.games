@@ -198,6 +198,9 @@ test('searches outside the squad explicitly and keeps custom players after selec
   let requests = 0
   await page.route('**/api/football/players?*', (route) => {
     requests++
+    expect(new URL(route.request().url()).searchParams.get('search')).toBe(
+      'Alex Example',
+    )
     return route.fulfill({
       json: {
         provider: 'API-Football',
@@ -220,8 +223,8 @@ test('searches outside the squad explicitly and keeps custom players after selec
     .getByRole('button', { name: 'Search all players', exact: true })
     .click()
   await dialog
-    .getByRole('searchbox', { name: 'Player surname' })
-    .fill('Example')
+    .getByRole('searchbox', { name: 'Player name or surname' })
+    .fill('Alex Example')
   expect(requests).toBe(0)
   await dialog
     .getByRole('button', { name: 'Search players', exact: true })
@@ -276,7 +279,7 @@ test('supports Turkish mobile wider search and disables an already assigned cust
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('button', { name: 'Tüm oyuncularda ara' }).click()
   await dialog
-    .getByRole('searchbox', { name: 'Oyuncunun soyadı' })
+    .getByRole('searchbox', { name: 'Oyuncunun adı veya soyadı' })
     .fill('Example')
   await dialog.getByRole('searchbox').press('Enter')
   await expect(
@@ -315,12 +318,8 @@ test('shows chosen teams on the board and supports colors and added presets on m
     name: 'Football tactics pitch',
     exact: true,
   })
-  await expect(board.locator('.tactics-scoreboard')).toContainText(
-    'Home · Fixture FC',
-  )
-  await expect(board.locator('.tactics-scoreboard')).toContainText(
-    'Away · Fixture FC',
-  )
+  await expect(board.locator('.tactics-scoreboard')).toContainText('Fixture FC')
+  await expect(board.locator('.tactics-scoreboard')).toContainText('Fixture FC')
   await page.getByText('Board settings', { exact: true }).click()
   await page.getByLabel('Home color', { exact: true }).fill('#0000ff')
   await page.getByLabel('Away color', { exact: true }).fill('#ffffff')

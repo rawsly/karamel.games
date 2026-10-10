@@ -8,6 +8,52 @@ const body = {
   team: { id: 645, name: 'Team' },
   players: [{ id: 1, name: 'Keeper', number: null, position: 'Goalkeeper' }],
 }
+it('preserves team identity and stadium metadata', () => {
+  const team = {
+    id: 645,
+    name: 'Team',
+    country: 'Turkey',
+    logo: 'https://media.api-sports.io/football/teams/645.png',
+    stadium: 'Example Stadium',
+  }
+  expect(parseClubs({ teams: [team] })[0]).toEqual(team)
+  expect(parseSquad({ ...body, team }).team).toEqual(team)
+  expect(
+    parseSquad({
+      ...body,
+      team: {
+        ...team,
+        logo: 'https://evil.example/crest.png',
+        stadium: 'x'.repeat(121),
+      },
+    }).team,
+  ).toEqual({ id: team.id, name: team.name, country: team.country })
+})
+it('preserves validated team appearance and drops unsafe values', () => {
+  expect(
+    parseSquad({
+      ...body,
+      team: {
+        ...body.team,
+        colors: { primary: '#ffcc00' },
+        jersey: 'https://media.api-sports.io/football/jerseys/645.png',
+      },
+    }).team,
+  ).toMatchObject({
+    colors: { primary: '#ffcc00' },
+    jersey: 'https://media.api-sports.io/football/jerseys/645.png',
+  })
+  expect(
+    parseSquad({
+      ...body,
+      team: {
+        ...body.team,
+        colors: { primary: 'red; background:url(x)' },
+        jersey: 'https://evil.example/kit.png',
+      },
+    }).team,
+  ).toEqual(body.team)
+})
 it('retains safe provider photos and ignores arbitrary image URLs', () => {
   const photo = 'https://media.api-sports.io/football/players/1.png'
   for (const [input, expected] of [

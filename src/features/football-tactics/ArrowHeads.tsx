@@ -7,11 +7,13 @@ export function ArrowHeads({
   draft,
   selected,
   metrics,
+  scale = 1,
 }: Readonly<{
   arrows: readonly (Arrow & { id: number })[]
   draft: Arrow | null
   selected: number | null
   metrics: ReturnType<typeof useArrowMetrics>
+  scale?: number
 }>) {
   function head(arrow: Arrow, key: number | string, active = false) {
     const end = attachedEnd(arrow, metrics)
@@ -29,7 +31,7 @@ export function ArrowHeads({
         key={key}
         className="tactics-arrowhead"
         d="M-3.6 -1.8L0 0L-3.6 1.8Z"
-        transform={`translate(${x} ${y}) rotate(${angle})`}
+        transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}
         fill={active ? '#ffe76a' : '#fff9ed'}
       />
     )

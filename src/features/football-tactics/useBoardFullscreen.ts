@@ -8,6 +8,7 @@ import {
 
 export function useBoardFullscreen(
   workspace: RefObject<HTMLDivElement | null>,
+  onStreaming?: () => void,
 ) {
   const [fullscreen, setFullscreen] = useState(false)
   const pending = useRef(false)
@@ -57,18 +58,19 @@ export function useBoardFullscreen(
     if (
       event.target instanceof Element &&
       event.target.closest(
-        'input,textarea,select,[contenteditable]:not([contenteditable="false"])',
+        'input,textarea,select,[role="menu"],[contenteditable]:not([contenteditable="false"])',
       )
     )
       return
     if (
-      event.altKey &&
-      event.key === 'Enter' &&
+      event.key.toLowerCase() === 's' &&
+      !event.altKey &&
       !event.ctrlKey &&
-      !event.metaKey
+      !event.metaKey &&
+      onStreaming
     ) {
       event.preventDefault()
-      void toggle()
+      onStreaming()
     } else if (event.key === 'Escape' && fullscreen) {
       event.preventDefault()
       void toggle()
@@ -104,7 +106,7 @@ export function useBoardFullscreen(
     }
     document.body.style.overflow = 'hidden'
     workspace.current
-      ?.querySelector<HTMLElement>('.tactics-fullscreen-toggle')
+      ?.querySelector<HTMLElement>('.tactics-streaming-toggle')
       ?.focus({ preventScroll: true })
     return () => {
       document.body.style.overflow = previous

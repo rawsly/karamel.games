@@ -1,5 +1,10 @@
 import { normalizeFootballNames } from '../../shared/footballText'
 import { footballPhoto } from '../../shared/footballPhoto'
+import { footballTeam, type TeamDetails } from '../../shared/footballTeam'
+import {
+  footballAppearance,
+  type TeamAppearance,
+} from '../../shared/footballAppearance'
 export type SquadPlayer = Readonly<{
   id: number
   name: string
@@ -7,13 +12,15 @@ export type SquadPlayer = Readonly<{
   position: string
   photo?: string
 }>
-export type Club = Readonly<{ id: number; name: string; country: string }>
+export type Club = Readonly<
+  { id: number; name: string; country: string } & TeamDetails
+>
 export type Squad = Readonly<{
   provider: 'API-Football'
   fetchedAt: string
   cached: boolean
   stale?: boolean
-  team: { id: number; name: string } | null
+  team: ({ id: number; name: string } & TeamAppearance & TeamDetails) | null
   players: SquadPlayer[]
 }>
 export class SquadError extends Error {
@@ -44,7 +51,12 @@ export function parseClubs(data: unknown): Club[] {
       typeof club.country !== 'string'
     )
       throw new SquadError('upstream_failed')
-    return { id: club.id, name: club.name, country: club.country }
+    return {
+      id: club.id,
+      name: club.name,
+      country: club.country,
+      ...footballTeam(club),
+    }
   })
 }
 export function parseSquad(data: unknown): Squad {
@@ -76,7 +88,12 @@ export function parseSquad(data: unknown): Squad {
     team:
       team === null
         ? null
-        : { id: team.id as number, name: team.name as string },
+        : {
+            id: team.id as number,
+            name: team.name as string,
+            ...footballAppearance(team),
+            ...footballTeam(team),
+          },
     players,
   }
 }

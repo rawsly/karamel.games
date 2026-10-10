@@ -4,6 +4,26 @@ import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 import { TacticalPitch } from './TacticalPitch'
 
+it('clears arrows with C and supports undo without intercepting typing or copy', async () => {
+  const user = userEvent.setup()
+  render(
+    <TacticalPitch language="en" pitchRef={createRef<HTMLDivElement>()}>
+      <input aria-label="Name" />
+    </TacticalPitch>,
+  )
+  await user.keyboard('a')
+  await drawArrow(user)
+  await user.type(screen.getByRole('textbox', { name: 'Name' }), 'c')
+  expect(document.querySelectorAll('.tactics-arrow-line')).toHaveLength(1)
+  await user.click(screen.getByRole('button', { name: 'Draw arrows' }))
+  await user.keyboard('{Control>}c{/Control}')
+  expect(document.querySelectorAll('.tactics-arrow-line')).toHaveLength(1)
+  await user.keyboard('c')
+  expect(document.querySelectorAll('.tactics-arrow-line')).toHaveLength(0)
+  await user.keyboard('{Control>}z{/Control}')
+  expect(document.querySelectorAll('.tactics-arrow-line')).toHaveLength(1)
+})
+
 it('collapses guidance and removes coordinate entry', async () => {
   const user = userEvent.setup()
   render(

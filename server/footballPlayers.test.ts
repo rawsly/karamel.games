@@ -19,6 +19,52 @@ const reply = () =>
     }),
   )
 describe('player profile search', () => {
+  it('searches full names using a shared surname page and filters the given name', async () => {
+    const upstream = vi.fn().mockImplementation(
+      () =>
+        new Response(
+          JSON.stringify({
+            errors: [],
+            paging: { current: 1, total: 1 },
+            response: [
+              {
+                player: {
+                  id: 77,
+                  name: 'A. Example',
+                  firstname: 'Alex',
+                  lastname: 'Example',
+                },
+              },
+              {
+                player: {
+                  id: 78,
+                  name: 'B. Example',
+                  firstname: 'Ben',
+                  lastname: 'Example',
+                },
+              },
+            ],
+          }),
+        ),
+    )
+    const service = createFootballService({ key: 'key', fetcher: upstream })
+    try {
+      const result = await service.get(
+        '/api/football/players?search=Alex%20Example',
+      )
+      expect(result.body.players).toEqual([
+        { id: 77, name: 'Alex Example', number: null, position: '' },
+      ])
+      expect(upstream.mock.calls[0][0]).toContain('search=example&page=1')
+      expect(
+        (await service.get('/api/football/players?search=Ben%20Example')).body
+          .players,
+      ).toEqual([{ id: 78, name: 'Ben Example', number: null, position: '' }])
+      expect(upstream).toHaveBeenCalledTimes(1)
+    } finally {
+      service.close()
+    }
+  })
   it('normalizes profiles and caches each page using the shared budget', async () => {
     const upstream = vi.fn().mockImplementation(reply)
     const service = createFootballService({

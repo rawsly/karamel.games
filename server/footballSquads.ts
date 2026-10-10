@@ -1,5 +1,7 @@
 import { normalizeFootballNames } from '../src/shared/footballText.ts'
 import { footballPhoto } from '../src/shared/footballPhoto.ts'
+import { footballAppearance } from '../src/shared/footballAppearance.ts'
+import { footballTeam } from '../src/shared/footballTeam.ts'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { createFootballStore } from './footballStore.ts'
 import { observeRequest, requestRoute, type ServerLogger } from './logging.ts'
@@ -84,7 +86,7 @@ export function createFootballService(options: Options = {}) {
     throw new Error('Invalid football cache configuration')
   }
 
-  async function get(path: string, requestId?: string): Promise<Result> {
+  async function getRaw(path: string, requestId?: string): Promise<Result> {
     const route = requestRoute(path)
     function diagnostic(
       reason: NonNullable<Parameters<ServerLogger['warn']>[1]>['reason'],
@@ -153,7 +155,7 @@ export function createFootballService(options: Options = {}) {
     target.searchParams.set(
       parameter,
       searches
-        ? value
+        ? (isPlayerSearch ? value.split(/\s+/).at(-1)! : value)
             .toLocaleLowerCase('en-US')
             .normalize('NFD')
             .replace(/\p{M}/gu, '')
@@ -163,7 +165,8 @@ export function createFootballService(options: Options = {}) {
     if (isPlayerSearch) target.searchParams.set('page', page)
     const key = target.toString()
     const time = now()
-    const saved = store.read(key)
+    const cacheKey = isPlayerSearch ? `profiles-full-name-v1:${key}` : key
+    const saved = store.read(cacheKey)
     const fallback = (failure: Result): Result => {
       if (saved) diagnostic('stale_cache', 200)
       return saved
@@ -262,6 +265,13 @@ export function createFootballService(options: Options = {}) {
               return {
                 id: id(team.id),
                 name: text(team.name),
+                ...footballTeam({
+                  ...team,
+                  stadium:
+                    record(item).venue && typeof record(item).venue === 'object'
+                      ? record(record(item).venue).name
+                      : undefined,
+                }),
                 country:
                   typeof team.country === 'string' ? text(team.country) : '',
               }
@@ -288,7 +298,15 @@ export function createFootballService(options: Options = {}) {
               ids.add(playerId)
               return {
                 id: playerId,
-                name: text(player.name),
+                name:
+                  typeof player.firstname === 'string' &&
+                  player.firstname.trim() &&
+                  typeof player.lastname === 'string' &&
+                  player.lastname.trim()
+                    ? text(
+                        `${player.firstname.trim()} ${player.lastname.trim()}`,
+                      )
+                    : text(player.name),
                 photo: footballPhoto(player.photo),
                 number: null,
                 position: '',
@@ -332,7 +350,12 @@ export function createFootballService(options: Options = {}) {
           })
           body = {
             ...base,
-            team: { id: id(team.id), name: text(team.name) },
+            team: {
+              id: id(team.id),
+              name: text(team.name),
+              ...footballAppearance(team),
+              ...footballTeam(team),
+            },
             players,
           }
         }
@@ -352,7 +375,7 @@ export function createFootballService(options: Options = {}) {
           return fallback(error(502, 'upstream_failed'))
         }
         body = normalizeFootballNames(body) as Record<string, unknown>
-        store.save(key, body, now(), now() + (empty ? 3600000 : ttl))
+        store.save(cacheKey, body, now(), now() + (empty ? 3600000 : ttl))
         diagnostic('provider_success', 200, response.status)
         return result
       } catch {
@@ -402,6 +425,41 @@ export function createFootballService(options: Options = {}) {
     })
     response.end(JSON.stringify(result.body))
     return true
+  }
+  async function get(path: string, requestId?: string): Promise<Result> {
+    const result = await getRaw(path, requestId)
+    const url = new URL(path, 'http://local')
+    const normalize = (value: string) =>
+      value
+        .toLocaleLowerCase('en-US')
+        .normalize('NFD')
+        .replace(/\p{M}/gu, '')
+        .replace(/ı/g, 'i')
+    const tokens = normalize(
+      url.searchParams.get('search')?.trim() ?? '',
+    ).split(/\s+/)
+    if (
+      url.pathname !== '/api/football/players' ||
+      tokens.length < 2 ||
+      result.status !== 200 ||
+      !Array.isArray(result.body.players)
+    )
+      return result
+    return {
+      ...result,
+      body: {
+        ...result.body,
+        players: result.body.players.filter((value: unknown) => {
+          const player = record(value)
+          return (
+            typeof player.name === 'string' &&
+            tokens.every((token) =>
+              normalize(player.name as string).includes(token),
+            )
+          )
+        }),
+      },
+    }
   }
   return { get, handle, close: store.close }
 }

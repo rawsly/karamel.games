@@ -44,7 +44,7 @@ test('keeps attached heads on the outline when resizing to mobile and fullscreen
   await checkOutline()
   await page.setViewportSize({ width: 390, height: 844 })
   await checkOutline()
-  await page.keyboard.press('Alt+Enter')
+  await page.keyboard.press('s')
   await checkOutline()
 })
 
@@ -85,11 +85,10 @@ test('anchors to players, follows movement and supports detaching and undo', asy
     4,
   )
   const tip = await head.evaluate((element) => {
-    const point = (element as SVGGraphicsElement).getCTM()!
+    const point = (element as SVGGraphicsElement).getScreenCTM()!
     return { x: point.e, y: point.f }
   })
-  const bounds = await page.locator('.tactics-pitch').boundingBox()
-  expect(tip.x).toBeCloseTo(b.x - bounds!.x, 0)
+  expect(tip.x).toBeCloseTo(b.x + b.width / 2, 0)
   const original = await line.getAttribute('x1')
   // Attached handles are offset so the player's center remains draggable.
   const marker = await start.boundingBox()
@@ -105,9 +104,7 @@ test('anchors to players, follows movement and supports detaching and undo', asy
     { steps: 5 },
   )
   await page.mouse.up()
-  expect(Number(await line.getAttribute('x1'))).toBeGreaterThan(
-    Number(original),
-  )
+  expect(Number(await line.getAttribute('x1'))).toBeLessThan(Number(original))
   await end.focus()
   await page.keyboard.press('Shift+ArrowUp')
   const movedHead = (await head.getAttribute('transform'))!.match(
@@ -127,8 +124,8 @@ test('anchors to players, follows movement and supports detaching and undo', asy
   await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2)
   await page.mouse.down()
   await page.mouse.move(
-    pitch.x + pitch.width * 0.9,
-    pitch.y + pitch.height * 0.5,
+    pitch.x + pitch.width * 0.7,
+    pitch.y + pitch.height * 0.1,
     { steps: 5 },
   )
   await page.mouse.up()

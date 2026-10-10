@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { Language } from '../../i18n/language'
 import { squadCopy } from './squadCopy'
+import { CountryFlag } from './CountryFlag'
 import {
   parseClubs,
   parseSquad,
@@ -102,7 +103,11 @@ export function TeamSearchDialog({
         const result = parseSquad(data)
         if (result.team && result.team.id !== task.id)
           throw new SquadError('upstream_failed')
-        onLoad(result)
+        const club = clubs?.find((club) => club.id === task.id)
+        onLoad({
+          ...result,
+          team: result.team ? { ...club, ...result.team } : null,
+        })
         onClose()
       }
     } catch (failure) {
@@ -230,13 +235,27 @@ export function TeamSearchDialog({
                   <button
                     type="button"
                     disabled={loading}
+                    aria-label={`${club.name}${club.country ? ' · ' + club.country : ''}`}
                     onClick={() => void run({ kind: 'squad', id: club.id })}
                   >
-                    <span>{club.name}</span>{' '}
+                    {club.logo && (
+                      <img
+                        className="tactics-team-crest"
+                        src={club.logo}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        onError={(event) => {
+                          event.currentTarget.hidden = true
+                        }}
+                      />
+                    )}
+                    <span className="tactics-club-name">{club.name}</span>
                     {club.country && (
                       <span className="tactics-club-country">
-                        {' '}
-                        · {club.country}
+                        <CountryFlag country={club.country} />
+                        <span className="tactics-club-country-name">
+                          {club.country}
+                        </span>
                       </span>
                     )}
                   </button>

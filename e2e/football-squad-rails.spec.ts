@@ -8,7 +8,7 @@ test('gives wide side lists enough space and stacks them when the board would be
   await loadSquad(page, 'Alexandros Konstantinos Papadopoulos')
   await expect(
     page.locator('.tactics-scoreboard .tactics-board-team').first(),
-  ).toContainText('Home')
+  ).toContainText('Fixture FC')
   await expect(
     page.locator('.tactics-scoreboard .tactics-board-team').last(),
   ).toContainText('Away')
@@ -31,7 +31,7 @@ test('gives wide side lists enough space and stacks them when the board would be
   await page.getByRole('combobox').first().selectOption('tr')
   await expect(
     page.locator('.tactics-scoreboard .tactics-board-team').first(),
-  ).toContainText('Ev sahibi')
+  ).toContainText('Fixture FC')
   await expect(
     page.locator('.tactics-scoreboard .tactics-board-team').last(),
   ).toContainText('Deplasman')
@@ -147,7 +147,7 @@ test('shows portraits in rails, picker and board with a failed-image fallback', 
   )
   await keeper.locator('img').dispatchEvent('error')
   await expect(keeper.locator('img')).toHaveCount(0)
-  await expect(keeper.locator('.tactics-portrait')).toHaveText('1')
+  await expect(keeper.locator('.tactics-portrait')).toHaveText('18')
   await page.getByRole('textbox', { name: 'Player name' }).fill('Manual')
   await expect(keeper.locator('img')).toHaveCount(0)
 })
