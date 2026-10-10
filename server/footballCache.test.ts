@@ -5,7 +5,25 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { createFootballService } from './footballSquads.ts'
+import { createFootballStore } from './footballStore.ts'
 const directories: string[] = []
+it('retains team details when a squad refresh has fewer fields', () => {
+  const store = createFootballStore()
+  try {
+    const team = {
+      id: 645,
+      name: 'Galatasaray',
+      country: 'Turkey',
+      logo: 'https://media.api-sports.io/football/teams/645.png',
+      stadium: 'Home Stadium',
+    }
+    store.save('search', { teams: [team] }, 0, 1000)
+    store.save('squad', { team: { id: team.id, name: team.name } }, 1, 1000)
+    expect(store.search('Gala').teams).toEqual([team])
+  } finally {
+    store.close()
+  }
+})
 afterEach(() => {
   for (const dir of directories.splice(0))
     rmSync(dir, { recursive: true, force: true })
@@ -221,7 +239,15 @@ describe('persistent football cache', () => {
         reply({
           errors: [],
           response: [
-            { team: { id: 646, name: 'Galactic', country: 'Turkey' } },
+            {
+              team: {
+                id: 646,
+                name: 'Galactic',
+                country: 'Turkey',
+                logo: 'https://media.api-sports.io/football/teams/646.png',
+              },
+              venue: { name: 'Example Stadium' },
+            },
           ],
         }),
       ),
@@ -240,7 +266,15 @@ describe('persistent football cache', () => {
       expect(
         (await second.get('/api/football/teams?search=gala&scope=provider'))
           .body,
-      ).toMatchObject({ teams: [{ id: 646 }] })
+      ).toMatchObject({
+        teams: [
+          {
+            id: 646,
+            logo: 'https://media.api-sports.io/football/teams/646.png',
+            stadium: 'Example Stadium',
+          },
+        ],
+      })
       expect(fetcher).toHaveBeenCalledTimes(2)
     } finally {
       second.close?.()

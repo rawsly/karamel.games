@@ -12,6 +12,49 @@ const squad = {
   ],
 }
 
+test('applies optional team colors and jerseys with safe image fallback', async ({
+  page,
+}) => {
+  const jersey = 'https://media.api-sports.io/football/jerseys/645.png'
+  await page.route('**/api/football/teams?*', (route) =>
+    route.fulfill({
+      json: { teams: [{ id: 645, name: 'Galatasaray', country: 'Turkey' }] },
+    }),
+  )
+  await page.route('**/api/football/squad?*', (route) =>
+    route.fulfill({
+      json: {
+        ...squad,
+        team: { ...squad.team, colors: { primary: '#ffcc00' }, jersey },
+      },
+    }),
+  )
+  await page.route(jersey, (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="gold"/></svg>',
+    }),
+  )
+  await page.goto('/football-tactics')
+  await page.getByRole('combobox').first().selectOption('en')
+  await page
+    .getByRole('region', { name: 'Home squad', exact: true })
+    .getByRole('button', { name: 'Choose team' })
+    .click()
+  await page.getByRole('searchbox', { name: 'Team search' }).fill('Gala')
+  await page.getByRole('button', { name: /Galatasaray.*Turkey/ }).click()
+  const marker = page.getByRole('button', {
+    name: 'Home player 1, Test Keeper',
+    exact: true,
+  })
+  await expect(marker).toHaveCSS('background-color', 'rgb(255, 204, 0)')
+  await expect(marker.locator('img')).toHaveAttribute('src', jersey)
+  await marker
+    .locator('img')
+    .evaluate((image) => image.dispatchEvent(new Event('error')))
+  await expect(marker.locator('.tactics-portrait')).toHaveText('1')
+})
+
 test('searches and fetches a squad, assigns a player without moving markers, and keeps teams independent', async ({
   page,
 }) => {
@@ -29,7 +72,7 @@ test('searches and fetches a squad, assigns a player without moving markers, and
   await home.getByRole('button', { name: 'Choose team' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('searchbox', { name: 'Team search' }).fill('Gala')
-  await dialog.getByRole('button', { name: 'Galatasaray · Turkey' }).click()
+  await dialog.getByRole('button', { name: /Galatasaray.*Turkey/ }).click()
   await expect(dialog).toBeHidden()
   await expect(home.getByRole('button', { name: 'Change team' })).toBeFocused()
   await expect(home).toContainText('API-Football')
@@ -105,7 +148,7 @@ test('reports empty results, unavailable squads and retries without losing the e
   await dialog.getByRole('searchbox', { name: 'Team search' }).fill('Gala')
   await expect(dialog).toContainText('No teams found')
   await dialog.getByRole('searchbox').fill('Galat')
-  await dialog.getByRole('button', { name: 'Galatasaray · Turkey' }).click()
+  await dialog.getByRole('button', { name: /Galatasaray.*Turkey/ }).click()
   await expect(dialog).toContainText('Squad service is unavailable')
   await expect(page.locator('.tactics-player')).toHaveCount(22)
   await dialog.getByRole('button', { name: 'Retry' }).click()
@@ -138,7 +181,7 @@ test('offers wider search and labels stale saved squads in both languages', asyn
   await expect(dialog).toContainText('Saved teams')
   await dialog.getByRole('button', { name: 'Search more teams' }).click()
   await expect.poll(() => wider).toBe(true)
-  await dialog.getByRole('button', { name: 'Galatasaray · Turkey' }).click()
+  await dialog.getByRole('button', { name: /Galatasaray.*Turkey/ }).click()
   await expect(home).toContainText('Older saved squad')
   await expect(home).toContainText('Last fetched')
   await page.getByRole('combobox').first().selectOption('tr')
@@ -170,7 +213,7 @@ test('popup waits for typing, contains keyboard focus and closes on Escape witho
   expect(searches).toBe(0)
   await input.pressSequentially('latasaray', { delay: 40 })
   await expect(
-    dialog.getByRole('button', { name: 'Galatasaray · Turkey' }),
+    dialog.getByRole('button', { name: /Galatasaray.*Turkey/ }),
   ).toBeVisible()
   expect(searches).toBe(1)
   await input.press('Enter')
@@ -195,7 +238,7 @@ test('popup waits for typing, contains keyboard focus and closes on Escape witho
   const mobile = page.getByRole('dialog', { name: 'Deplasman Takım arama' })
   await mobile.getByRole('searchbox').fill('Gala')
   await expect(
-    mobile.getByRole('button', { name: 'Galatasaray · Turkey' }),
+    mobile.getByRole('button', { name: /Galatasaray.*Turkey/ }),
   ).toBeVisible()
   const box = (await mobile.boundingBox())!
   expect(box.x).toBeGreaterThanOrEqual(0)

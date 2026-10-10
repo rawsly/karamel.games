@@ -455,8 +455,8 @@
 .tactics-player {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   border: 2px solid #2d1b29;
   box-shadow: 0 3px 0 rgb(0 0 0 / 25%);
   font-size: 16px;
@@ -689,6 +689,7 @@
   }
 }
 .tactics-player-name {
+  text-align: center;
   position: absolute;
   top: calc(100% + 6px);
   left: 50%;
@@ -764,8 +765,32 @@
   overflow: visible;
 }
 .tactics-search-dialog .tactics-club-results button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
   padding: 14px;
   border-radius: 12px;
+}
+.tactics-search-dialog .tactics-club-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.tactics-search-dialog :is(.tactics-club-name, .tactics-club-country-name) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tactics-search-dialog .tactics-club-country {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 45%;
+}
+.tactics-search-dialog .tactics-country-flag {
+  flex-shrink: 0;
 }
 .tactics-club-results button:hover {
   background: #e3f6eb;
@@ -796,8 +821,8 @@
     transform: translate(-50%, -50%);
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
     background: var(--team-color, #ffe76a);
     border: 2px solid #2d1b29;
     border-radius: 50%;
@@ -889,4 +914,376 @@
 .tactics-player-dialog button[aria-pressed='true'] {
   background: #a8ebcf;
   border-width: 2px;
+}
+.tactics-layout:not(.tactics-layout--streaming) .tactics-pitch-roster {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.tactics-layout:not(.tactics-layout--streaming) .tactics-rail-pitch {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  position: relative;
+  aspect-ratio: 105 / 68;
+}
+.tactics-layout:not(.tactics-layout--streaming) .tactics-squad-rail {
+  grid-column: auto;
+  grid-row: 2;
+}
+.tactics-layout:not(.tactics-layout--streaming) .tactics-pitch {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(100% * 68 / 105);
+  max-width: none;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.tactics-layout:not(.tactics-layout--streaming) .tactics-player {
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+.tactics-layout--streaming {
+  display: block;
+  padding: 8px;
+  background: #153c30;
+}
+.tactics-layout--streaming .tactics-controls,
+.tactics-layout--streaming .tactics-squad-rail,
+.tactics-layout--streaming .tactics-board-settings,
+.tactics-layout--streaming .tactics-fullscreen-toggle,
+.tactics-layout--streaming .tactics-instructions {
+  display: none;
+}
+.tactics-layout--streaming .tactics-board {
+  border: 0;
+  box-shadow: none;
+}
+.tactics-layout--streaming .tactics-board-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0;
+}
+.tactics-layout--streaming .tactics-streaming-toggle {
+  width: auto;
+  color: #153c30;
+  margin-top: 0;
+}
+.tactics-layout--streaming .tactics-field-frame {
+  padding: 8px 16px;
+}
+.tactics-layout--streaming .tactics-pitch-roster {
+  display: block;
+}
+.tactics-layout--streaming .tactics-rail-pitch {
+  position: relative;
+  height: max(120px, calc(100dvh - var(--streaming-chrome, 180px)));
+}
+.tactics-layout--streaming .tactics-pitch {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(
+    calc(100dvh - var(--streaming-chrome, 180px)),
+    calc((100vw - 64px) * 68 / 105)
+  );
+  max-width: none;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.tactics-layout--streaming .tactics-player {
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.tactics-layout--fullscreen {
+  --fullscreen-target: 56px;
+  --fullscreen-text: 18px;
+  --streaming-chrome: 240px;
+}
+.tactics-layout--fullscreen
+  :is(
+    button:not(.tactics-player),
+    select,
+    input[type='text'],
+    input[type='search'],
+    summary
+  ) {
+  min-height: var(--fullscreen-target);
+  font-size: var(--fullscreen-text);
+  padding: 12px 16px;
+}
+.tactics-layout--fullscreen
+  :is(.tactics-panel label, .tactics-scoreboard, .tactics-player-name) {
+  font-size: var(--fullscreen-text);
+}
+.tactics-layout--fullscreen .tactics-player-name {
+  font-size: 14px;
+  max-width: 120px;
+}
+.tactics-layout--fullscreen .tactics-hint {
+  font-size: 16px;
+}
+.tactics-layout--fullscreen .tactics-player {
+  width: var(--fullscreen-target);
+  height: var(--fullscreen-target);
+  font-size: 20px;
+}
+.tactics-layout--fullscreen input[type='checkbox'] {
+  width: 28px;
+  height: 28px;
+}
+.tactics-layout--fullscreen input[type='color'] {
+  width: var(--fullscreen-target);
+  height: var(--fullscreen-target);
+}
+.tactics-layout--fullscreen .tactics-checkbox {
+  min-height: var(--fullscreen-target);
+}
+@media (min-width: 900px) {
+  .tactics-layout--fullscreen:not(.tactics-layout--streaming) {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+}
+@media (max-width: 600px), (max-height: 500px) {
+  .tactics-layout--fullscreen {
+    --fullscreen-target: 48px;
+    --fullscreen-text: 16px;
+    --streaming-chrome: 220px;
+  }
+  .tactics-layout--fullscreen
+    :is(
+      button:not(.tactics-player),
+      select,
+      input[type='text'],
+      input[type='search'],
+      summary
+    ) {
+    padding: 8px 12px;
+  }
+}
+.tactics-page .tactics-layout .tactics-streaming-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 105;
+  width: auto;
+  height: 52px;
+  min-height: 52px;
+  padding: 10px 16px;
+  margin: 0;
+  font-size: 16px;
+  color: #153c30;
+  box-shadow: 0 3px 12px #0004;
+}
+.tactics-page .tactics-layout--streaming .tactics-streaming-toggle {
+  background: #2d1b29;
+  color: #ffffff;
+  border-color: #ffffff;
+}
+.tactics-layout--streaming .tactics-board-tools {
+  height: auto;
+  margin-bottom: 12px;
+}
+.tactics-layout--streaming .tactics-player {
+  width: 80px;
+  height: 80px;
+}
+.tactics-layout--streaming :is(.tactics-arrow-line, .tactics-arrow-draft) {
+  stroke-width: 0.45;
+}
+@media (max-width: 600px), (max-height: 500px) {
+  .tactics-layout--streaming .tactics-player {
+    width: 64px;
+    height: 64px;
+  }
+}
+@media (max-width: 480px) {
+  .tactics-layout--streaming .tactics-player > .tactics-portrait {
+    width: 56px;
+    height: 56px;
+  }
+}
+.tactics-scoreboard-team-button,
+.tactics-scoreboard-formation {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: inherit;
+  background: transparent;
+  color: #fff9ed;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 900;
+  cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
+}
+.tactics-scoreboard-team-button {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tactics-scoreboard-formation {
+  flex-shrink: 0;
+}
+.tactics-layout--streaming
+  :is(.tactics-scoreboard-team-button, .tactics-scoreboard-formation):hover {
+  background: #ffffff18;
+  border-color: #ffffff66;
+}
+@media (max-width: 600px) {
+  .tactics-layout--streaming {
+    --streaming-chrome: 320px;
+  }
+  .tactics-board-team {
+    max-width: 100%;
+    flex-basis: 100%;
+  }
+  .tactics-scoreboard-team-button {
+    flex: 1;
+    text-align: left;
+  }
+  .tactics-scoreboard-formation {
+    width: 130px;
+  }
+}
+.tactics-formation-picker {
+  position: relative;
+  flex-shrink: 0;
+}
+.tactics-page .tactics-formation-picker .tactics-scoreboard-formation {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #ffffff40;
+  background: #ffffff0d;
+}
+.tactics-formation-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 110;
+  display: grid;
+  width: 170px;
+  max-height: min(320px, calc(100dvh - 150px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  gap: 4px;
+  background: #153c30;
+  color: #fff9ed;
+  border: 1px solid #a8ebcf;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px #0006;
+}
+.tactics-page .tactics-formation-menu button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 16px;
+  font-weight: 800;
+  background: transparent;
+  color: #fff9ed;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.tactics-page .tactics-formation-menu button[aria-checked='true'] {
+  background: #a8ebcf;
+  color: #153c30;
+}
+.tactics-page .tactics-formation-menu button:hover {
+  background: #356b51;
+  color: #fff9ed;
+}
+.tactics-formation-chevron {
+  flex-shrink: 0;
+}
+.tactics-scoreboard-formation[aria-expanded='true'] .tactics-formation-chevron {
+  transform: rotate(180deg);
+}
+.tactics-page .tactics-layout--streaming .tactics-clear-arrows {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  z-index: 105;
+  min-height: 48px;
+  padding: 10px 14px;
+  font-size: 16px;
+  font-weight: 900;
+  background: #153c30;
+  color: #fff9ed;
+  border: 1px solid #a8ebcf;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.tactics-clear-arrows:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.tactics-layout--sidebar-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tactics-layout--sidebar-collapsed .tactics-controls {
+  display: none;
+}
+.tactics-board-tools .tactics-sidebar-collapse {
+  width: auto;
+  min-height: 44px;
+  margin-top: 0;
+  color: #153c30;
+}
+.tactics-controls > .tactics-sidebar-collapse {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-top: 0;
+  color: #153c30;
+}
+.tactics-team-crest {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.tactics-scoreboard-team-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.tactics-stadium {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 0;
+  flex: 1 1 260px;
+  min-width: 0;
+  color: #fff9ed;
+  font-weight: 800;
+}
+.tactics-stadium input {
+  min-width: 0;
+  width: min(280px, 70%);
+  min-height: 44px;
+  border: 1px solid #d5eddb;
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: #153c30;
+  color: #fff9ed;
+  font: inherit;
+}
+.tactics-player-details {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10px;
+  color: #d5eddb;
+}
+.tactics-layout--streaming .tactics-stadium {
+  order: -1;
+  margin-right: auto;
+}
+.tactics-country-flag {
+  width: 24px;
+  height: 18px;
+  object-fit: contain;
+  vertical-align: middle;
 }

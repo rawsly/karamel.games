@@ -2,6 +2,16 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { PlayerPortrait } from './PlayerPortrait'
 
+it('uses team jerseys for pitch markers and falls back when they fail', () => {
+  const jersey = 'https://media.api-sports.io/football/jerseys/645.png'
+  const { container } = render(
+    <PlayerPortrait name="Keeper" number={1} jersey={jersey} marker />,
+  )
+  expect(container.querySelector('img')).toHaveAttribute('src', jersey)
+  fireEvent.error(container.querySelector('img')!)
+  expect(screen.getByText('1')).toBeInTheDocument()
+})
+
 it('falls back on image errors and retries when a different player is selected', () => {
   const photo = 'https://media.api-sports.io/football/players/1.png'
   const { container, rerender } = render(

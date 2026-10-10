@@ -17,16 +17,17 @@ test('moves and reshapes arrows, cancels touch edits and deletes with Delete', a
     bounds = await page.locator('.tactics-pitch').boundingBox()
   if (!bounds) throw Error('Missing pitch')
   const before = await line.getAttribute('x1')
-  await page.mouse.move(
-    bounds.x + bounds.width * 0.45,
-    bounds.y + bounds.height * 0.5,
-  )
+  const midpoint = await line.evaluate((element) => {
+    const line = element as SVGLineElement
+    const point = new DOMPoint(
+      (line.x1.baseVal.value + line.x2.baseVal.value) / 2,
+      (line.y1.baseVal.value + line.y2.baseVal.value) / 2,
+    ).matrixTransform(line.getScreenCTM()!)
+    return { x: point.x, y: point.y }
+  })
+  await page.mouse.move(midpoint.x, midpoint.y)
   await page.mouse.down()
-  await page.mouse.move(
-    bounds.x + bounds.width * 0.55,
-    bounds.y + bounds.height * 0.55,
-    { steps: 5 },
-  )
+  await page.mouse.move(midpoint.x + 30, midpoint.y + 30, { steps: 5 })
   await page.mouse.up()
   expect(Number(await line.getAttribute('x1'))).toBeGreaterThan(Number(before))
   await page.keyboard.press('Control+z')
@@ -42,7 +43,7 @@ test('moves and reshapes arrows, cancels touch edits and deletes with Delete', a
   await page.mouse.down()
   await page.mouse.move(
     bounds.x + bounds.width * 0.8,
-    bounds.y + bounds.height * 0.2,
+    bounds.y + bounds.height * 0.8,
     { steps: 5 },
   )
   await page.mouse.up()
@@ -59,7 +60,7 @@ test('moves and reshapes arrows, cancels touch edits and deletes with Delete', a
     isPrimary: true,
     button: 0,
     clientX: bounds.x + bounds.width * 0.8,
-    clientY: bounds.y + bounds.height * 0.2,
+    clientY: bounds.y + bounds.height * 0.8,
   }
   await end.dispatchEvent('pointerdown', start)
   await svg.dispatchEvent('pointermove', {
@@ -132,7 +133,7 @@ test('draws from a player without moving it and preserves arrows across formatio
   await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2)
   await page.mouse.down()
   await page.mouse.move(
-    bounds.x + bounds.width * 0.65,
+    bounds.x + bounds.width * 0.655,
     bounds.y + bounds.height * 0.4,
     { steps: 8 },
   )
@@ -223,13 +224,13 @@ async function drawArrow(page: import('@playwright/test').Page) {
     pointerType: 'touch',
     isPrimary: true,
     button: 0,
-    clientX: bounds.x + bounds.width * 0.3,
-    clientY: bounds.y + bounds.height * 0.65,
+    clientX: bounds.x + bounds.width * 0.45,
+    clientY: bounds.y + bounds.height * 0.43,
   }
   await svg.dispatchEvent('pointerdown', start)
   await svg.dispatchEvent('pointerup', {
     ...start,
-    clientX: bounds.x + bounds.width * 0.6,
-    clientY: bounds.y + bounds.height * 0.35,
+    clientX: bounds.x + bounds.width * 0.65,
+    clientY: bounds.y + bounds.height * 0.37,
   })
 }

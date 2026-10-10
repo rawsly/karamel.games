@@ -493,6 +493,17 @@ function SiteFooter({ language }: Readonly<{ language: Language }>) {
 
 function App() {
   const location = useLocation()
+  useEffect(() => {
+    const previous = window.history.scrollRestoration
+    window.history.scrollRestoration = 'manual'
+    return () => {
+      window.history.scrollRestoration = previous
+    }
+  }, [])
+  useEffect(() => {
+    if (!location.hash)
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [location.pathname, location.search, location.key, location.hash])
   const [language, setLanguage] = useState(() =>
     getInitialLanguage(getBrowserStorage(), [
       ...navigator.languages,

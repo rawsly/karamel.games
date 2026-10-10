@@ -6,6 +6,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { createHash } from 'node:crypto'
+import { footballTeam } from '../src/shared/footballTeam.ts'
 
 export type SavedFootballResult = {
   body: Record<string, unknown>
@@ -36,6 +37,14 @@ export function createFootballStore(path = ':memory:') {
     );
     INSERT OR IGNORE INTO quota (id, day, used, minute, minute_used, blocked_until) VALUES (1, -1, 0, -1, 0, 0);
   `)
+  if (
+    !db
+      .prepare('PRAGMA table_info(teams)')
+      .all()
+      .some((column) => column.name === 'details')
+  ) {
+    db.exec("ALTER TABLE teams ADD COLUMN details TEXT NOT NULL DEFAULT '{}'")
+  }
   if (
     !db
       .prepare('PRAGMA table_info(quota)')
@@ -81,17 +90,29 @@ export function createFootballStore(path = ':memory:') {
           : []
       for (const value of teams) {
         const team = value as { id: number; name: string; country?: string }
+        const old = db
+          .prepare('SELECT details FROM teams WHERE id = ?')
+          .get(team.id)
+        const details = {
+          ...(old
+            ? footballTeam(
+                JSON.parse(old.details as string) as Record<string, unknown>,
+              )
+            : {}),
+          ...footballTeam(team),
+        }
         db.prepare(
-          `INSERT INTO teams VALUES (?, ?, ?, ?, ?)
+          `INSERT INTO teams (id, name, country, normalized, fetched, details) VALUES (?, ?, ?, ?, ?, ?)
           ON CONFLICT(id) DO UPDATE SET name=excluded.name,
           country=CASE WHEN excluded.country='' THEN teams.country ELSE excluded.country END,
-          normalized=excluded.normalized, fetched=excluded.fetched`,
+          normalized=excluded.normalized, fetched=excluded.fetched, details=excluded.details`,
         ).run(
           team.id,
           team.name,
           team.country ?? '',
           normalize(team.name),
           fetched,
+          JSON.stringify(details),
         )
       }
       db.exec(`DELETE FROM responses WHERE key IN (SELECT key FROM responses ORDER BY fetched DESC, key LIMIT -1 OFFSET 10000);
@@ -104,7 +125,7 @@ export function createFootballStore(path = ':memory:') {
   function search(query: string) {
     const rows = db
       .prepare(
-        'SELECT id, name, country, fetched FROM teams WHERE instr(normalized, ?) > 0 ORDER BY name, id LIMIT 50',
+        'SELECT id, name, country, fetched, details FROM teams WHERE instr(normalized, ?) > 0 ORDER BY name, id LIMIT 50',
       )
       .all(normalize(query))
     return {
@@ -112,6 +133,9 @@ export function createFootballStore(path = ':memory:') {
         id: row.id as number,
         name: normalizeFootballName(row.name as string),
         country: row.country as string,
+        ...footballTeam(
+          JSON.parse(row.details as string) as Record<string, unknown>,
+        ),
       })),
       fetched: rows.length
         ? Math.min(...rows.map((row) => row.fetched as number))

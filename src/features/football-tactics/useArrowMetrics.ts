@@ -1,6 +1,9 @@
 import { useEffect, useState, type RefObject } from 'react'
 
-export function useArrowMetrics(pitchRef: RefObject<HTMLDivElement | null>) {
+export function useArrowMetrics(
+  pitchRef: RefObject<HTMLDivElement | null>,
+  horizontal = false,
+) {
   const [metrics, setMetrics] = useState<{
     width: number
     height: number
@@ -26,7 +29,11 @@ export function useArrowMetrics(pitchRef: RefObject<HTMLDivElement | null>) {
           if (player.dataset.slot)
             diameters[player.dataset.slot] = shape.getBoundingClientRect().width
         })
-      setMetrics({ width: bounds.width, height: bounds.height, diameters })
+      setMetrics({
+        width: horizontal ? bounds.height : bounds.width,
+        height: horizontal ? bounds.width : bounds.height,
+        diameters,
+      })
     }
     measure()
     const observer =
@@ -37,6 +44,6 @@ export function useArrowMetrics(pitchRef: RefObject<HTMLDivElement | null>) {
       observer?.disconnect()
       window.removeEventListener('resize', measure)
     }
-  }, [pitchRef])
+  }, [pitchRef, horizontal])
   return metrics
 }

@@ -13,18 +13,39 @@ function setup() {
 }
 
 describe('football tactics board', () => {
-  it('toggles fullscreen with Alt+Enter and exits with Escape', async () => {
+  it('opens a clean streaming view and exits without losing player names', async () => {
     setup()
-    await userEvent.keyboard('{Alt>}{Enter}{/Alt}')
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Player name' }),
+      'Captain',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Streaming' }))
+    expect(document.querySelector('.tactics-layout')).toHaveClass(
+      'tactics-layout--streaming',
+      'tactics-layout--fullscreen',
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Exit streaming' }),
+    )
+    expect(document.querySelector('.tactics-layout')).not.toHaveClass(
+      'tactics-layout--streaming',
+    )
+    expect(screen.getByRole('textbox', { name: 'Player name' })).toHaveValue(
+      'Captain',
+    )
+  })
+  it('toggles streaming with S and exits with Escape', async () => {
+    setup()
+    await userEvent.keyboard('s')
     expect(
-      screen.getByRole('button', { name: 'Exit fullscreen' }),
+      screen.getByRole('button', { name: 'Exit streaming' }),
     ).toBeInTheDocument()
     expect(document.querySelector('.tactics-layout')).toHaveClass(
       'tactics-layout--fullscreen',
     )
     await userEvent.keyboard('{Escape}')
     expect(
-      screen.getByRole('button', { name: 'Fullscreen' }),
+      screen.getByRole('button', { name: 'Streaming' }),
     ).toBeInTheDocument()
   })
   it('translates feedback when the language changes without resetting the board', async () => {
@@ -61,7 +82,7 @@ describe('football tactics board', () => {
   it('moves with keyboard without sliders, renames and resets without losing the name', async () => {
     setup()
     const player = screen.getByRole('button', { name: 'Home player 1' })
-    fireEvent.keyDown(player, { key: 'ArrowLeft' })
+    fireEvent.keyDown(player, { key: 'ArrowUp' })
     expect(screen.queryByRole('slider')).not.toBeInTheDocument()
     expect(player).toHaveStyle({ left: '49%' })
     await userEvent.type(
@@ -104,7 +125,7 @@ describe('football tactics board', () => {
 it('offers independent team colors without resetting players', () => {
   setup()
   const player = screen.getByRole('button', { name: 'Home player 1' })
-  fireEvent.keyDown(player, { key: 'ArrowLeft' })
+  fireEvent.keyDown(player, { key: 'ArrowUp' })
   fireEvent.change(screen.getByLabelText('Home color'), {
     target: { value: '#0000ff' },
   })

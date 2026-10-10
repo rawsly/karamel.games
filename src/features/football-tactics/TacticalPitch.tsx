@@ -28,6 +28,8 @@ import {
 const copy = {
   en: {
     move: 'Move players',
+    toArrow: 'Switch to arrow mode',
+    toPlayer: 'Switch to player mode',
     draw: 'Draw arrows',
     delete: 'Delete arrow',
     clear: 'Clear arrows',
@@ -51,6 +53,8 @@ const copy = {
   },
   tr: {
     move: 'Oyuncuları taşı',
+    toArrow: 'Ok moduna geç',
+    toPlayer: 'Oyuncu moduna geç',
     draw: 'Ok çiz',
     delete: 'Oku sil',
     clear: 'Okları temizle',
@@ -83,6 +87,7 @@ export function TacticalPitch({
   players = [],
   toolbar,
   modeIndicator,
+  horizontal = false,
 }: Readonly<{
   language: Language
   pitchRef: RefObject<HTMLDivElement | null>
@@ -90,11 +95,12 @@ export function TacticalPitch({
   players?: readonly ArrowPlayer[]
   toolbar?: HTMLElement | null
   modeIndicator?: HTMLElement | null
+  horizontal?: boolean
 }>) {
   const c = copy[language],
     hintId = useId()
   const [drawing, setDrawing] = useState(false)
-  const metrics = useArrowMetrics(pitchRef)
+  const metrics = useArrowMetrics(pitchRef, horizontal)
   const [arrows, setArrows] = useState<(Arrow & { id: number })[]>([])
   const [selected, setSelected] = useState<number | null>(null)
   const [history, setHistory] = useState<
@@ -143,7 +149,14 @@ export function TacticalPitch({
   }
   function toggle() {
     cancel()
+    setSelected(null)
     setDrawing((current) => !current)
+  }
+  function clearArrows() {
+    cancel()
+    if (!arrows.length) return
+    commit([], null)
+    setAnnouncement('cleared')
   }
   const shortcut = useEffectEvent((event: globalThis.KeyboardEvent) => {
     const target = event.target
@@ -152,7 +165,7 @@ export function TacticalPitch({
       event.repeat ||
       (target instanceof Element &&
         target.closest(
-          'input, textarea, select, [contenteditable]:not([contenteditable="false"])',
+          'input, textarea, select, [role="menu"], [contenteditable]:not([contenteditable="false"])',
         )) ||
       document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')
     )
@@ -166,8 +179,18 @@ export function TacticalPitch({
       event.preventDefault()
       toggle()
     }
+    if (
+      event.key.toLowerCase() === 'c' &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey
+    ) {
+      event.preventDefault()
+      clearArrows()
+    }
     if (event.key === 'Escape' && drawing) {
       cancel()
+      setSelected(null)
       setDrawing(false)
     }
     if (
@@ -218,11 +241,21 @@ export function TacticalPitch({
     return {
       x: Math.max(
         0,
-        Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100),
+        Math.min(
+          100,
+          (horizontal
+            ? (event.clientY - bounds.top) / bounds.height
+            : (event.clientX - bounds.left) / bounds.width) * 100,
+        ),
       ),
       y: Math.max(
         0,
-        Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100),
+        Math.min(
+          100,
+          (horizontal
+            ? 1 - (event.clientX - bounds.left) / bounds.width
+            : (event.clientY - bounds.top) / bounds.height) * 100,
+        ),
       ),
     }
   }
@@ -281,7 +314,8 @@ export function TacticalPitch({
       return
     event.preventDefault()
     event.stopPropagation()
-    const d = delta[event.key],
+    const raw = delta[event.key]
+    const d = horizontal ? { x: raw.y, y: -raw.x } : raw,
       step = event.shiftKey ? 5 : 1
     const p = endpoint
       ? { x: arrow[endpoint].x + d.x * step, y: arrow[endpoint].y + d.y * step }
@@ -342,11 +376,8 @@ export function TacticalPitch({
           <button
             type="button"
             disabled={!arrows.length}
-            onClick={() => {
-              cancel()
-              commit([], null)
-              setAnnouncement('cleared')
-            }}
+            aria-keyshortcuts="C"
+            onClick={clearArrows}
           >
             {c.clear}
           </button>
@@ -390,15 +421,27 @@ export function TacticalPitch({
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                {drawing ? (
+                {!drawing ? (
                   <path d="M4 20L20 4M11 4H20V13" />
                 ) : (
                   <path d="M12 3V21M3 12H21M8 7L12 3L16 7M8 17L12 21L16 17M7 8L3 12L7 16M17 8L21 12L17 16" />
                 )}
               </svg>
-              {drawing ? c.draw : c.move}
+              {drawing ? c.toPlayer : c.toArrow}
             </button>
             <kbd className="tactics-mode-shortcut">A</kbd>
+            {horizontal && (
+              <button
+                type="button"
+                className="tactics-clear-arrows"
+                aria-keyshortcuts="C"
+                disabled={!arrows.length && !draft}
+                onClick={clearArrows}
+              >
+                {c.clear}
+                <span aria-hidden="true"> · C</span>
+              </button>
+            )}
           </>,
           modeIndicator,
         )}
@@ -624,6 +667,7 @@ export function TacticalPitch({
         </svg>
         <ArrowHeads
           metrics={metrics}
+          scale={horizontal ? 0.65 : 1}
           arrows={arrows.map((saved) => ({
             ...(editPreview?.id === saved.id
               ? editPreview.arrow

@@ -335,13 +335,13 @@ almak fotoğrafı kaldırır. Saha düzenlemeleri bellekte tutulur.
 
 ## Squad list layout and returning players / Kadro düzeni ve oyuncuları geri alma
 
-On desktop the sidebar sticks to the viewport and scrolls independently in normal
-and fullscreen modes. It contains formations, the selected player and squads.
+On desktop the normal-mode sidebar sticks to the viewport and scrolls independently.
+It contains formations, the selected player and squads, and can be collapsed.
 Board settings above the pitch contains team colors and visibility toggles; expand
-it to adjust them. The fullscreen and collapsed settings controls share aligned
-top edges and heights. Fullscreen controls are also above the pitch. On small screens
+it to adjust them. The sidebar toggle and collapsed settings controls share aligned
+top edges and heights. On small screens
 the sidebar stays in the natural page flow.
-Masaüstünde yan panel normal ve tam ekran modlarında sabitlenir ve bağımsız kayar.
+Masaüstünde yan panel normal modda sabitlenir, bağımsız kayar ve daraltılabilir.
 Panelde dizilişler, seçili oyuncu ve kadrolar bulunur. Sahanın üstündeki Saha ayarları
 bölümünü açarak takım renklerini ve görünürlük seçeneklerini değiştirebilirsin.
 Tam ekran düğmesi de sahanın üstündedir. Tam ekran ve kapalı ayar düğmelerinin üst
@@ -387,10 +387,10 @@ Başlıktaki mod düğmesine tıklayarak veya A tuşuyla taşıma ve çizim aras
 yapabilirsin. Kısayol düğmenin yanında gösterilir. Yan paneldeki işlem düğmeleri
 kaldırılmıştır; Delete seçili oku siler, Ctrl/Cmd+Z geri alır, Escape çizimden çıkar.
 
-A compact icon and text label in the board header shows the active Move players
-or Draw arrows mode. It follows button and keyboard changes, including fullscreen.
-Saha başlığındaki küçük simge ve metin, Oyuncuları taşı veya Ok çiz modunun etkin
-olduğunu gösterir. Düğme ve klavye değişikliklerini tam ekranda da takip eder.
+A clickable icon and text button in the board header describes the next action:
+Switch to arrow mode or Switch to player mode. The A shortcut provides the same toggle, including fullscreen.
+Saha başlığındaki tıklanabilir simge ve metin düğmesi sonraki eylemi gösterir:
+Ok moduna geç veya Oyuncu moduna geç. A kısayolu tam ekranda da aynı geçişi sağlar.
 
 Attached tails also stop at the starting player's outline, keeping numbers and
 portraits unobstructed. Arrow actions and help live in the sidebar formation panel, outside
@@ -449,14 +449,14 @@ Oyuncu adını aynı takımın dairesine sürükle veya önce adı, sonra dairey
 konum değişmez. Daire dışına, diğer takıma bırakmak veya hareketi iptal etmek tahtayı
 değiştirmez. Escape seçimi iptal eder. Listeler yüklenen kadroyu kullanır; ek API isteği yapmaz.
 
-**Fullscreen** or **Alt+Enter** shows only the board and sidebar. Use
-**Exit fullscreen**, Alt+Enter again, or Escape to leave. The board keeps its
+**Streaming** or **S** shows the board in fullscreen. Use
+**Exit streaming**, S again, or Escape to leave. The board keeps its
 players, arrows and edits. Browsers without fullscreen permission use the same
 workspace over the viewport. Player/team dialogs remain usable. The toggle
 shortcut is inactive while typing or when a dialog is open.
 
-**Tam ekran** veya **Alt+Enter** yalnızca tahta ve yan paneli gösterir.
-**Tam ekrandan çık**, tekrar Alt+Enter veya Escape ile çıkabilirsin. Oyuncular,
+**Yayın modu** veya **S** tahtayı tam ekranda gösterir.
+**Yayından çık**, tekrar S veya Escape ile çıkabilirsin. Oyuncular,
 oklar ve değişiklikler korunur. Tarayıcı tam ekranı desteklemiyorsa aynı alan
 ekranı kaplar. Oyuncu/takım pencereleri kullanılabilir. Yazı yazarken veya pencere
 açıkken açma/kapatma kısayolu çalışmaz.
@@ -533,3 +533,45 @@ bekletir. Kimlik doğrulama hataları sağlayıcı isteklerini 503 ile durdurur;
 hız veya kota sınırları 429 döndürür. Önbellek kullanılmaya devam eder. Yerel günlük
 ve dakikalık sınırlar sağlayıcı panelinden ayrıdır. Kayıtlı 502 beklemeleri diğer
 sorguları engellemez. Nedeni kaydedilmemiş eski beklemeler sona erene kadar 429 kalır.
+
+# Streaming view
+
+The horizontal pitch places Home on the left and Away on the right, matching the scoreboard. Switching back to player mode hides arrow editing handles; click an existing arrow to show them again. In normal mode, collapse the sidebar with its own header button and restore it using Expand sidebar beside the board settings.
+
+**Clear arrows / Okları temizle** is available as a streaming button or the **C** shortcut. It removes all arrows, cancels an unfinished gesture, and supports Ctrl/Cmd+Z undo. Shortcuts do not run while typing, in formation menus or modal dialogs. Formation chevrons use SVG icons and point upward when expanded.
+
+Click **Home / Ev sahibi** or **Away / Deplasman** in the scoreboard in any mode to search for and load a team with the existing team picker. The dialog returns focus to that team button when closed. Click a formation to open its dropdown; changing it moves that team's players into the selected shape while preserving player assignments and arrows. These controls also work in streaming with the sidebar hidden.
+
+Streaming uses 64px player markers (52px on small screens), thinner arrows with smaller heads, and a 52px floating streaming action. Exit streaming has a dark background and white border. Arrow hit targets and attachment positions stay unchanged.
+
+The streaming button floats at the bottom right. Press S or click the button to enter or exit streaming; the shortcut ignores typing, menus and modal dialogs. The editor sidebar is hidden in streaming; exit streaming to access its controls. Formation triggers open a themed, scrollable menu with a checkmark for the selected shape. Use arrow keys, Home or End to move between options, Enter/Space to choose, or Escape to dismiss without leaving streaming. Clicking outside also dismisses it.
+
+The mode control is a clickable button: **Switch to arrow mode / Ok moduna geç** starts drawing; **Switch to player mode / Oyuncu moduna geç** restores player movement. The **A** shortcut provides the same toggle.
+
+Fullscreen controls use larger 56px targets with 18px text, larger player markers, and roomier input fields. On narrow or short screens targets use 48px and text uses 16px to preserve pitch space. The editor sidebar scrolls independently. Normal page controls keep their existing size.
+
+Choose **Streaming / Yayın modu** for a fullscreen horizontal board with team names and formations. Editing panels and squad rails are hidden. Player dragging, keyboard movement and the A arrow shortcut remain available. Exit streaming or press Escape to return; player assignments, positions and arrows stay in memory. Browsers that deny fullscreen use a viewport overlay. This is a presentation view for screen capture, not a video broadcasting service.
+
+Optional team `colors.primary` (six-digit hex) and `jersey` images from the provider's football jerseys directory are validated on server and browser. When supplied, loading a squad applies its primary color and pitch markers use the jersey image. Manual color controls remain available. Missing or failed images fall back to existing portraits or numbered markers. A team logo is not a jersey. The current squad endpoint does not document kit images or team colors, so their live availability is not assumed and no extra API requests are made.
+
+New page navigation starts at the top, including browser back/forward. Same-page hash links retain normal anchor behavior.
+
+Normal mode starts with the editor sidebar expanded. Use **Collapse sidebar / Paneli daralt** or **Expand sidebar / Paneli genişlet** to toggle it without losing edits. The choice survives entering and exiting streaming. Streaming is the only fullscreen mode; the separate Fullscreen button and Alt+Enter shortcut have been removed.
+
+# Board orientation
+
+Goalkeeper labels stay centered under their starting markers in both board modes. Labels use edge alignment when players are moved closer to the pitch boundary.
+
+The global player popup accepts a full name or surname. Full-name searches query the provider by surname and filter each returned page using the complete name, ignoring case and accents. Provider first and last names are combined when available. Use Load more players to check later pages. Provider surname pages share the cache; filtered results do not replace the underlying cache. Board labels use GK, DF, MF, and FW position codes; accessible descriptions retain full position names.
+
+Player icons are 56 pixels in normal mode and 80 pixels in streaming mode, with 64-pixel streaming targets on small screens. Mobile portraits are enlarged too. Arrow attachments follow the visible marker outline as the board resizes.
+
+Team search results keep the crest, team name, country flag, and country on one line. Long names truncate to fit narrow screens; the button's accessible label retains the full team and country names.
+
+Selecting a team replaces the default Home/Away label with its name and shows the provider crest and country flag when available. Team search also shows country flags. Team identity and stadium data are preserved in the local provider cache without additional API calls. Older cached results may lack these optional details until refreshed through wider search.
+
+The Stadium field beside Board settings updates whenever you select a Home team, using its stadium when available. In streaming mode it sits on the left of the controls. Edit it for neutral venues or other grounds; edits persist across normal and streaming modes until the next Home team selection. Selecting Away leaves the stadium unchanged.
+
+Player markers use squad shirt numbers and show position and number beneath the name. Without squad data, labels use the formation slot number and role. Missing provider shirt numbers are omitted from the detail label. Positions are shown in English or Turkish for recognized broad roles.
+
+Both normal and streaming modes use a horizontal pitch, with Home on the left and Away on the right. Normal mode fits the available board width and keeps the squad lists below the pitch. Collapsing the sidebar gives the pitch more space.

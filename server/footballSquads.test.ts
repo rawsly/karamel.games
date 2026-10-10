@@ -26,6 +26,29 @@ const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status })
 
 describe('server football squad service', () => {
+  it('retains optional team appearance without requesting extra endpoints', async () => {
+    const jersey = 'https://media.api-sports.io/football/jerseys/645.png'
+    const fetcher = vi.fn().mockResolvedValue(
+      reply({
+        ...squad,
+        response: [
+          {
+            ...squad.response[0],
+            team: {
+              ...squad.response[0].team,
+              colors: { primary: '#ffcc00' },
+              jersey,
+            },
+          },
+        ],
+      }),
+    )
+    const service = createFootballService({ key: 'key', fetcher })
+    expect(
+      (await service.get('/api/football/squad?team=645')).body.team,
+    ).toMatchObject({ colors: { primary: '#ffcc00' }, jersey })
+    expect(fetcher).toHaveBeenCalledTimes(1)
+  })
   it('uses accent-free provider searches while preserving Turkish result names', async () => {
     const upstream = vi.fn().mockImplementation(() =>
       Promise.resolve(
