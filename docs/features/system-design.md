@@ -1,6 +1,6 @@
 # System Design Lab / Sistem Tasarımı Atölyesi
 
-The new learning entry point is `/system-design`. Cloud Atlas is hidden from the homepage and shared Learning navigation, but `/cloud-cheatsheet` and its existing topic/provider links remain available.
+The homepage and header hide Learning Lab while it is in development. The showLearningLab flag in src/App.tsx controls discovery. Direct links to /system-design and /cloud-cheatsheet still work.
 
 This is a layout preview for senior developers, with five topic outlines: load balancing, caching, balancer design, secrets management, and DDoS resilience. Each topic is selected through `?topic=...`; refreshing, sharing, and browser Back/Forward preserve selection. Unknown topics display load balancing. Language follows the existing English/Turkish selector without resetting the selected topic.
 

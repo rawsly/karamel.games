@@ -12,11 +12,6 @@ services:
       APP_VERSION: ${APP_VERSION:-development}
       CHAT_TRUST_PROXY: '1'
       CHAT_ORIGINS: ${CHAT_ORIGINS:-https://karamel.games}
-      API_FOOTBALL_KEY: ${API_FOOTBALL_KEY:-}
-      API_FOOTBALL_DATABASE: /app/data/football.sqlite
-      API_FOOTBALL_SQUAD_TTL_HOURS: ${API_FOOTBALL_SQUAD_TTL_HOURS:-168}
-    volumes:
-      - football-data:/app/data
     healthcheck:
       test:
         [
@@ -64,6 +59,3 @@ services:
       options:
         max-size: 10m
         max-file: '3'
-
-volumes:
-  football-data:

@@ -1,3 +1,0 @@
-# Full-name player search
-
-The provider searches surnames. Accept a full name in the existing search field, query its surname, and filter the returned page against normalized full-name tokens. Preserve provider first/last names as the display name when available. Share cached surname pages between full-name queries without caching filtered subsets, keep provider pagination, and invalidate legacy profile caches that discarded full names. Support case, accents and extra spaces; avoid extra provider calls. Update bilingual guidance and validate with failing backend tests, player popup browser coverage, formatter, lint, type checking and build.

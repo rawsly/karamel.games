@@ -128,7 +128,7 @@ describe('homepage', () => {
     )
   })
 
-  it('keeps games and learning available in the shared navigation', () => {
+  it('keeps Play visible while Learning is hidden', () => {
     render(
       <MemoryRouter initialEntries={['/the-password-game']}>
         <App />
@@ -139,33 +139,27 @@ describe('homepage', () => {
       name: /primary navigation/i,
     })
     expect(
-      within(navigation).getByRole('link', { name: 'Learning' }),
-    ).toHaveAttribute('href', '/system-design')
+      within(navigation).queryByRole('link', { name: 'Learning' }),
+    ).toBeNull()
     expect(
       within(navigation).getByRole('link', { name: 'Play' }),
     ).toHaveAttribute('href', '/sudoku')
   })
 
-  it('opens System Design Lab from the learning lab', async () => {
-    const user = userEvent.setup()
-
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <App />
-      </MemoryRouter>,
-    )
-
-    await user.click(
-      screen.getByRole('link', { name: /explore system design/i }),
-    )
-
-    expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: /System Design Lab/i,
-      }),
-    ).toBeInTheDocument()
-  })
+  it.each(['en', 'tr'])(
+    'hides the Learning Lab section and links in %s',
+    (lang) => {
+      localStorage.setItem('karamel.games.language', lang)
+      render(
+        <MemoryRouter>
+          <App />
+        </MemoryRouter>,
+      )
+      expect(
+        document.querySelector('#learning-heading, a[href="/system-design"]'),
+      ).toBeNull()
+    },
+  )
 })
 
 describe('Worldwide Radio', () => {

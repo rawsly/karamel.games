@@ -267,11 +267,7 @@ Press Ctrl+C to stop following Docker logs; this does not stop the app.
 
 ## Troubleshooting
 
-### Football API credentials and server logs
-
-Production reads **API_FOOTBALL_KEY**, not API_KEY or VITE_API_FOOTBALL_KEY.
-A missing key or provider HTTP 401/403 produces a football API 503; this does
-not establish the cause of a proxy-wide service-unavailable response.
+### Server logs
 
 Keep configuration outside immutable releases on the **Ubuntu host**:
 
@@ -282,17 +278,15 @@ sudo chmod 600 /etc/karamel.games/production.env
 sudo nano /etc/karamel.games/production.env
 ```
 
-Enter the following, replacing the placeholder privately:
+Set the logging level.
 
 ```dotenv
-API_FOOTBALL_KEY=your_actual_api_sports_key
 LOG_LEVEL=info
 ```
 
 The deployment workflow uses this file when present. It is read by root via
 Compose's `--env-file`; it is not copied into an image or release archive.
-If absent, deployments retain their existing environment behavior. A GitHub
-secret named API_FOOTBALL_KEY alone is not read by this workflow.
+If absent, deployments retain their existing environment behavior.
 
 To apply the file to the **current release** without waiting for a deployment:
 
@@ -305,28 +299,14 @@ sudo env APP_VERSION="$release_sha" docker compose \
   up --detach --no-build --force-recreate --wait chat web
 ```
 
-This briefly recreates backend/web containers and disconnects multiplayer rooms;
-the football database volume stays in place. Keep other existing environment
-overrides in the same file. Do not print `docker compose config`, container
-environment output, or the environment file when collecting diagnostics: these
-can expose credentials. Rotation/revocation happens in the provider dashboard;
-update this file and recreate services to apply a replacement key.
+This briefly recreates backend/web containers and disconnects multiplayer rooms.
+Keep other existing overrides in the same file. Avoid sharing container environment
+output or the environment file. See [production logging](features/production-logging.md)
+for log retention and inspection commands.
 
-See [production logging](features/production-logging.md) for request IDs, failure
-categories, log retention and inspection commands. The logging code is available
-only after its release is deployed; credential configuration works with existing
-production Compose as well.
-
-Üretimde anahtar adı **API_FOOTBALL_KEY** olmalıdır. Eksik anahtar veya
-sağlayıcının 401/403 yanıtı futbol uç noktasında 503 üretir; tüm sitenin proxy
-hatasını açıklaması garanti değildir. Yukarıdaki komutlarla Ubuntu sunucusunda
-yalnızca root'un okuyabildiği `/etc/karamel.games/production.env` dosyasını oluştur.
-Anahtarı ve `LOG_LEVEL=info` satırını ekle. Yeni dağıtım iş akışı bu dosyayı varsa
-okur; mevcut yayına uygulamak için yukarıdaki Compose komutunu kullan.
-Konteynerler kısa süreli yeniden oluşturulur ve odalar kopar; veritabanı korunur.
-Mevcut diğer ortam ayarlarını da bu dosyada tut. Anahtarı VITE_ değişkenine,
-Git deposuna veya paylaşılan tanılama çıktısına koyma. Günlük altyapısı kendi
-yayını dağıtıldıktan sonra kullanılabilir; anahtar ayarı mevcut Compose ile çalışır.
+Üretimde günlük düzeyini yalnızca root kullanıcısının okuyabildiği
+`/etc/karamel.games/production.env` dosyasında ayarla. Konteynerleri yeniden
+oluşturmak çok oyunculu oturumları keser. Ortam dosyasını paylaşma.
 
 - `Permission denied (publickey)`: ensure the `.pub` line is in
   `/home/ubuntu/.ssh/authorized_keys` and the GitHub secret contains the private

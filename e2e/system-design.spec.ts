@@ -7,7 +7,10 @@ test('system design navigation, history, localization and responsive layout', as
   await page.goto('/')
   await page.getByRole('combobox').selectOption('en')
   await expect(page.locator('a[href="/cloud-cheatsheet"]')).toHaveCount(0)
-  await page.getByRole('link', { name: 'Explore system design' }).click()
+  await expect(
+    page.locator('a[href="/system-design"], #learning-heading'),
+  ).toHaveCount(0)
+  await page.goto('/system-design')
   await expect(page).toHaveTitle('System Design Lab · karamel.games')
   const topics = page.getByRole('navigation', { name: 'Design topics' })
   await expect(topics.getByRole('link')).toHaveCount(5)

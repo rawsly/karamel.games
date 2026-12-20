@@ -212,7 +212,7 @@ export const translations: Record<Language, Translation> = {
         'A cozy corner of the internet for delightfully unserious games, supervised by one extremely qualified cat.',
       freshFromToyBox: 'Fresh from the toy box',
       pickYourNonsense: 'Pick your nonsense',
-      gameCount: '7 experiences · pick your mood',
+      gameCount: '8 experiences · pick your mood',
       sudokuNumber: 'Game 002 · Daily',
       sudokuTitle: 'Karamel Sudoku',
       sudokuDescription:
@@ -621,7 +621,7 @@ export const translations: Record<Language, Translation> = {
         'Son derece yetkin bir kedinin gözetiminde, tatlı derecede ciddiyetsiz oyunlar için internette sıcacık bir köşe.',
       freshFromToyBox: 'Oyuncak kutusundan taptaze',
       pickYourNonsense: 'Saçmalığını seç',
-      gameCount: '7 deneyim · keyfine göre seç',
+      gameCount: '8 deneyim · keyfine göre seç',
       sudokuNumber: 'Oyun 002 · Günlük',
       sudokuTitle: 'Karamel Sudoku',
       sudokuDescription:

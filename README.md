@@ -7,7 +7,7 @@ silly rules across three Karamel-hosted difficulty tiers to earn approval.
 The site also includes Karamel's Cloud Atlas, a bilingual interactive learning
 lab that compares ten foundational AWS and Google Cloud service families with a
 toggleable architecture, practical differences, billing drivers, and official
-documentation links. Learning labs are presented separately from games.
+documentation links. Learning links are temporarily hidden, and direct URLs remain available.
 
 ## Toolchain
 
@@ -83,3 +83,7 @@ before running the production workflow for the first time.
 The current slice has no persistence. If a feature needs a database, the
 project will use PostgreSQL with Docker Compose for local development and test
 support. Dark mode and database containers are intentionally deferred.
+
+## Seasonal homepage and Tombala
+
+See [Tombala](docs/features/tombala.md) for rules and multiplayer controls. Set `newYearTheme` in `src/ui/newYear.ts` to false to restore the regular homepage, header and footer. Light snowfall respects reduced motion. The full-screen radio uses its own layout.

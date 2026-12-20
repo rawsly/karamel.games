@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test'
+import { newYearTheme } from '../src/ui/newYear.ts'
 
 test('feature illustrations have equal heights and align with the left edge of their text', async ({
   page,
@@ -8,7 +9,7 @@ test('feature illustrations have equal heights and align with the left edge of t
   for (const width of [1280, 320]) {
     await page.setViewportSize({ width, height: 900 })
     const art = page.locator('.home-feature-art')
-    await expect(art).toHaveCount(8)
+    await expect(art).toHaveCount(newYearTheme ? 7 : 8)
     for (const illustration of await art.all()) {
       await expect(illustration).toHaveCSS('height', '200px')
       await expect(illustration).toHaveCSS('margin-left', '0px')
@@ -20,6 +21,10 @@ test('feature illustrations have equal heights and align with the left edge of t
       expect(positions.art).toBeCloseTo(positions.text, 0)
     }
   }
+  const winter = page.locator('a[href="/tombala"] svg')
+  await expect(winter).toHaveAttribute('aria-hidden', 'true')
+  await expect(winter).toHaveAttribute('focusable', 'false')
+  await expect(winter.locator('text')).toContainText(['24', '90', '7'])
   const drawing = page.getByTestId('pati-picasso-card-illustration')
   await expect(drawing).toHaveAttribute('aria-hidden', 'true')
   await expect(drawing).toHaveAttribute('focusable', 'false')
@@ -33,7 +38,7 @@ test('homepage masonry keeps every experience reachable across sizes and languag
   await page.goto('/')
   await page.getByRole('combobox').selectOption('en')
   const cards = page.locator('.home-feature-grid a')
-  await expect(cards).toHaveCount(8)
+  await expect(cards).toHaveCount(newYearTheme ? 7 : 8)
   const routes = [
     '/hangman?mode=online',
     '/enigma',
@@ -42,7 +47,7 @@ test('homepage masonry keeps every experience reachable across sizes and languag
     '/pati-picasso',
     '/sudoku',
     '/the-password-game',
-    '/football-tactics',
+    ...(newYearTheme ? [] : ['/tombala']),
   ]
   for (let index = 0; index < routes.length; index++) {
     await expect(cards.nth(index)).toHaveAttribute('href', routes[index])
@@ -117,4 +122,68 @@ test('homepage cards animate on hover and focus and respect reduced motion', asy
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(card).toHaveCSS('transform', 'none')
   await expect(card.locator('svg')).toHaveCSS('transform', 'none')
+})
+
+test('seasonal spotlight leads to the table on mobile and desktop', async ({
+  page,
+}) => {
+  test.skip(!newYearTheme, 'Seasonal theme is off')
+  for (const [width, lang] of [
+    [1280, 'en'],
+    [320, 'tr'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 740 })
+    await page.goto('/')
+    await page.locator('#language-selector').selectOption(lang)
+    const feature = page.locator('main a[href="/tombala"]')
+    await expect(feature).toHaveCount(1)
+    await expect(page.locator('main a').first()).toHaveAttribute(
+      'href',
+      '/tombala',
+    )
+    await expect(
+      feature.getByText(lang === 'tr' ? 'Tombala oyna' : 'Play Bingo', {
+        exact: false,
+      }),
+    ).toBeInViewport()
+    await expect(page.locator('header .winter-lights')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    )
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width)
+    await feature.click()
+    await expect(page).toHaveURL(/\/tombala$/)
+    await expect(page.locator('header .winter-lights')).toBeVisible()
+  }
+})
+
+test('snow drifts behind the content and respects reduced motion', async ({
+  page,
+}) => {
+  test.skip(!newYearTheme, 'Seasonal theme is off')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const layer = page.locator('.new-year')
+  const position = () =>
+    layer.evaluate((el) => getComputedStyle(el, '::before').transform)
+  await expect.poll(position).not.toBe('none')
+  const before = await position()
+  await expect.poll(position).not.toBe(before)
+  expect(
+    await layer.evaluate(
+      (el) => getComputedStyle(el, '::before').pointerEvents,
+    ),
+  ).toBe('none')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const selector of ['.new-year', '.winter-spotlight']) {
+    await expect
+      .poll(() =>
+        page
+          .locator(selector)
+          .evaluate((el) => getComputedStyle(el, '::before').animationName),
+      )
+      .toBe('none')
+  }
 })
