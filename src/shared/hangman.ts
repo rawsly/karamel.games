@@ -9,9 +9,7 @@ export function hangmanAlphabet(language: HangmanLanguage): string[] {
 export function normalizeHangmanWord(value: string, language: HangmanLanguage) {
   return value.trim().normalize('NFC').toLocaleUpperCase(language)
 }
-export function isHangmanRoom(value: unknown): value is string {
-  return typeof value === 'string' && /^[a-z0-9]{8}$/.test(value)
-}
+export { isRoomCode as isHangmanRoom } from './room.ts'
 export type HangmanOffer = {
   word: string
   category: string
@@ -92,10 +90,4 @@ export type HangmanFrame =
         | 'slow'
         | 'unavailable'
     }
-export function validHangmanText(text: string, maximum: number) {
-  return (
-    text.trim().length > 0 &&
-    [...text.trim()].length <= maximum &&
-    !/[\p{Cc}\p{Cf}]/u.test(text)
-  )
-}
+export { validRoomText as validHangmanText } from './room.ts'

@@ -15,12 +15,8 @@ function open(route = '/') {
     </MemoryRouter>,
   )
 }
-it('replaces all homepage cloud links with the system design workspace', async () => {
-  open()
-  expect(document.querySelector('a[href="/cloud-cheatsheet"]')).toBeNull()
-  await userEvent.click(
-    screen.getByRole('link', { name: 'Explore system design' }),
-  )
+it('keeps the system design workspace available directly', () => {
+  open('/system-design')
   expect(
     screen.getByRole('heading', { level: 1, name: 'System Design Lab' }),
   ).toBeInTheDocument()

@@ -12,17 +12,11 @@ milliseconds. Find the ID in the response's `X-Request-ID` header in browser
 developer tools, then match it in backend logs. Client-supplied IDs are ignored.
 Health successes are debug-only to avoid repetitive probe logs.
 
-Football events distinguish `missing_key`, `provider_auth` (401/403),
-`provider_quota`, `local_limit`, `cooldown`, `provider_http`, `provider_payload`
-and `provider_failure` (network, timeout or invalid data). Cache hits, stale
-fallback and provider successes appear at debug level. A shared upstream request
-may belong to the first request ID; every HTTP response still has its own ID.
-Raw exceptions, URLs, searches, player/team names, credentials, IP addresses,
-request headers and provider responses are excluded from application logs.
+Raw exceptions, URLs, credentials, IP addresses and request headers are excluded.
 Startup/fatal errors use safe error codes where available, never raw messages.
 
 Set `LOG_LEVEL=info` in the production environment file; use `debug` temporarily
-for cache diagnostics. Other levels are `warn`, `error` and `silent`. Invalid
+for diagnostics. Other levels are `warn`, `error` and `silent`. Invalid
 levels fall back to info. Browser console logging remains separate and is silent
 in production by default; browser errors are not uploaded to this infrastructure.
 Caddy runtime errors remain in web container logs and host Caddy's journal;
@@ -51,14 +45,9 @@ Tarayıcı geliştirici araçlarındaki yanıtın `X-Request-ID` başlığını 
 İstemcinin gönderdiği kimlik kullanılmaz; başarılı sağlık kontrolleri yalnızca
 debug seviyesinde görünür.
 
-Futbol günlükleri eksik anahtarı (`missing_key`), reddedilen anahtarı
-(`provider_auth`), kotayı, yerel sınırları ve sağlayıcı hatalarını ayırır.
-Önbellek ve başarılı sağlayıcı işlemleri debug seviyesindedir. Aynı sağlayıcı
-isteğini paylaşan HTTP isteklerinin kimlikleri farklıdır; sağlayıcı olayı ilkine
-bağlanabilir. Aramalar, adlar, IP adresleri, başlıklar, anahtarlar, ham hata
-mesajları ve sağlayıcı yanıtları uygulama günlüklerine yazılmaz.
+Ham hatalar, adresler, anahtarlar ve istek başlıkları kaydedilmez.
 
-Üretim ortam dosyasında `LOG_LEVEL=info` kullan; önbellek incelemesi için geçici
+Üretim ortam dosyasında `LOG_LEVEL=info` kullan; sorun giderme için geçici
 olarak debug seç. warn, error ve silent da desteklenir. Geçersiz seviye info olur.
 Tarayıcı günlükleri ayrı kalır ve varsayılan olarak üretimde kapalıdır; buraya
 yüklenmez. Yukarıdaki komutlarla arka uç, web ve Caddy günlüklerini incele.

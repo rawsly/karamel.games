@@ -8,9 +8,7 @@ describe('backend runtime diagnostics', () => {
       cwd: process.cwd(),
       env: {
         ...process.env,
-        API_FOOTBALL_KEY: 'private-key',
-        API_FOOTBALL_DATABASE: ':memory:',
-        API_FOOTBALL_SQUAD_TTL_HOURS: 'invalid-private-value',
+        CHAT_PORT: 'invalid-private-value',
         LOG_LEVEL: 'info',
       },
       encoding: 'utf8',
@@ -22,8 +20,6 @@ describe('backend runtime diagnostics', () => {
       level: 'error',
       reason: 'startup',
     })
-    expect(result.stdout + result.stderr).not.toMatch(
-      /private-key|invalid-private-value/,
-    )
+    expect(result.stdout + result.stderr).not.toContain('invalid-private-value')
   })
 })

@@ -1,8 +1,8 @@
 import { attachHangmanRelay } from './hangmanRelay.ts'
+import { attachTombalaRelay } from './tombalaRelay.ts'
 import { createServer } from 'node:http'
 import { attachEnigmaRelay } from './enigmaRelay.ts'
 import { attachDrawingRelay } from './drawingRelay.ts'
-import { createFootballService } from './footballSquads.ts'
 import { createServerLogger, observeRequest, safeErrorCode } from './logging.ts'
 
 const logger = createServerLogger({
@@ -19,35 +19,11 @@ for (const [event, reason] of [
   })
 }
 function start() {
-  const football = createFootballService({
-    logger,
-    key: process.env.API_FOOTBALL_KEY,
-    databasePath: process.env.API_FOOTBALL_DATABASE ?? '.data/football.sqlite',
-    squadTtlMs: process.env.API_FOOTBALL_SQUAD_TTL_HOURS
-      ? Number(process.env.API_FOOTBALL_SQUAD_TTL_HOURS) * 3600000
-      : undefined,
-  })
   const server = createServer((request, response) => {
-    const context = observeRequest(request, response, logger)
-    void football
-      .handle(request, response, context)
-      .then((handled) => {
-        if (handled) return
-        response.writeHead(request.url === '/healthz' ? 200 : 404, {
-          'Content-Type': 'text/plain',
-        })
-        response.end(request.url === '/healthz' ? 'ok' : 'not found')
-      })
-      .catch((error: unknown) => {
-        logger.error('http_failed', {
-          ...context,
-          errorCode: safeErrorCode(error),
-        })
-        if (!response.headersSent) {
-          response.writeHead(500)
-          response.end('request failed')
-        } else response.destroy()
-      })
+    observeRequest(request, response, logger)
+    const healthy = request.url === '/healthz'
+    response.writeHead(healthy ? 200 : 404, { 'Content-Type': 'text/plain' })
+    response.end(healthy ? 'ok' : 'not found')
   })
   const relay = attachEnigmaRelay(server, {
     trustProxy: process.env.CHAT_TRUST_PROXY === '1',
@@ -70,15 +46,24 @@ function start() {
       .split(',')
       .map((v) => v.trim()),
   })
+  const tombala = attachTombalaRelay(server, {
+    trustProxy: process.env.CHAT_TRUST_PROXY === '1',
+    origins: (process.env.CHAT_ORIGINS ?? 'https://karamel.games')
+      .split(',')
+      .map((v) => v.trim()),
+  })
   for (const signal of ['SIGINT', 'SIGTERM'] as const)
     process.once(signal, () => {
       logger.info('server_stopping')
-      void Promise.all([relay.close(), drawing.close(), hangman.close()]).then(
-        () =>
-          server.close(() => {
-            football.close()
-            logger.info('server_stopped')
-          }),
+      void Promise.all([
+        relay.close(),
+        drawing.close(),
+        hangman.close(),
+        tombala.close(),
+      ]).then(() =>
+        server.close(() => {
+          logger.info('server_stopped')
+        }),
       )
     })
 }

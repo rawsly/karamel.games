@@ -34,8 +34,6 @@ it('serves real Hangman rooms from the production Node entrypoint without loggin
       CHAT_PORT: String(port),
       CHAT_ORIGINS: origin,
       CHAT_TRUST_PROXY: '0',
-      API_FOOTBALL_DATABASE: ':memory:',
-      API_FOOTBALL_KEY: '',
       LOG_LEVEL: 'info',
     },
   })

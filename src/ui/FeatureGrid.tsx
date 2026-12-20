@@ -28,9 +28,10 @@ export function FeatureGrid({ children }: Readonly<{ children: ReactNode }>) {
 
   return (
     <div ref={gridRef} className="home-feature-grid">
-      {Children.map(children, (child) => (
-        <div className="home-feature-item">{child}</div>
-      ))}
+      {Children.map(
+        children,
+        (child) => child && <div className="home-feature-item">{child}</div>,
+      )}
     </div>
   )
 }

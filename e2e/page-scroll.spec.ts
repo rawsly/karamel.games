@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('new pages and browser back start at the top', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
-  await page.locator('a[href="/football-tactics"]').click()
+  await page.locator('a[href="/tombala"]').click()
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await page.reload()

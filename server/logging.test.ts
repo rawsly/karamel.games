@@ -13,8 +13,7 @@ describe('production server logging', () => {
       write: (line) => lines.push(line),
     })
     logger.info('server_started')
-    logger.warn('football_outcome', {
-      reason: 'missing_key',
+    logger.warn('http_request', {
       status: 503,
       search: 'private',
       key: 'secret',
@@ -25,8 +24,7 @@ describe('production server logging', () => {
       level: 'warn',
       service: 'backend',
       version: 'abc123',
-      event: 'football_outcome',
-      reason: 'missing_key',
+      event: 'http_request',
       status: 503,
     })
     expect(entry.timestamp).toMatch(/^\d{4}-\d{2}-\d{2}T/)
@@ -46,7 +44,7 @@ describe('production server logging', () => {
     try {
       const address = server.address() as { port: number }
       const response = await fetch(
-        `http://127.0.0.1:${address.port}/api/football/teams?search=private`,
+        `http://127.0.0.1:${address.port}/unknown?search=private`,
         { headers: { 'X-Request-ID': 'client-secret' } },
       )
       await response.text()
@@ -54,7 +52,7 @@ describe('production server logging', () => {
       expect(entry).toMatchObject({
         event: 'http_request',
         level: 'warn',
-        route: 'football_teams',
+        route: 'other',
         status: 503,
       })
       expect(entry.requestId).toBe(response.headers.get('x-request-id'))

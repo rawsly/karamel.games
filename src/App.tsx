@@ -1,3 +1,6 @@
+import { newYearTheme } from './ui/newYear'
+import { NewYearSpotlight } from './ui/NewYearSpotlight'
+import { TombalaPage, TombalaTile } from './games/tombala/TombalaPage'
 import { HangmanDrawing } from './games/hangman/HangmanDrawing'
 import { HangmanPage } from './games/hangman/HangmanPage'
 import { hangmanCopy } from './games/hangman/copy'
@@ -27,9 +30,8 @@ import { RecordPlayerIllustration } from './features/record-player/RecordPlayerI
 import { recordCopy } from './features/record-player/recordCopy'
 import { PatiPicassoPage } from './games/pati-picasso/PatiPicassoPage'
 import { drawingCopy } from './games/pati-picasso/copy'
-import { FootballTacticsPage } from './features/football-tactics/FootballTacticsPage'
-import { FootballIllustration } from './features/football-tactics/FootballIllustration'
-import { tacticsCopy } from './features/football-tactics/copy'
+
+const showLearningLab = false
 
 const WorldRadioPage = lazy(() =>
   import('./features/world-radio/WorldRadioPage').then((module) => ({
@@ -111,14 +113,16 @@ function SiteHeader({
 
         <nav
           aria-label={copy.navigationLabel}
-          className="col-span-2 grid grid-cols-2 gap-3 sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:flex"
+          className={`col-span-2 grid ${showLearningLab ? 'grid-cols-2' : 'grid-cols-1'} gap-3 sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:flex`}
         >
-          <Link
-            to="/system-design"
-            className={`${focusRing} inline-flex min-h-11 items-center justify-center rounded-full border-2 border-ink bg-mint px-5 font-bold text-ink shadow-[3px_3px_0_#2d1b29] transition hover:-translate-y-0.5 hover:shadow-[4px_5px_0_#2d1b29] active:translate-y-0 active:shadow-[1px_1px_0_#2d1b29] motion-reduce:transform-none`}
-          >
-            {copy.learn}
-          </Link>
+          {showLearningLab && (
+            <Link
+              to="/system-design"
+              className={`${focusRing} inline-flex min-h-11 items-center justify-center rounded-full border-2 border-ink bg-mint px-5 font-bold text-ink shadow-[3px_3px_0_#2d1b29] transition hover:-translate-y-0.5 hover:shadow-[4px_5px_0_#2d1b29] active:translate-y-0 active:shadow-[1px_1px_0_#2d1b29] motion-reduce:transform-none`}
+            >
+              {copy.learn}
+            </Link>
+          )}
           <Link
             to="/sudoku"
             className={`${focusRing} inline-flex min-h-11 items-center justify-center rounded-full border-2 border-ink bg-white px-5 font-bold text-ink shadow-[3px_3px_0_#2d1b29] transition hover:-translate-y-0.5 hover:shadow-[4px_5px_0_#2d1b29] active:translate-y-0 active:shadow-[1px_1px_0_#2d1b29] motion-reduce:transform-none`}
@@ -127,6 +131,7 @@ function SiteHeader({
           </Link>
         </nav>
       </div>
+      {newYearTheme && <span aria-hidden="true" className="winter-lights" />}
     </header>
   )
 }
@@ -272,32 +277,38 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
   const copy = translations[language].home
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-12 sm:px-8 sm:py-20">
-      <section className="grid items-center gap-8 lg:grid-cols-[1fr_22rem] lg:gap-14">
-        <div>
-          <p className="mb-5 inline-flex rotate-[-1deg] rounded-full border-2 border-ink bg-mint px-4 py-2 text-sm font-black tracking-wide text-ink shadow-[3px_3px_0_#2d1b29]">
-            {copy.tagline}
-          </p>
-          <h1 className="max-w-3xl font-display text-5xl leading-[0.92] font-black tracking-[-0.045em] text-balance text-ink sm:text-7xl lg:text-8xl">
-            {copy.headlineStart}{' '}
-            <span className="block text-violet">{copy.headlineEnd}</span>
-          </h1>
-          <p className="mt-7 max-w-2xl text-lg leading-relaxed font-medium text-ink/70 sm:text-xl">
-            {copy.introduction}
-          </p>
-        </div>
+    <main
+      className={`mx-auto w-full max-w-6xl flex-1 px-5 py-12 sm:px-8 sm:py-20 ${newYearTheme ? 'winter-home' : ''}`}
+    >
+      {newYearTheme ? (
+        <NewYearSpotlight language={language} />
+      ) : (
+        <section className="grid items-center gap-8 lg:grid-cols-[1fr_22rem] lg:gap-14">
+          <div>
+            <p className="mb-5 inline-flex rotate-[-1deg] rounded-full border-2 border-ink bg-mint px-4 py-2 text-sm font-black tracking-wide text-ink shadow-[3px_3px_0_#2d1b29]">
+              {copy.tagline}
+            </p>
+            <h1 className="max-w-3xl font-display text-5xl leading-[0.92] font-black tracking-[-0.045em] text-balance text-ink sm:text-7xl lg:text-8xl">
+              {copy.headlineStart}{' '}
+              <span className="block text-violet">{copy.headlineEnd}</span>
+            </h1>
+            <p className="mt-7 max-w-2xl text-lg leading-relaxed font-medium text-ink/70 sm:text-xl">
+              {copy.introduction}
+            </p>
+          </div>
 
-        <div className="relative mx-auto hidden w-full max-w-xs lg:block">
-          <div className="absolute inset-3 rotate-6 rounded-[3rem] border-2 border-ink bg-lemon shadow-[8px_9px_0_#2d1b29]" />
-          <Karamel className="relative z-10 h-auto w-full -rotate-3" />
-          <span
-            aria-hidden="true"
-            className="absolute -top-4 -left-8 z-20 text-4xl"
-          >
-            ✦
-          </span>
-        </div>
-      </section>
+          <div className="relative mx-auto hidden w-full max-w-xs lg:block">
+            <div className="absolute inset-3 rotate-6 rounded-[3rem] border-2 border-ink bg-lemon shadow-[8px_9px_0_#2d1b29]" />
+            <Karamel className="relative z-10 h-auto w-full -rotate-3" />
+            <span
+              aria-hidden="true"
+              className="absolute -top-4 -left-8 z-20 text-4xl"
+            >
+              ✦
+            </span>
+          </div>
+        </section>
+      )}
 
       <section className="mt-20 sm:mt-28" aria-labelledby="games-heading">
         <div className="mb-7 flex items-end justify-between gap-4">
@@ -313,7 +324,11 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
             </h2>
           </div>
           <span className="hidden font-bold text-ink/55 sm:block">
-            {copy.gameCount}
+            {newYearTheme
+              ? language === 'tr'
+                ? '7 oyun ve deneyim daha'
+                : '7 more games and experiences'
+              : copy.gameCount}
           </span>
         </div>
         <FeatureGrid>
@@ -415,65 +430,43 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
           </Link>
           <SudokuCard language={language} />
           <GameCard language={language} />
-          <Link
-            to="/football-tactics"
-            aria-label={
-              language === 'tr'
-                ? 'Futbol taktik tahtasını aç'
-                : 'Open football tactics board'
-            }
-            className={`${focusRing} group grid overflow-hidden rounded-[2rem] border-2 border-ink bg-[#d4ebd8] p-6 shadow-[6px_7px_0_#2d1b29]`}
-          >
-            <div>
-              <p className="text-sm font-black tracking-widest">
-                {tacticsCopy[language].prototype}
-              </p>
-              <h3 className="mt-2 font-display font-black">
-                {tacticsCopy[language].title}
-              </h3>
-              <p className="mt-3">{tacticsCopy[language].cardIntro}</p>
-              <span className="mt-6 inline-block rounded-full bg-ink px-5 py-3 font-black text-white">
-                {tacticsCopy[language].open} →
-              </span>
-            </div>
-            <div className="home-feature-art">
-              <FootballIllustration />
-            </div>
-          </Link>
+          {!newYearTheme && <TombalaTile language={language} />}
         </FeatureGrid>
       </section>
 
-      <section className="mt-20 sm:mt-28" aria-labelledby="learning-heading">
-        <p className="text-sm font-black tracking-[0.18em] text-violet uppercase">
-          {copy.learningKicker}
-        </p>
-        <h2
-          id="learning-heading"
-          className="mt-2 font-display text-3xl font-black tracking-tight text-ink sm:text-4xl"
-        >
-          {copy.learningHeading}
-        </h2>
-        <Link
-          to="/system-design"
-          aria-label={designCopy[language].action}
-          className={`${focusRing} group mt-7 grid overflow-hidden rounded-[2rem] border-2 border-ink bg-mint p-6 shadow-[6px_7px_0_#2d1b29] transition duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_#2d1b29] motion-reduce:transform-none sm:grid-cols-[1fr_auto] sm:items-center sm:p-8`}
-        >
-          <span>
-            <span className="font-display text-3xl font-black text-ink sm:text-5xl">
-              {designCopy[language].title}
-            </span>
-            <span className="mt-3 block max-w-2xl text-base font-medium text-ink/70 sm:text-lg">
-              {designCopy[language].description}
-            </span>
-          </span>
-          <span
-            aria-hidden="true"
-            className="mt-6 text-4xl transition-transform group-hover:translate-x-1 motion-reduce:transform-none sm:mt-0"
+      {showLearningLab && (
+        <section className="mt-20 sm:mt-28" aria-labelledby="learning-heading">
+          <p className="text-sm font-black tracking-[0.18em] text-violet uppercase">
+            {copy.learningKicker}
+          </p>
+          <h2
+            id="learning-heading"
+            className="mt-2 font-display text-3xl font-black tracking-tight text-ink sm:text-4xl"
           >
-            ⇄ →
-          </span>
-        </Link>
-      </section>
+            {copy.learningHeading}
+          </h2>
+          <Link
+            to="/system-design"
+            aria-label={designCopy[language].action}
+            className={`${focusRing} group mt-7 grid overflow-hidden rounded-[2rem] border-2 border-ink bg-mint p-6 shadow-[6px_7px_0_#2d1b29] transition duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_#2d1b29] motion-reduce:transform-none sm:grid-cols-[1fr_auto] sm:items-center sm:p-8`}
+          >
+            <span>
+              <span className="font-display text-3xl font-black text-ink sm:text-5xl">
+                {designCopy[language].title}
+              </span>
+              <span className="mt-3 block max-w-2xl text-base font-medium text-ink/70 sm:text-lg">
+                {designCopy[language].description}
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="mt-6 text-4xl transition-transform group-hover:translate-x-1 motion-reduce:transform-none sm:mt-0"
+            >
+              ⇄ →
+            </span>
+          </Link>
+        </section>
+      )}
     </main>
   )
 }
@@ -519,15 +512,18 @@ function App() {
             title: `${designCopy[language].title} · karamel.games`,
             description: designCopy[language].description,
           }
-        : location.pathname === '/hangman'
+        : location.pathname === '/tombala'
           ? {
-              title: `${hangmanCopy[language].title} | karamel.games`,
-              description: hangmanCopy[language].intro,
+              title: 'Tombala · Bingo | karamel.games',
+              description:
+                language === 'en'
+                  ? 'Play 90-ball bingo with friends.'
+                  : 'Arkadaşlarınla yılbaşı tombalası oyna.',
             }
-          : location.pathname === '/football-tactics'
+          : location.pathname === '/hangman'
             ? {
-                title: `${tacticsCopy[language].title} | karamel.games`,
-                description: tacticsCopy[language].intro,
+                title: `${hangmanCopy[language].title} | karamel.games`,
+                description: hangmanCopy[language].intro,
               }
             : location.pathname === '/pati-picasso'
               ? {
@@ -563,15 +559,12 @@ function App() {
 
   return (
     <div
-      className={`flex min-h-svh flex-col bg-cream text-ink ${location.pathname === '/enigma' ? 'enigma-app-shell' : ''}`}
+      className={`${newYearTheme ? 'new-year' : ''} flex min-h-svh flex-col bg-cream text-ink ${location.pathname === '/enigma' ? 'enigma-app-shell' : ''}`}
     >
       <SiteHeader language={language} onLanguageChange={changeLanguage} />
       <Routes>
+        <Route path="/tombala" element={<TombalaPage language={language} />} />{' '}
         <Route path="/hangman" element={<HangmanPage language={language} />} />
-        <Route
-          path="/football-tactics"
-          element={<FootballTacticsPage language={language} />}
-        />
         <Route
           path="/pati-picasso"
           element={<PatiPicassoPage language={language} />}
