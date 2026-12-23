@@ -522,19 +522,12 @@ test.describe('localization', () => {
     await page.goto('/')
 
     const selector = page.getByRole('combobox', { name: /dil/i })
-    const chevron = selector.locator('..').locator('svg')
-    const [selectorBox, chevronBox] = await Promise.all([
-      selector.boundingBox(),
-      chevron.boundingBox(),
-    ])
-
-    expect(selectorBox).not.toBeNull()
-    expect(chevronBox).not.toBeNull()
-
-    const rightInset =
-      selectorBox!.x + selectorBox!.width - (chevronBox!.x + chevronBox!.width)
-
-    expect(rightInset).toBeGreaterThanOrEqual(12)
+    await expect(selector).toHaveCSS('background-image', /url\(/)
+    await expect(selector).toHaveCSS('background-size', '16px 16px')
+    await expect(selector).toHaveCSS(
+      'background-position-x',
+      'calc(100% - 14px)',
+    )
   })
 
   test('renders the cloud atlas in Turkish', async ({ page }) => {

@@ -29,3 +29,5 @@ Run `pnpm exec vitest run server/whoGame.test.ts` and `pnpm exec playwright test
 The shared footer stays at the bottom on short pages and follows longer content. Single-select controls use the shared chevron with a 14px right inset. Keep native pickers for touch and keyboard input, and restore system arrows in forced colors. The history control occupies a separate row below the selectors. Check Turkish at 320px and 1280px, including Timed mode with its extra seconds selector.
 
 Single-select menus use the shared cream panel, mint selection and caramel hover colors in browsers with customizable select support. The system picker remains available in other browsers and in forced colors. Check Space, arrow keys, Enter and Escape on the language selector and verify that the wordmark fits at 320px.
+
+At narrow widths, check the header after fonts load. The chevron is a CSS background positioned 14px from the right edge.

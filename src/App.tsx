@@ -68,7 +68,7 @@ function SiteHeader({
 
   return (
     <header className="border-b border-ink/10 bg-white/75 backdrop-blur-sm">
-      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:px-8">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-4 max-[360px]:px-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:px-8">
         <Link
           to="/"
           className={`${focusRing} flex items-center gap-2 rounded-xl font-display text-xl font-black tracking-tight text-ink max-[360px]:text-base sm:text-2xl`}

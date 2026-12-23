@@ -105,6 +105,9 @@ test('themed option menu supports keyboard selection and dismissal', async ({
   const language = page.locator('#language-selector')
   await language.selectOption('en')
   await page.setViewportSize({ width: 320, height: 800 })
+  await page.evaluate(async () => {
+    await document.fonts.ready
+  })
   expect(
     await page
       .locator('header a')
