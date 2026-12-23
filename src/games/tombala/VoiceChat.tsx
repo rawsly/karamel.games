@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import type { Participant } from '../../shared/tombalaVoice'
-import type { TableState } from '../../shared/tombala'
+
 import { VoiceSession } from './voice'
 
 export function VoiceChat({
@@ -10,7 +10,7 @@ export function VoiceChat({
 }: {
   socket: RefObject<WebSocket | null>
   tr: boolean
-  players: TableState['players']
+  players: { id: string; name: string }[]
 }) {
   const session = useRef<VoiceSession | null>(null)
   const [peers, setPeers] = useState<Participant[]>([])

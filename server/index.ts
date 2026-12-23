@@ -1,5 +1,6 @@
 import { attachHangmanRelay } from './hangmanRelay.ts'
 import { attachTombalaRelay } from './tombalaRelay.ts'
+import { attachWhoRelay } from './whoRelay.ts'
 import { createServer } from 'node:http'
 import { attachEnigmaRelay } from './enigmaRelay.ts'
 import { attachDrawingRelay } from './drawingRelay.ts'
@@ -52,6 +53,12 @@ function start() {
       .split(',')
       .map((v) => v.trim()),
   })
+  const who = attachWhoRelay(server, {
+    trustProxy: process.env.CHAT_TRUST_PROXY === '1',
+    origins: (process.env.CHAT_ORIGINS ?? 'https://karamel.games')
+      .split(',')
+      .map((v) => v.trim()),
+  })
   for (const signal of ['SIGINT', 'SIGTERM'] as const)
     process.once(signal, () => {
       logger.info('server_stopping')
@@ -60,6 +67,7 @@ function start() {
         drawing.close(),
         hangman.close(),
         tombala.close(),
+        who.close(),
       ]).then(() =>
         server.close(() => {
           logger.info('server_stopped')

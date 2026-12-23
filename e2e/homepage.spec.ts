@@ -9,7 +9,7 @@ test('feature illustrations have equal heights and align with the left edge of t
   for (const width of [1280, 320]) {
     await page.setViewportSize({ width, height: 900 })
     const art = page.locator('.home-feature-art')
-    await expect(art).toHaveCount(newYearTheme ? 7 : 8)
+    await expect(art).toHaveCount(newYearTheme ? 8 : 9)
     for (const illustration of await art.all()) {
       await expect(illustration).toHaveCSS('height', '200px')
       await expect(illustration).toHaveCSS('margin-left', '0px')
@@ -38,7 +38,7 @@ test('homepage masonry keeps every experience reachable across sizes and languag
   await page.goto('/')
   await page.getByRole('combobox').selectOption('en')
   const cards = page.locator('.home-feature-grid a')
-  await expect(cards).toHaveCount(newYearTheme ? 7 : 8)
+  await expect(cards).toHaveCount(newYearTheme ? 8 : 9)
   const routes = [
     '/hangman?mode=online',
     '/enigma',
@@ -47,6 +47,7 @@ test('homepage masonry keeps every experience reachable across sizes and languag
     '/pati-picasso',
     '/sudoku',
     '/the-password-game',
+    '/who-am-i',
     ...(newYearTheme ? [] : ['/tombala']),
   ]
   for (let index = 0; index < routes.length; index++) {
