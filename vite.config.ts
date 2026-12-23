@@ -1,5 +1,6 @@
 import { attachHangmanRelay } from './server/hangmanRelay.ts'
 import { attachTombalaRelay } from './server/tombalaRelay.ts'
+import { attachWhoRelay } from './server/whoRelay.ts'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -30,11 +31,13 @@ function enigmaRelay(): Plugin {
     const drawing = attachDrawingRelay(httpServer, { origins })
     const hangman = attachHangmanRelay(httpServer, { origins })
     const tombala = attachTombalaRelay(httpServer, { origins })
+    const who = attachWhoRelay(httpServer, { origins })
     httpServer.once('close', () => {
       void relay.close()
       void drawing.close()
       void hangman.close()
       void tombala.close()
+      void who.close()
     })
   }
   return {

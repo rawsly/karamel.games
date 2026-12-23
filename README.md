@@ -87,3 +87,7 @@ support. Dark mode and database containers are intentionally deferred.
 ## Seasonal homepage and Tombala
 
 See [Tombala](docs/features/tombala.md) for rules and multiplayer controls. Set `newYearTheme` in `src/ui/newYear.ts` to false to restore the regular homepage, header and footer. Light snowfall respects reduced motion. The full-screen radio uses its own layout.
+
+## Game concepts
+
+Explore [Who Am I?](docs/ideas/who-am-i.md) and the [holiday arcade backlog](docs/ideas/holiday-arcade.md).

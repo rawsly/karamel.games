@@ -1,3 +1,4 @@
+import { WhoPage, WhoTile } from './games/who/WhoPage'
 import { newYearTheme } from './ui/newYear'
 import { NewYearSpotlight } from './ui/NewYearSpotlight'
 import { TombalaPage, TombalaTile } from './games/tombala/TombalaPage'
@@ -70,7 +71,7 @@ function SiteHeader({
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:px-8">
         <Link
           to="/"
-          className={`${focusRing} flex items-center gap-2 rounded-xl font-display text-xl font-black tracking-tight text-ink sm:text-2xl`}
+          className={`${focusRing} flex items-center gap-2 rounded-xl font-display text-xl font-black tracking-tight text-ink max-[360px]:text-base sm:text-2xl`}
         >
           <span className="grid size-10 place-items-center rounded-xl bg-caramel-light shadow-[inset_0_-3px_0_rgba(45,27,41,0.14)]">
             <Karamel className="h-8 w-8" />
@@ -82,33 +83,17 @@ function SiteHeader({
           <label className="sr-only" htmlFor="language-selector">
             {copy.languageLabel}
           </label>
-          <span className="relative inline-flex">
-            <select
-              id="language-selector"
-              value={language}
-              onChange={(event) =>
-                onLanguageChange(event.target.value as Language)
-              }
-              className={`${focusRing} min-h-11 appearance-none rounded-full border-2 border-ink bg-white py-2 pr-10 pl-3 font-bold text-ink shadow-[3px_3px_0_#2d1b29]`}
-            >
-              <option value="en">English</option>
-              <option value="tr">Türkçe</option>
-            </select>
-            <svg
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-ink"
-              viewBox="0 0 16 16"
-              fill="none"
-            >
-              <path
-                d="m4 6 4 4 4-4"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
+          <select
+            id="language-selector"
+            value={language}
+            onChange={(event) =>
+              onLanguageChange(event.target.value as Language)
+            }
+            className={`${focusRing} min-h-11 rounded-full border-2 border-ink bg-white py-2 pl-3 font-bold text-ink shadow-[3px_3px_0_#2d1b29]`}
+          >
+            <option value="en">English</option>
+            <option value="tr">Türkçe</option>
+          </select>
         </div>
 
         <nav
@@ -326,8 +311,8 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
           <span className="hidden font-bold text-ink/55 sm:block">
             {newYearTheme
               ? language === 'tr'
-                ? '7 oyun ve deneyim daha'
-                : '7 more games and experiences'
+                ? '8 oyun ve deneyim daha'
+                : '8 more games and experiences'
               : copy.gameCount}
           </span>
         </div>
@@ -430,6 +415,7 @@ function HomePage({ language }: Readonly<{ language: Language }>) {
           </Link>
           <SudokuCard language={language} />
           <GameCard language={language} />
+          <WhoTile language={language} />
           {!newYearTheme && <TombalaTile language={language} />}
         </FeatureGrid>
       </section>
@@ -475,7 +461,7 @@ function SiteFooter({ language }: Readonly<{ language: Language }>) {
   const copy = translations[language].footer
 
   return (
-    <footer className="border-t border-ink/10 bg-white/60">
+    <footer className="mt-auto border-t border-ink/10 bg-white/60">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-7 text-sm font-semibold text-ink/65 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p>{copy.supervised}</p>
         <p>{copy.purpose}</p>
@@ -512,34 +498,44 @@ function App() {
             title: `${designCopy[language].title} · karamel.games`,
             description: designCopy[language].description,
           }
-        : location.pathname === '/tombala'
+        : location.pathname === '/who-am-i'
           ? {
-              title: 'Tombala · Bingo | karamel.games',
+              title:
+                (language === 'tr' ? 'Ben Kimim?' : 'Who Am I?') +
+                ' | karamel.games',
               description:
-                language === 'en'
-                  ? 'Play 90-ball bingo with friends.'
-                  : 'Arkadaşlarınla yılbaşı tombalası oyna.',
+                language === 'tr'
+                  ? 'Sorular sor ve kartını tahmin et.'
+                  : 'Ask questions and guess your secret card.',
             }
-          : location.pathname === '/hangman'
+          : location.pathname === '/tombala'
             ? {
-                title: `${hangmanCopy[language].title} | karamel.games`,
-                description: hangmanCopy[language].intro,
+                title: 'Tombala · Bingo | karamel.games',
+                description:
+                  language === 'en'
+                    ? 'Play 90-ball bingo with friends.'
+                    : 'Arkadaşlarınla yılbaşı tombalası oyna.',
               }
-            : location.pathname === '/pati-picasso'
+            : location.pathname === '/hangman'
               ? {
-                  title: 'Pati Picasso | karamel.games',
-                  description: drawingCopy[language].intro,
+                  title: `${hangmanCopy[language].title} | karamel.games`,
+                  description: hangmanCopy[language].intro,
                 }
-              : location.pathname === '/record-player'
+              : location.pathname === '/pati-picasso'
                 ? {
-                    title: `${recordCopy[language].title} | karamel.games`,
-                    description: recordCopy[language].intro,
+                    title: 'Pati Picasso | karamel.games',
+                    description: drawingCopy[language].intro,
                   }
-                : location.pathname === '/cloud-cheatsheet'
-                  ? copy.cloudAtlas.metadata
-                  : location.pathname === '/world-radio'
-                    ? copy.worldRadio.metadata
-                    : copy.metadata
+                : location.pathname === '/record-player'
+                  ? {
+                      title: `${recordCopy[language].title} | karamel.games`,
+                      description: recordCopy[language].intro,
+                    }
+                  : location.pathname === '/cloud-cheatsheet'
+                    ? copy.cloudAtlas.metadata
+                    : location.pathname === '/world-radio'
+                      ? copy.worldRadio.metadata
+                      : copy.metadata
 
     document.documentElement.lang = language
     document.title = metadata.title
@@ -563,7 +559,11 @@ function App() {
     >
       <SiteHeader language={language} onLanguageChange={changeLanguage} />
       <Routes>
-        <Route path="/tombala" element={<TombalaPage language={language} />} />{' '}
+        <Route path="/who-am-i" element={<WhoPage language={language} />} />
+        <Route
+          path="/tombala"
+          element={<TombalaPage language={language} />}
+        />{' '}
         <Route path="/hangman" element={<HangmanPage language={language} />} />
         <Route
           path="/pati-picasso"
